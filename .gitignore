@@ -22,3 +22,29 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# --- Project additions ---
+# Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDEs and editors
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local configuration and secrets (commit only *.example files)
+.env
+.env.*
+!.env.example
+
+# Local test/evidence output (store selected evidence under docs/ instead)
+*.tmp

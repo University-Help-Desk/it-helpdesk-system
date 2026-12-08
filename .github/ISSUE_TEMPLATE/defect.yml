@@ -1,0 +1,44 @@
+name: Defect
+description: Record a defect for analysis in the defect log
+labels: ["type:defect"]
+body:
+  - type: textarea
+    id: symptom
+    attributes:
+      label: Symptom
+      description: What was observed? Include steps to reproduce.
+    validations:
+      required: true
+  - type: dropdown
+    id: discovery
+    attributes:
+      label: Discovery method
+      options: [Unit test, Integration test, Acceptance test, CI pipeline, Code review, Manual testing, Client feedback, Other]
+    validations:
+      required: true
+  - type: input
+    id: affected
+    attributes:
+      label: Affected behavior / requirement IDs
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options: [Critical (blocks intended use), Major, Minor]
+    validations:
+      required: true
+  - type: dropdown
+    id: classification
+    attributes:
+      label: Classification
+      options: [Requirement ambiguity, Logic, Boundary, Integration, Configuration, Concurrency, Other]
+  - type: textarea
+    id: root-cause
+    attributes:
+      label: Root cause (fill in when known)
+  - type: textarea
+    id: regression
+    attributes:
+      label: Corrective action and regression evidence (test, PR, CI run)

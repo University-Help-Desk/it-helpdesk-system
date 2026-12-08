@@ -1,0 +1,23 @@
+name: Process improvement
+description: An improvement based on observed flow, defect or review data
+labels: ["type:process-improvement", "area:process"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Observed problem and evidence (before measure)
+      description: e.g. cycle time, review wait, repeated defect type – with data and links
+    validations:
+      required: true
+  - type: textarea
+    id: action
+    attributes:
+      label: Action / policy change
+    validations:
+      required: true
+  - type: textarea
+    id: measure
+    attributes:
+      label: How the effect will be measured (after measure)
+    validations:
+      required: true

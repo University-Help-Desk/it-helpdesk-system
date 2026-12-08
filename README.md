@@ -1,2 +1,63 @@
 # it-helpdesk-system
 A Kanban-driven IT Help Desk and Service Request Management System developed for a Software Engineering semester project.
+
+## Overview
+
+A small IT service-desk application for a university IT unit. A requester submits a ticket;
+IT staff classify and assign it, move it through a controlled lifecycle and monitor the
+workload on a basic dashboard. The aim is one reliable end-to-end workflow built with a
+disciplined, evidence-based process (Kanban, TDD, CI, peer review), not a full ITSM platform.
+
+**Planned MVP capabilities**
+
+| Capability | Summary |
+|---|---|
+| Ticket creation | Submit title, description and category; priority per an agreed rule |
+| Classification | Category and priority rules |
+| Assignment | Assign only to eligible IT technicians |
+| Status lifecycle | Permitted transitions, resolution criteria, reopening limit |
+| Deadlines | Response deadline and overdue detection (escalation via approved change) |
+| Dashboard | Counts of open, assigned, overdue and resolved tickets |
+
+Out of scope: automatic diagnosis, real e-mail/notifications, AI classification, enterprise
+identity providers, multi-tenancy, asset management, paid cloud infrastructure.
+
+## Status
+
+Project setup phase. Requirements are being elicited; no application code yet.
+Track progress on the [project board](https://github.com/orgs/University-Help-Desk/projects/1).
+
+## Planned technology stack
+
+Java 21 · Spring Boot · Maven · JUnit 5 · PostgreSQL · Flyway · Testcontainers · JaCoCo ·
+GitHub Actions · Docker / Docker Compose. *(Pending final team confirmation – see the decision log.)*
+
+## Repository layout
+
+```
+.github/            issue templates, PR template, (later) CI workflows
+docs/
+  process/          Kanban policy, Definition of Done, decisions, risks, defects, metrics
+  requirements/     SRS, stakeholders, elicitation, catalog, traceability, change log
+  architecture/     architecture description, ADRs, UML sources, toolchain
+  testing/          test strategy, TDD evidence, fault injection, NFR checks
+  operations/       setup, deployment, rollback, independent setup, CI failures
+  evidence-index.md single index of course evidence
+src/                application code (added with the walking skeleton)
+```
+
+## Getting started
+
+Build and run instructions will be added in [docs/operations/setup-guide.md](docs/operations/setup-guide.md)
+once the project skeleton exists.
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a branch. In short: one issue per short-lived
+branch, issue ID in branch/commit/PR, tests first for business rules, and review by another member
+before merge.
+
+## Data and secrets
+
+Only synthetic data is used. Never commit passwords, tokens, `.env` files, production data or real
+support records.
