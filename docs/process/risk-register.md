@@ -1,12 +1,31 @@
 # Risk Register
 
-Likelihood and impact: Low / Medium / High. Review the top risks at every checkpoint (CP1–CP6).
-Owners are assigned once roles are confirmed.
+Likelihood and impact: Low / Medium / High. The owner is one person who watches the risk and starts the
+mitigation; it does not mean the owner fixes it alone.
+Review the top 3 risks at every checkpoint and record the result in the review history below.
 
 | ID | Risk | Owner | Likelihood | Impact | Mitigation | Status | Last review |
 |---|---|---|---|---|---|---|---|
-| RISK-01 | The remaining calendar time to the 1 Jan 2027 target is shorter than the six-week project window, and it covers the holiday period | _TBD_ | High | High | Confirm dates with instructor (#1); keep MVP narrow; start CI and TDD in the first week | Open | – |
-| RISK-02 | No technical branch protection on the Free-plan private repository; unreviewed merges possible | _TBD_ | Medium | Medium | Team policy (DEC-003), PR template checklist, weekly check of merged PRs without approval | Open | – |
-| RISK-03 | GitHub Actions minutes quota for private repositories may be exhausted by Testcontainers and Docker builds | _TBD_ | Medium | Medium | Maven cache, concurrency cancel, skip heavy jobs for docs-only changes, monitor usage weekly | Open | – |
-| RISK-04 | Client / role-player availability for interviews and weekly feedback | _TBD_ | Medium | High | Name a role-player early (#3); log unanswered questions with assumptions | Open | – |
-| RISK-05 | Business rule details (priorities, deadlines, reopen limit) remain unknown, blocking TDD of core rules | _TBD_ | Medium | High | Ask in the first interview; record assumptions; design rules as configurable values | Open | – |
+| RISK-01 | The schedule is compressed to 8 Dec 2026 – 1 Jan 2027 (CP1–CP6 in about 3.5 weeks instead of six) and covers the holiday period; checkpoints have little slack | Cem Ayyıldız | High | High | Instructor confirmation of dates requested (#1); keep the MVP to the core ticket workflow; CI and TDD from week 1; defer escalation dashboard extras first if behind | Open | 2026-12-09 |
+| RISK-02 | No technical branch protection on the Free-plan private repository; unreviewed or red-CI merges are possible | Turhan Gündüzoğlu | Medium | Medium | Team policy DEC-003; PR template checklist; weekly check of merged PRs without approval or green CI, reported in the flow report | Open | 2026-12-09 |
+| RISK-03 | GitHub Actions minutes quota for private repositories may run out (Testcontainers, Docker builds) | Cem Ayyıldız | Medium | Medium | Maven cache; cancel superseded runs; skip heavy jobs for docs-only changes; check usage weekly | Open | 2026-12-09 |
+| RISK-04 | Client / role-player not available for the interview and weekly feedback | Ahmet Murat Akarsu | Medium | High | Name the role-player early (#3); fix interview date (11 Dec); log unanswered questions with assumptions | Open | 2026-12-09 |
+| RISK-05 | Business rule details (priorities, deadlines, reopen limit, Resolved vs Closed) stay unknown and block TDD of core rules | Ahmet Murat Akarsu | Medium | High | Ask in the first interview; bring the open questions from ELI-02 (#5); record assumptions; keep thresholds configurable | Open | 2026-12-09 |
+| RISK-06 | Members are less available over the holidays (around 24 Dec – 1 Jan), so work and reviews stall near CP5–CP6 | Turhan Gündüzoğlu | High | Medium | Each member states unavailable days on the board by 13 Dec; plan Must items to finish before 25 Dec; review rotation backup rule (any non-author after 24 h) | Open | 2026-12-09 |
+| RISK-07 | Limited team experience with Spring Boot, Testcontainers and Docker slows implementation and CI | Cem Ayyıldız | Medium | Medium | Walking skeleton and setup guide first (#22); short pairing session per member on the skeleton; keep one known-good build command (`./mvnw verify`) | Open | 2026-12-09 |
+| RISK-08 | Reviews pile up on one person or PRs wait in Review, breaking the Review WIP limit of 2 | Turhan Gündüzoğlu | Medium | Medium | Review rotation (Kanban policy 9.1); 24 h response rule; ageing Review items discussed at each coordination check | Open | 2026-12-09 |
+| RISK-09 | The client does not answer follow-up questions after the first interview, so requirement changes and validation are delayed | Ahmet Murat Akarsu | Medium | High | Agree a weekly feedback slot in the first interview; send questions in writing with a reply date; record assumption and decision when no answer comes | Open | 2026-12-09 |
+| RISK-10 | Early PRs are stacked on each other (#67 → #68 → #69) and `main` still holds only the initial commit; a late merge blocks every new branch | Cem Ayyıldız | High | Medium | Review and merge in order #67, #68, #69 this week; new branches start from the newest merged base; keep PRs small | Open | 2026-12-09 |
+| RISK-11 | TDD Red revisions are lost when head branches are deleted after merge, so cycles cannot be shown at the defense | Rıdvan Şevki Karslı | Medium | High | Evidence tags `tdd/TDD-NN-red|green|refactor` pushed at each step (CONTRIBUTING §4); record each cycle in `docs/testing/tdd-evidence/` the same day | Open | 2026-12-09 |
+
+## Review history
+
+Top risks re-checked at each checkpoint. Write the new likelihood/impact or "no change", and update *Last review* above.
+
+| Risk | Initial (9 Dec) | CP2 (13 Dec) | CP3 (19 Dec) | CP4 (25 Dec) | CP5 (29 Dec) | CP6 (1 Jan) |
+|---|---|---|---|---|---|---|
+| RISK-01 | High / High | | | | | |
+| RISK-04 | Medium / High | | | | | |
+| RISK-05 | Medium / High | | | | | |
+| RISK-06 | High / Medium | | | | | |
+| RISK-10 | High / Medium | | | | | |
