@@ -63,7 +63,8 @@ TDD-03 REFACTOR SR-05 (#27): extract transition table
 - Reviewer ≠ author. For paired work a third member reviews when possible.
 - Comment on behavior, requirement alignment, tests and maintainability. An approval without
   any comment needs at least a one-line statement of what was checked.
-- Review duty rotates weekly (see the responsibility table in the Kanban policy).
+- Request the reviewer given by the review rotation for the current period
+  ([Kanban policy section 9.1](docs/process/kanban-policy.md#91-review-rotation)).
 - Emergency exception (e.g. `main` broken): merge may happen with a recorded reason in the PR;
   a retro-review must follow within 24 hours.
 

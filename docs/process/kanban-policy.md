@@ -86,16 +86,39 @@ Weekly reports are stored in [flow-metrics/](flow-metrics/).
 
 ## 9. Responsibilities
 
-Primary ownership areas and review rotation are assigned once member identities are confirmed
-(decision D11). Ownership is not a silo: every member contributes requirements, automated tests,
-implementation and reviews, and owns at least one documented TDD cycle.
+Ownership is not a silo: every member contributes requirements, automated tests, implementation and
+reviews, and owns at least one documented TDD cycle.
 
-| Role | Member | Primary ownership |
-|---|---|---|
-| Member A | _TBD_ | Client contact, elicitation, user requirements, acceptance criteria, change log |
-| Member B | _TBD_ | Repository, CI, Docker, build/run documentation, integration |
-| Member C | _TBD_ | SRS, UML, domain model, architecture decisions |
-| Member D | _TBD_ | Board, flow metrics, defect log, process improvements |
+| Role | Member | GitHub | Primary ownership | TDD cycle |
+|---|---|---|---|---|
+| Member A | Ahmet Murat Akarsu | `AhmetMAkarsu` | Client contact, elicitation, user requirements, acceptance criteria, change log | TDD-01 |
+| Member B | Cem Ayyıldız | `CemAyyildiz` | Repository, CI, Docker, build/run documentation, integration | TDD-02 |
+| Member C | Rıdvan Şevki Karslı | `ridvanKarsli` | SRS, UML, domain model, architecture decisions | TDD-03 |
+| Member D | Turhan Gündüzoğlu | `GunduzogluTurhan` | Board, flow metrics, defect log, process improvements | TDD-04 |
+
+TDD-05 is done in a pair and both contributions are recorded.
+
+### 9.1 Review rotation
+
+The PR author requests the reviewer given by the table for the period in which the PR is opened.
+Over periods 1–3 every member reviews every other member once, so knowledge spreads and no one
+becomes a permanent review bottleneck.
+
+| Period | Ahmet's PRs → | Cem's PRs → | Rıdvan's PRs → | Turhan's PRs → |
+|---|---|---|---|---|
+| P1 · 9–13 Dec (CP1–CP2) | Rıdvan | Ahmet | Turhan | Cem |
+| P2 · 14–19 Dec (CP3) | Turhan | Rıdvan | Cem | Ahmet |
+| P3 · 20–25 Dec (CP4) | Cem | Turhan | Ahmet | Rıdvan |
+| P4 · 26–29 Dec (CP5) | Rıdvan | Ahmet | Turhan | Cem |
+| P5 · 30 Dec–1 Jan (CP6) | Turhan | Rıdvan | Cem | Ahmet |
+
+Rules:
+- **Response time:** the reviewer starts the review within 24 hours. If they cannot, they say so in the
+  PR and any other member who is not the author takes it over.
+- **Paired work:** the member who did not take part in the pair reviews it (a third person).
+- **Changes requested:** the author fixes and re-requests review from the same reviewer.
+- **Review WIP limit 2** (section 4) applies: before starting new work, review what is waiting for you.
+- PRs opened before this rotation was agreed (#67, #68, #69) keep their reviewers.
 
 ## 10. Agreement and change history
 

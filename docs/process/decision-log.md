@@ -14,3 +14,4 @@ Team and project decisions with source and rationale. Architecture decisions are
 | DEC-007 | – | Frontend approach (server-rendered pages vs SPA vs API-only) | Affects scope and acceptance-test level. | Team | **Open** (D4) |
 | DEC-008 | – | Authentication for Requester / Technician / Manager roles | Enterprise identity provider is out of scope. | Team | **Open** (D5) |
 | DEC-009 | – | Priority-based escalation: baseline feature or course change challenge | Course expects the change to affect an already implemented rule. | Team + instructor | **Open** (D6) |
+| DEC-010 | 2026-12-09 | Member roles A–D and review rotation (Kanban policy section 9) | Roles from the team guide, confirmed at the task-distribution meeting. Rotation: in periods 1–3 every member reviews every other member once, so knowledge spreads and reviews do not queue on one person. | Team | Proposed – agreed via PR #67 |
