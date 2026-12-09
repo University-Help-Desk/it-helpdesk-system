@@ -36,7 +36,7 @@ GitHub Actions · Docker / Docker Compose (decisions DEC-006 and DEC-007 in the 
 ## Repository layout
 
 ```
-.github/            issue templates, PR template, (later) CI workflows
+.github/            issue templates, PR template, CI workflow (workflows/ci.yml)
 docs/
   process/          Kanban policy, Definition of Done, decisions, risks, defects, metrics
   requirements/     SRS, stakeholders, elicitation, catalog, traceability, change log
