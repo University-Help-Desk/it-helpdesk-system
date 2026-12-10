@@ -124,4 +124,4 @@ Rules:
 
 | Version | Date | Change | Agreed by |
 |---|---|---|---|
-| 1.0 | _pending_ | Initial policy | _all four members to confirm_ |
+| 1.0 | 2026-12-09 | Initial policy | Cem Ayyıldız (author), Ahmet Murat Akarsu (PR #67 comment, 2026-12-09), Rıdvan Şevki Karslı (PR #67 review, 2026-12-09); Turhan Gündüzoğlu: _pending_ |
