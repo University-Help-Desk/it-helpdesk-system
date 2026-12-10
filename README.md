@@ -24,18 +24,19 @@ identity providers, multi-tenancy, asset management, paid cloud infrastructure.
 
 ## Status
 
-Project setup phase. Requirements are being elicited; no application code yet.
+Walking skeleton in place (Spring Boot application with health endpoint and home page).
+Requirements are being elicited; business features follow.
 Track progress on the [project board](https://github.com/orgs/University-Help-Desk/projects/1).
 
-## Planned technology stack
+## Technology stack
 
-Java 21 · Spring Boot · Maven · JUnit 5 · PostgreSQL · Flyway · Testcontainers · JaCoCo ·
-GitHub Actions · Docker / Docker Compose. *(Pending final team confirmation – see the decision log.)*
+Java 21 · Spring Boot 4.2 · Thymeleaf · Maven · JUnit 5 · PostgreSQL · Flyway · Testcontainers · JaCoCo ·
+GitHub Actions · Docker / Docker Compose (decisions DEC-006 and DEC-007 in the decision log).
 
 ## Repository layout
 
 ```
-.github/            issue templates, PR template, (later) CI workflows
+.github/            issue templates, PR template, CI workflow (workflows/ci.yml)
 docs/
   process/          Kanban policy, Definition of Done, decisions, risks, defects, metrics
   requirements/     SRS, stakeholders, elicitation, catalog, traceability, change log
@@ -48,8 +49,14 @@ src/                application code (added with the walking skeleton)
 
 ## Getting started
 
-Build and run instructions will be added in [docs/operations/setup-guide.md](docs/operations/setup-guide.md)
-once the project skeleton exists.
+Requires JDK 21. Maven is provided by the wrapper.
+
+```bash
+./mvnw verify            # build and run all tests
+./mvnw spring-boot:run   # start on http://localhost:8080
+```
+
+Full instructions: [docs/operations/setup-guide.md](docs/operations/setup-guide.md).
 
 ## Contributing
 

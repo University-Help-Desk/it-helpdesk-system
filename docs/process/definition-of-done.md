@@ -1,6 +1,6 @@
 # Definition of Done
 
-Status: **v1.0 proposed** – must be agreed by all members before the first increment.
+Status: **v1.0** – agreed by three members on 2026-12-09; Turhan Gündüzoğlu's confirmation pending. Must be agreed by all members before the first increment.
 Later changes are recorded in the history table.
 
 ## Work item Done (every item)
@@ -35,4 +35,4 @@ Code complete is not the same as release ready. A release additionally requires:
 
 | Version | Date | Change | Agreed by |
 |---|---|---|---|
-| 1.0 | _pending_ | Initial definition | _all four members to confirm_ |
+| 1.0 | 2026-12-09 | Initial definition | Cem Ayyıldız (author), Ahmet Murat Akarsu (PR #67 comment, 2026-12-09), Rıdvan Şevki Karslı (PR #67 review, 2026-12-09); Turhan Gündüzoğlu: _pending_ |
