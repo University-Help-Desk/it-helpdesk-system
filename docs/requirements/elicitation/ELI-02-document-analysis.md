@@ -25,11 +25,11 @@ Focus questions:
 
 ## 2. Sources
 
-All sources are public web pages or documents, accessed on 2026-12-09.
+All sources are public web pages or documents, accessed on 2026-12-09 and re-checked on 2026-12-10.
 
 | ID | Organisation | Document | URL |
 |---|---|---|---|
-| S1 | Manchester Metropolitan University (UK) | IT service levels | https://www.mmu.ac.uk/about-us/professional-services/itd/about/services/service-levels |
+| S1 | Saint Louis University (US) | ITS response times based on prioritization | https://ask.slu.edu/TDClient/30/Portal/KB/PrintArticle?ID=273 |
 | S2 | Cornell University (US) | Ticket status definitions (TDX) | https://tdx.cornell.edu/TDClient/189/Portal/KB/ArticleDet?ID=7714 |
 | S3 | Purdue University (US) | How to update tickets in TDX as a technician | https://service.purdue.edu/TDClient/32/Purdue/KB/PrintArticle?ID=366 |
 | S4 | University of Arkansas (US) | Issue resolution time guidelines | https://its.uark.edu/about/policies/incident-response-resolution.php |
@@ -39,7 +39,7 @@ All sources are public web pages or documents, accessed on 2026-12-09.
 | S8 | Selçuk Üniversitesi BİDB (TR) | Destek Selçuk user guide | https://eski.selcuk.edu.tr/contents/bilgi_islem/icerik/61435/destek_selcuk_kılavuz_639041794166452928.pdf |
 | S9 | Konya Teknik Üniversitesi BİDB (TR) | Technical service workflow form (BİDB-İA-1.27.008) and technical services procedure | https://ktun.edu.tr/Dosyalar/1070/files/Teknik%20Servis%20%c4%b0%c5%9f%20Ak%c4%b1%c5%9f%20Formu.pdf |
 
-Limitations: our own university's request page is not included yet. S8 could only be read partly (the PDF did not load fully); S2 marks its SLA columns as no longer
+Limitations: our own university's request page is not included yet. The first S1 (Manchester Metropolitan University, service levels page) returned "Page not found" on 10 Dec and no archived copy could be opened, so it was replaced by Saint Louis University. S8 could only be read partly (the PDF did not load fully); S2 marks its SLA columns as no longer
 current, so only its status names, reopen window and auto-close rule are used. No source is from our client;
 the findings show common practice, not our client's policy.
 
@@ -48,13 +48,13 @@ the findings show common practice, not our client's policy.
 | ID | Finding | Sources |
 |---|---|---|
 | F-01 | Request forms ask at least for a title or short summary, a description, and a category or affected service. S6 also lists priority as a minimum field on every incident record. | S6, S8 |
-| F-02 | Requests are split by **type**: an incident / fault (*Arıza*) versus a service request (*İstek*). Targets differ by type. | S1, S8 |
+| F-02 | Requests are split by **type**: an incident / fault (*Arıza*) versus a service request (*İstek*). Targets differ by type (S4 gives service requests their own, longer targets). | S4, S8 |
 | F-03 | Turkish university portals require the institutional e-mail account to log in and route the request to a unit (BİDB, faculty technical staff). | S8, S9 |
-| F-04 | Priority is usually derived from **impact × urgency** (or impact × service criticality), not chosen freely by the requester. | S1, S4 |
+| F-04 | Priority is usually derived from **impact × urgency**, not chosen freely by the requester (S1 maps e.g. university-wide + high urgency to Emergency). | S1, S4 |
 | F-05 | The service desk sets the initial priority; S4 allows the help desk to change it **before** assignment, and every change is written to the ticket journal. | S4 |
-| F-06 | Targets are given per priority as **response time** (first response / assignment) and **resolution time**. Example: S1 uses five levels, from 15 min response / 2 h resolution for P1 down to 2 days / 5 days for P5. | S1, S4 |
+| F-06 | Targets are given per priority as **response time** (first response / assignment) and **resolution time**. Example: S1 uses four levels, from 15 min response / 2 h resolution (Emergency) down to 1 day / 5 days (Low). | S1, S4 |
 | F-07 | Targets are measured in **business hours** (e.g. Mon–Fri 08:00–17:00, excluding holidays). | S5 |
-| F-08 | The clock **pauses** while the ticket waits for the requester (Waiting on Customer / Awaiting Customer Response / On Hold). | S2, S3, S5, S7 |
+| F-08 | The clock **pauses** while the ticket waits for the requester (Awaiting Customer Response / Waiting for Reply). S2 also lists such pauses, but in SLA columns marked as outdated, so it is not used here. | S3, S5, S7 |
 | F-09 | Common statuses: New, Assigned, In Process, Waiting on Customer, Resolved, Closed, Cancelled, Reopened. | S2, S3, S7 |
 | F-10 | **Resolved** = fixed from the technician's view; **Closed** = the requester confirms, **or** automatically 7 days after Resolved. | S2, S3, S7 |
 | F-11 | **Reopen** is allowed within **7 days**. S2 allows reopening from Resolved, Closed or Cancelled; S7 describes reopening a closed ticket when the requester responds within 7 days. | S2, S7 |
@@ -63,7 +63,7 @@ the findings show common practice, not our client's policy.
 | F-14 | Software / OS faults are first handled remotely or by phone; hardware is handed to technical service only if remote support fails. Only university-owned hardware is supported. | S9 |
 | F-15 | S9's workflow has no requester confirmation step and no named statuses; the requester is notified only when a repair fails. | S9 |
 | F-16 | When several users report the same incident, S6 requires a separate ticket per user report. | S6 |
-| F-17 | Escalation rules are documented per service and the desk must follow them; none of the sources states an automatic "escalate after X hours" rule. | S1, S6 |
+| F-17 | Escalation rules are documented per service and the desk must follow them; none of the sources states an automatic "escalate after X hours" rule. | S6 |
 
 ## 4. Differences and conflicts between sources
 
@@ -72,7 +72,7 @@ the findings show common practice, not our client's policy.
 | D-01 | Resolved → Closed | Requester confirmation (S3, S7) vs automatic after 7 days (S2, S3) vs no confirmation at all (S9) | Client must choose; both may apply together |
 | D-02 | Reopen from Closed | Allowed within 7 days (S2, S7) vs not described (S3, S9) | Client must decide eligible states and limit |
 | D-03 | Clock hours | Business hours (S5) vs not stated (S1) | Decide; affects deadline tests with a fake clock |
-| D-04 | Priority levels | 5 levels (S1, S4) vs 3–4 elsewhere | Keep the number of levels small for the MVP |
+| D-04 | Priority levels | 5 levels (S4) vs 4 levels (S1) | Keep the number of levels small for the MVP |
 
 ## 5. Assumptions (until the client answers)
 
@@ -121,9 +121,19 @@ Candidates are not approved requirements; they are validated in the interview an
 
 ## 8. Comparison with ELI-01 (interview)
 
-_To be completed after the interview on 11 Dec: list where the client's answers confirm, change or
-contradict F-01 … F-17, and update the candidates' status._
+ELI-01 (#4, PR #74) was recorded on 2026-12-09. The client's answers compared with the document findings:
 
 | Finding / candidate | ELI-01 answer | Agree / differ | Decision |
 |---|---|---|---|
-| | | | |
+| F-01, C-01 mandatory fields | Title, category, request type, location (or "Remote / Online") and description; contact info if not taken from the account | Differ – client adds request type, location, contact | Use ELI-01 fields; C-01 superseded by ELI-01 C-02 |
+| F-02, C-02 incident vs service request | Separate field, incidents first | Agree | Keep |
+| F-04, C-03 priority from impact × urgency | Four levels (Low–Critical), set only by IT staff; requester only says whether a lecture/work is blocked; new tickets start as `Unset` | Differ – no automatic matrix | Drop C-03; priority is set manually by IT staff (ELI-01 C-04, C-05) |
+| F-05, C-04 who changes priority | Only IT staff and managers | Agree | Keep |
+| F-06, F-07, C-05 targets and hours | Critical 15 min / 2 h, High 1 h / 4 h, Medium 4 h / 2 business days, Low 1 business day / 5 business days; weekdays 08:30–17:30 excl. holidays; Critical campus-wide outages 24/7; clock starts at submission | Agree in structure; client gives values | Use client values (ELI-01 C-12) |
+| F-08, C-06 clock pauses while waiting | Pauses in `Waiting for Requester`; no reply for 3 business days → auto-close | Agree, plus a new auto-close rule | Keep; add 3-day rule |
+| F-10, C-08 Resolved vs Closed | Requester confirmation closes; otherwise auto-close after 7 days | Agree | Keep |
+| F-11, C-09 reopening | Requester (or manager) from Resolved or Closed, within 7 days, at most 2 times; then a new ticket is needed | Agree, client adds limit and actors | Use ELI-01 C-10; calendar vs business days open (ELI-01 UQ-02) |
+| F-12, C-10 cancelling | Requester may cancel before Resolved with a mandatory reason | Agree, adds reason | Use ELI-01 C-11 |
+| F-13, C-11 assignment and audit | Managers assign anyone; technicians self-assign and reassign own tickets with a note | Agree | Keep |
+| C-12 resolution note | Mandatory | Agree | Keep |
+| F-17 escalation | No automatic priority change; warning at 80 % of target, overdue highlighted for the manager | Agree – no automatic escalation | Automatic escalation stays the course change challenge (DEC-009) |
