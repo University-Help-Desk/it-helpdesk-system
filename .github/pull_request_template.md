@@ -1,0 +1,27 @@
+<!-- Title: #<issue> <REQ-ID>: <summary> -->
+
+Closes #
+
+## Requirement / work item
+- Requirement IDs:
+- Acceptance criteria covered:
+
+## Behavior change
+<!-- What does the system do differently? Include error/boundary behavior. -->
+
+## Tests
+- [ ] Tests added/updated (unit / integration / acceptance):
+- [ ] Ran locally: `<command>` → result:
+- TDD evidence (if this PR contains a documented cycle): TDD-xx, tags `tdd/TDD-xx-red|green|refactor`
+
+## Documentation and traceability
+- [ ] Docs / diagrams updated (or not needed because: … )
+- [ ] Traceability matrix updated (requirement → issue → PR → tests)
+
+## Known limitations / follow-ups
+
+## Reviewer checklist
+- [ ] Behavior matches the acceptance criteria and requirement statement
+- [ ] Tests assert meaningful outcomes (incl. invalid input, boundaries, authorization)
+- [ ] No secrets, real personal data or unrelated changes
+- [ ] CI is green
