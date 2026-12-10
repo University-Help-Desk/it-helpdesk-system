@@ -1,0 +1,47 @@
+# BL-45 (#44): CI pipeline v1 - build and run all tests on every push and pull request.
+name: CI
+
+on:
+  # Every pushed commit gets its own run (incl. TDD RED commits on branches without a PR);
+  # pull_request also checks the result of merging into the base branch.
+  push:
+    branches: ['**']
+  pull_request:
+
+permissions:
+  contents: read
+
+# No concurrency group: runs are never cancelled or dropped, so a RED run is kept as TDD evidence
+# even when the GREEN commit is pushed right after it (review of PR #69).
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build and run tests
+        run: ./mvnw -B -ntp verify
+
+      - name: Publish test summary
+        if: always()
+        run: python3 .github/scripts/test_summary.py target/surefire-reports >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports-${{ github.run_number }}
+          path: target/surefire-reports/
+          if-no-files-found: warn
+          retention-days: 30
