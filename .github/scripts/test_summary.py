@@ -27,7 +27,8 @@ for path in files:
         if problem is None:
             problem = case.find("error")
         if problem is not None:
-            message = (problem.get("message") or problem.get("type") or "").splitlines()[0][:200]
+            text = problem.get("message") or problem.get("type") or "no message"
+            message = (text.splitlines() or ["no message"])[0][:200]
             failed.append(f"- `{name}.{case.get('name')}`: {message}")
 
 passed = totals["tests"] - totals["failures"] - totals["errors"] - totals["skipped"]

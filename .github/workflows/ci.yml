@@ -1,18 +1,18 @@
-# BL-45 (#44): CI pipeline v1 - build and run all tests on every pull request and push to main.
+# BL-45 (#44): CI pipeline v1 - build and run all tests on every push and pull request.
 name: CI
 
 on:
-  pull_request:
+  # Every pushed commit gets its own run (incl. TDD RED commits on branches without a PR);
+  # pull_request also checks the result of merging into the base branch.
   push:
-    branches: [main]
+    branches: ['**']
+  pull_request:
 
 permissions:
   contents: read
 
-concurrency:
-  group: ci-${{ github.ref }}
-  # Superseded PR runs are cancelled; every run on main is kept for the run history.
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+# No concurrency group: runs are never cancelled or dropped, so a RED run is kept as TDD evidence
+# even when the GREEN commit is pushed right after it (review of PR #69).
 
 jobs:
   build-and-test:
