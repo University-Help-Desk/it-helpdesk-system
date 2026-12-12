@@ -79,6 +79,8 @@ and `Q-12` covers the manager dashboard metrics required by #4.
 | UQ-03 | Does the MVP need category-based technician specialization enforcement for self-assignment (Q-09), or may any IT Technician self-assign any unassigned ticket? | Confirm scope in `#6` (MVP scope) and `#11`. |
 | UQ-04 | Should cancellation reasons (Q-08) be a fixed dropdown, free text, or both? | Clarify during `#7` / `#11`. |
 | UQ-05 | Are secondary dashboard analytics (average resolution time, top issue categories in Q-12) Must-have for MVP or Should/Could deferred items? | Prioritize in `#6` (MVP scope) and `#7` (Requirements baseline). |
+| UQ-06 | Since 24/7 SLA applies only to Critical *campus-wide outages* (F-06), how does the system distinguish a campus-wide outage from a regular Critical ticket (e.g. a flag set by IT staff during triage)? | Clarify during `#7` / `#11` (REV-01) and align with `FS-02` / `DT-01`. |
+| UQ-07 | When a ticket in `Waiting for Requester` auto-closes after 3 business days of no reply (F-08), does it transition to `Closed` or `Cancelled`, and is it eligible for reopening under F-10? | Clarify during `#11` (REV-01) and ensure consistency with `FS-01` (#8). |
 
 ## 6. Requirement Candidates
 
