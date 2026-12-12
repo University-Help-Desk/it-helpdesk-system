@@ -14,8 +14,8 @@
 |---|---|---|---|
 | Member A | Ahmet Murat Akarsu | Client contact, elicitation, requirements catalog, scenarios, change log | TDD-01 |
 | Member B | Cem Ayyıldız | Repository standards, CI/CD, Docker, build/run documentation, integration | TDD-02 |
-| Member C | Rıdvan Şevki Karslı | SRS, UML models, specifications (`FS-01`/`FS-02`/`DT-01`), domain model, ADRs | TDD-03 |
-| Member D | Turhan Gündüzoğlu | Kanban board, flow metrics, defect log, process improvements | TDD-04 |
+| Member C | Rıdvan Şevki Karslı | SRS, UML models, ticket transition spec (`FS-01`), domain model, ADRs | TDD-03 |
+| Member D | Turhan Gündüzoğlu | Kanban board, flow metrics, deadline/decision specs (`FS-02`, `DT-01`), defect log, process improvements | TDD-04 |
 
 *(TDD-05 is completed in a pair with both contributions recorded.)*
 
