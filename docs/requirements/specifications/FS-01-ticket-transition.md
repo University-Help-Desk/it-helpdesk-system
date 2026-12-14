@@ -35,10 +35,12 @@
 | T-05 | Waiting for Requester | Closed | System (timer) | No requester reply for 3 business days *(see A-01)* | Closes ticket automatically |
 | T-06 | In Progress | Resolved | The assigned IT Technician | Resolution note is not empty (not blank) | Stores note; starts reopen window |
 | T-07 | Resolved | Closed | Requester (confirmation) or system (timer) | Confirmation, or 7 days since `Resolved` *(see A-02)* | Closes ticket |
-| T-08 | Resolved, Closed | Assigned | Requester, IT Manager | Within 7 days of the `Resolved`/`Closed` time *(A-02, A-03)*; reopen count < 2 | Reopen count + 1 |
+| T-08 | Resolved, Closed | Assigned | Requester, IT Manager | Within 7 days of the `Resolved`/`Closed` time *(A-02, A-03, A-06)*; reopen count < 2 | Reopen count + 1 |
 | T-09 | Open, Assigned, In Progress, Waiting for Requester | Cancelled | Requester (own ticket) | Cancellation reason is not empty | Stores reason |
 
 **Reassignment** (Assigned → Assigned with a different assignee) is not a status change; it belongs to the authorization work item (#25). It is listed so the transition table is complete.
+
+**Clock ownership.** FS-01 only states which transitions pause, resume or stop the SLA clock (T-03, T-04, T-05, T-06, T-07). How deadlines are calculated is specified in FS-02 (#8, Turhan) and refers back to these transition IDs. Open for FS-02: what happens to the response and resolution clock when a ticket is reopened (T-08) – restart or continue.
 
 Every other combination of (current status, target status) is **invalid**.
 
@@ -65,7 +67,8 @@ Every other combination of (current status, target status) is **invalid**.
 | Technician B resolves a ticket assigned to A | Rejected, E-02 |
 | Requester cancels a `Resolved` ticket | Rejected, E-01 |
 | Auto-close exactly at 3 business days without reply | Closed *(A-01)* |
-| Same transition requested twice concurrently | First succeeds; second rejected, E-01 |
+| Same transition requested twice concurrently | First succeeds; second rejected (stale version), E-01 – a version column on the ticket table is planned in #20 |
+| Reopen a ticket that T-05 closed automatically, within 7 days | Allowed under the current reading *(A-06)*; the client has not answered yet |
 
 All time-based cases use an injectable clock; no test waits in real time.
 
@@ -78,6 +81,7 @@ All time-based cases use an injectable clock; no test waits in real time.
 | A-03 | The 7-day limit is inclusive. | Not stated; boundary choice |
 | A-04 | A reopened ticket returns to `Assigned` with the previous assignee. | Not stated in ELI-01 |
 | A-05 | A ticket may be assigned before its priority is set. | Not stated; ELI-01 F-05 only says priority starts as `Unset` |
+| A-06 | A ticket closed automatically by T-05 (no requester reply for 3 business days) can be reopened by T-08 within 7 days; the window starts at the `Closed` time. | Not stated in ELI-01. Open question for the client (Ahmet, next client session); whatever the answer, it becomes a boundary test for T-08 |
 
 ## 6. Traceability
 
