@@ -15,7 +15,7 @@ stateDiagram-v2
     Open --> Assigned : T-01 assign [Manager, or Technician self-assigns unassigned ticket]
     Assigned --> InProgress : T-02 start work [actor is assignee]
     InProgress --> WaitingForRequester : T-03 ask requester [actor is assignee] / pause SLA clock
-    WaitingForRequester --> InProgress : T-04 requester replies / resume SLA clock
+    WaitingForRequester --> InProgress : T-04 requester replies, or assignee resumes / resume SLA clock
     WaitingForRequester --> Closed : T-05 no reply for 3 business days [system timer, A-01]
     InProgress --> Resolved : T-06 resolve [assignee, resolution note not blank]
     Resolved --> Closed : T-07 requester confirms, or 7 days pass [A-02]
@@ -27,7 +27,7 @@ stateDiagram-v2
     InProgress --> Cancelled : T-09 cancel [requester, reason not blank]
     WaitingForRequester --> Cancelled : T-09 cancel [requester, reason not blank]
 
-    Closed --> [*]
+    Closed --> [*] : reopen window passed or reopen limit reached
     Cancelled --> [*]
 ```
 
@@ -47,3 +47,4 @@ stateDiagram-v2
 | A-01 | Auto-close of a waiting ticket ends in `Closed`, not `Cancelled` | T-05 |
 | A-02, A-03 | 7 days = calendar days, inclusive limit | T-07, T-08 |
 | A-04 | A reopened ticket returns to `Assigned` | T-08 |
+| A-06 | A ticket closed automatically by T-05 can still be reopened within 7 days; not confirmed by the client, may change the T-05 / T-08 arrows | T-05, T-08 |
