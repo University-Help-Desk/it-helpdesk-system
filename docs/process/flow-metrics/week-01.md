@@ -66,7 +66,8 @@ Cycle time is taken from GitHub's status history, not from the Started / Complet
 
 | Item | Path | Cause |
 |---|---|---|
-| BL-61, BL-22, BL-45 | Backlog → Review | Work started on 8 Dec, before the board was in use; moved to Review by hand on 9 Dec |
+| BL-61 | Backlog → Review | Card not pulled when work started; moved to Review by automation on 8 Dec when PR #67 was opened |
+| BL-22, BL-45 | Backlog → Review | Card not pulled when work started on 9 Dec (first commits of PRs #68, #69); moved to Review by hand on 9 Dec |
 | BL-05, BL-14 | Ready → Review | Card not pulled when work started; moved by automation when the PR was linked |
 | BL-08, BL-18 | → Review | Same as above (PRs #76, #77 opened 12 Dec) |
 
@@ -77,7 +78,7 @@ Effect: their cycle time cannot be measured with our definition. The policy alre
 - Entered one day early: BL-03 Completed 10 Dec (Done 11 Dec), BL-04 Completed 11 Dec (Done 12 Dec).
 
 ### 4.3 Automation bounce (defect candidate)
-On 10 Dec 11:00:42 the merge of PR #68 moved BL-22 to Done; 6 s later the "PR linked" workflow moved it back to Review, because the stacked PRs were re-linked when their base changed to `main`. Fixed by hand at 13:16. To be recorded in the defect log (#63).
+On 10 Dec 11:00:42 the merge of PR #68 moved BL-22 to Done; 6 s later the project automation moved it back to Review. Cause not confirmed; likely the "PR linked" workflow firing after the merge. Fixed by hand at 13:16. To be recorded in the defect log (#63).
 
 ### 4.4 Merge order
 PR #70 (BL-05) was merged at 12 Dec 12:33, 57 min before PR #74 (BL-04), although its section 8 refers to ELI-01 IDs added by #74. No lasting effect.
@@ -106,7 +107,7 @@ The Review column hides two different waits: **waiting for review** and **waitin
 | Change | Trigger | Evidence |
 |---|---|---|
 | CI keeps every run and runs on every branch push | Review of PR #69: RED runs could be cancelled or never run | PR #69, commit `bcc1be6` |
-| Pull requests no longer added as board cards; "process deviations" line added to this template | Observation on 10 Dec: PR cards inflated Backlog/Done counts, cards skipped In Progress | PR #72 |
+| Pull requests no longer added as board cards; "process deviations" line added to this template | Observation on 10 Dec: PR cards inflated Backlog/Done counts, cards skipped In Progress | Board auto-add workflow filter changed from `is:issue,pr` to `is:issue` on 10 Dec (board settings); template lines in PR #72 |
 
 ### Proposed for Kanban policy v1.1 (to be agreed by all members)
 | # | Change | Measured next week by |
@@ -114,6 +115,6 @@ The Review column hides two different waits: **waiting for review** and **waitin
 | A1 | When Review is at or over its limit, do not pull new work; review or merge first | Number of pulls while Review is over the limit |
 | A2 | The author merges within 24 h of approval and green CI; otherwise the reviewer merges and writes the reason in the PR | Approval → merge time |
 | A3 | Reminder of the existing rule: move the card to In Progress and set Started before creating the branch | Share of Done items with a measurable cycle time |
-| A4 | Automate board snapshots (scheduled GitHub Actions job) | Snapshot gaps |
+| A4 | Automate board snapshots (scheduled GitHub Actions job). The default GITHUB_TOKEN cannot read an org Project, so a separate token is stored as a repo secret; to be done together with #49 | Snapshot gaps |
 
 A1–A3 will be proposed in a PR updating `docs/process/kanban-policy.md` and tracked under process improvements (#64).
