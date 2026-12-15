@@ -1,4 +1,69 @@
 # Architecture Description
 
-Status: placeholder. To describe components, responsibilities, interfaces and constraints once the stack
-is confirmed (DEC-006). Justified decisions and trade-offs are recorded as ADRs in [adr/](adr/).
+| | |
+|---|---|
+| Work item | #15 (BL-15) |
+| Status | Draft v0.1 – describes the planned structure; updated as the code grows |
+| Stack | Java 21, Spring Boot 4.2.0, Maven, JUnit 5, PostgreSQL, Docker Compose, GitHub Actions (DEC-006); server-rendered Thymeleaf pages (DEC-007) |
+
+## 1. Context and constraints
+
+One Spring Boot application serves the web pages and holds all business rules. A relational database stores
+tickets, users and audit history. There are no external systems: e-mail, notifications and identity
+providers are out of scope (README, ELI-01 AS-01, AS-03).
+
+Constraints that shape the design:
+
+- **Testability of time rules.** Deadlines, 3-day and 7-day rules and the reopen window must be testable
+  without waiting (assignment §4, ELI-01 AS-04).
+- **Rules before framework.** Core rules (transitions, permissions, reopening, deadlines) are developed
+  test-first and must be testable without starting Spring or a database.
+- **One deployable unit.** One image and one CI build (DEC-007).
+- **Authentication** is still open (DEC-008); the design only needs "the current user and role" as input.
+
+## 2. Components and responsibilities
+
+The code is split into four packages that already exist in the skeleton.
+
+| Package | Responsibility | Depends on |
+|---|---|---|
+| `web` | HTTP and Thymeleaf pages: reads input, validates its format, calls the application layer, shows results and error messages. Contains no business rules. | `application` |
+| `application` | Use cases (`TicketService`): create ticket, change status, assign, reopen, dashboard counts. Loads and saves tickets, calls domain rules, writes the audit entry, runs one transaction per use case. | `domain` |
+| `domain` | Business rules and concepts: `Ticket`, `Status`, `Priority`, `Role`, transition rules (FS-01), reopen limits, SLA deadlines, the `Clock` interface and repository interfaces. Pure Java; no Spring, no database. | nothing |
+| `persistence` | Implements the repository interfaces with PostgreSQL; maps tickets, users and audit entries to tables. | `domain` |
+
+Dependencies point inwards: `web → application → domain ← persistence`.
+
+## 3. Interfaces
+
+| Interface | Kind | Description |
+|---|---|---|
+| Browser ↔ `web` | HTTP, HTML forms | Requester, Technician and Manager use the same application with role-specific pages. |
+| `application` → `domain` repositories | Java interface (`TicketRepository`, `UserRepository`) | Implemented in `persistence`; replaced by in-memory versions in unit tests. |
+| `domain` → `Clock` | Java interface | Production uses the system clock; tests use a fake clock. |
+| Health check | `GET /actuator/health` | Used by the smoke test and the deployment check. |
+| Database | PostgreSQL via JDBC | Started with Docker Compose next to the application. |
+
+## 4. Runtime view (short)
+
+*Change status:* page → `web` checks format → `TicketService.changeStatus(ticketId, actor, target, data)` →
+loads ticket → domain rule checks role, guard and time (FS-01) → on success the ticket and an audit entry are
+saved in one transaction; on failure nothing is saved and an error code is returned to the page.
+
+Sequence diagrams for create ticket (SD-1) and a failure path (SD-2) are in #17.
+
+## 5. Decisions and trade-offs
+
+| ADR | Decision | Status |
+|---|---|---|
+| [ADR-001](adr/ADR-001-business-rules-in-domain-layer.md) | Business rules live in a framework-free domain layer | Proposed |
+| [ADR-002](adr/ADR-002-injectable-clock.md) | Time comes from an injectable `Clock` | Proposed |
+| [ADR-003](adr/ADR-003-optimistic-locking.md) | Concurrent changes are detected with optimistic locking | Proposed |
+
+Related earlier decisions: DEC-006 (stack), DEC-007 (Thymeleaf instead of a separate SPA).
+
+## 6. Open points
+
+- Authentication and the way the current role reaches the application layer (DEC-008).
+- Whether SLA targets and the business-hour calendar are configuration or database data (ELI-01 F-06).
+- Escalation design depends on DEC-009 (course change challenge).
