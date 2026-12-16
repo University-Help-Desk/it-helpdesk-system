@@ -1,6 +1,44 @@
-# Requirements Change Log
+# Requirements Change Process and Change Log
 
-Starts at requirements baseline v1.0. Only genuine changes are recorded.
+| | |
+|---|---|
+| Work item | #12 (BL-12) · course ID CC-19 |
+| Owner | Ahmet Murat Akarsu |
+| Change request template | [`.github/ISSUE_TEMPLATE/change-request.yml`](../../.github/ISSUE_TEMPLATE/change-request.yml) (`type:change-request` label) |
+| Catalog | [docs/requirements/requirements-catalog.md](requirements-catalog.md) |
+| Status | Process active from Baseline v1.0 |
 
-| Request ID | Date | Requester | Reason | Affected requirements (old → new version) | Impact | Decision | Implementation status | Issue / PR |
+## 1. Change Management Process
+
+Any proposed change to an **approved** requirement after Baseline v1.0 follows these steps:
+
+1. **Submit Change Request:** Open a GitHub issue using the **Requirement change request** template (`Issues → New issue → Requirement change request`). Fill in **Requester**, **Reason**, **Affected requirements (with current versions)**, **Impact analysis**, and initial **Decision** (`Pending`).
+2. **Assign ID & Record:** Assign the next sequential ID (`CHG-01`, `CHG-02`, …) and add a row to the **Change Log** table below.
+3. **Impact Analysis:** Before implementation, identify every affected artifact:
+   - Requirements catalog (`requirements-catalog.md`) and specifications (`FS-01`, `FS-02`, `DT-01`, `scenarios.md`)
+   - UML models and architecture decisions (`docs/architecture/`)
+   - Application code and **automated tests** (explicitly list existing tests that become obsolete and must be **replaced** rather than left asserting old behavior, per Assignment §7)
+   - Schedule / MVP scope impact
+4. **Decision:** Review with the client (`STK-03`, Efe) and/or instructor (`STK-05`) and record `Approved`, `Rejected`, or `Deferred` with rationale.
+5. **Version & Implement:** For every approved change:
+   - Bump the affected requirement version in `docs/requirements/requirements-catalog.md` (e.g. `1.0 → 1.1`).
+   - Update affected specs, scenarios, diagrams, and `docs/requirements/traceability-matrix.md`.
+   - Replace obsolete tests, add tests for the new behavior, and run full regression tests (`./mvnw verify`).
+   - Update **Implementation status** and link the implementing **Issue / PR** in the table below.
+
+> **Course evidence rule (Assignment §3 & §7):** Only **genuine** requirement changes are logged.
+> The project must demonstrate at least **2 meaningful changes**, including at least **1 change affecting an
+> already-implemented rule** (planned: priority-based escalation, `#32` / `DEC-009`). Never fabricate a change
+> solely to populate this log.
+
+## 2. Baseline History
+
+| Baseline | Date | Scope / Trigger | Source PR / Tag |
+|---|---|---|---|
+| Baseline v1.0 | _Pending #7 & #11 validation_ | Initial validated requirements catalog (`UR-01`..`UR-07`, `SR-01`..`SR-16`, `NFR-01`..`NFR-05`, `ODR-01`..`ODR-04`), `FS-01`, `FS-02`, `DT-01`, `SC-01`..`SC-03` | PR #85 (#7) + #11 (`REV-01`, `REV-02`) |
+
+## 3. Change Log
+
+| Request ID | Date | Requester | Reason | Affected requirements (old → new version) | Impact (code, tests, diagrams, docs) | Decision | Implementation status | Issue / PR |
 |---|---|---|---|---|---|---|---|---|
+| _No approved post-baseline changes yet._ | – | – | _Actual `CHG-01`+ rows are recorded only when genuine changes occur after Baseline v1.0 (e.g. planned change challenge `#32` priority-based escalation)._ | – | – | – | – | – |
