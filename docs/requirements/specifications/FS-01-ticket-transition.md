@@ -1,0 +1,96 @@
+# FS-01 – Ticket Status Transition (form-based specification)
+
+| | |
+|---|---|
+| ID | FS-01 |
+| Work item | #8 (BL-08) |
+| Author | Rıdvan Şevki Karslı |
+| Version / status | 0.1 – Draft; not approved until the requirements baseline (#7) and the validation review (#11) |
+| Sources | ELI-01 (interview, 9 Dec 2026): F-08 … F-12, F-14; ELI-02 findings F-09 … F-12 |
+
+## 1. Specification
+
+| Field | Content |
+|---|---|
+| Function | `changeStatus(ticketId, actor, targetStatus, data)` – move a ticket to another status |
+| Description | Applies one permitted transition of the ticket lifecycle. The transition is allowed only if the ticket's current status, the actor's role and every guard in section 2 permit it. |
+| Inputs | `ticketId`; `actor` (user and role: Requester, IT Technician, IT Manager); `targetStatus`; `data` (resolution note, cancellation reason, reason for reassignment) |
+| Source | Requester, IT Technician or IT Manager through the web UI / API; system timer for automatic transitions |
+| Outputs | Updated ticket (new status, timestamp); audit entry (actor, old status, new status, time); or an error with a reason code |
+| Destination | Ticket store, audit history, manager dashboard |
+| Requirements | Statuses: `Open`, `Assigned`, `In Progress`, `Waiting for Requester`, `Resolved`, `Closed`, `Cancelled`. Only transitions listed in section 2 are allowed. |
+| Pre-condition | The ticket exists; its current status is the source status of the requested transition; the actor is authenticated. |
+| Post-condition (success) | Status = target status; `statusChangedAt` = injected clock time; one audit entry written; SLA clock paused / resumed / stopped as in section 2. |
+| Post-condition (failure) | Ticket unchanged (status, fields, audit history); no partial update; an error with one reason code is returned. |
+| Side effects | `Waiting for Requester` pauses the response/resolution clock; leaving it resumes it. `Resolved` and `Closed` start the reopen window. |
+
+## 2. Permitted transitions
+
+| ID | From | To | Who may do it | Guard (all must hold) | Data / effect |
+|---|---|---|---|---|---|
+| T-01 | Open | Assigned | IT Manager (any ticket); IT Technician (self-assign, unassigned ticket only) | Ticket has no assignee, or actor is a Manager | Records assignee |
+| T-02 | Assigned | In Progress | The assigned IT Technician | Actor is the assignee | – |
+| T-03 | In Progress | Waiting for Requester | The assigned IT Technician | Actor is the assignee | Pauses SLA clock |
+| T-04 | Waiting for Requester | In Progress | Requester (reply) or the assigned IT Technician | – | Resumes SLA clock |
+| T-05 | Waiting for Requester | Closed | System (timer) | No requester reply for 3 business days *(see A-01)* | Closes ticket automatically |
+| T-06 | In Progress | Resolved | The assigned IT Technician | Resolution note is not empty (not blank) | Stores note; starts reopen window |
+| T-07 | Resolved | Closed | Requester (confirmation) or system (timer) | Confirmation, or 7 days since `Resolved` *(see A-02)* | Closes ticket |
+| T-08 | Resolved, Closed | Assigned | Requester, IT Manager | Within 7 days of the `Resolved`/`Closed` time *(A-02, A-03, A-06)*; reopen count < 2 | Reopen count + 1 |
+| T-09 | Open, Assigned, In Progress, Waiting for Requester | Cancelled | Requester (own ticket) | Cancellation reason is not empty | Stores reason |
+
+**Reassignment** (Assigned → Assigned with a different assignee) is not a status change; it belongs to the authorization work item (#25). It is listed so the transition table is complete.
+
+**Clock ownership.** FS-01 only states which transitions pause, resume or stop the SLA clock (T-03, T-04, T-05, T-06, T-07). How deadlines are calculated is specified in FS-02 (#8, Turhan) and refers back to these transition IDs. Open for FS-02: what happens to the response and resolution clock when a ticket is reopened (T-08) – restart or continue.
+
+Every other combination of (current status, target status) is **invalid**.
+
+## 3. Error outcomes
+
+| Code | Situation | Result |
+|---|---|---|
+| E-01 | Transition not in the table | Rejected; ticket unchanged |
+| E-02 | Actor's role or ownership not allowed | Rejected; ticket unchanged |
+| E-03 | Resolution note or cancellation reason missing or blank | Rejected; ticket unchanged |
+| E-04 | Reopen window expired | Rejected; user told to open a new ticket referencing the old ID |
+| E-05 | Reopen limit (2) reached | Rejected; ticket permanently locked; new ticket needed |
+| E-06 | Ticket not found | Rejected |
+
+## 4. Boundary conditions (test seeds)
+
+| Case | Expected |
+|---|---|
+| Reopen exactly at 7 days after `Resolved` | Allowed *(A-03: limit is inclusive)* |
+| Reopen 1 second after 7 days | Rejected, E-04 |
+| Second reopen | Allowed |
+| Third reopen | Rejected, E-05 |
+| Resolve with a note of only spaces | Rejected, E-03 |
+| Technician B resolves a ticket assigned to A | Rejected, E-02 |
+| Requester cancels a `Resolved` ticket | Rejected, E-01 |
+| Auto-close exactly at 3 business days without reply | Closed *(A-01)* |
+| Same transition requested twice concurrently | First succeeds; second rejected (stale version), E-01 – a version column on the ticket table is planned in #20 |
+| Reopen a ticket that T-05 closed automatically, within 7 days | Allowed under the current reading *(A-06)*; the client has not answered yet |
+
+All time-based cases use an injectable clock; no test waits in real time.
+
+## 5. Assumptions and open points (to confirm with the client)
+
+| ID | Assumption | Source / open question |
+|---|---|---|
+| A-01 | The 3-business-day auto-close of a ticket waiting for the requester ends in `Closed` (not `Cancelled`). | ELI-01 Q-05 says "auto-close"; target status not stated |
+| A-02 | "7 days" is counted in calendar days; the reopen window starts at the time of the last `Resolved` or `Closed` event. | ELI-01 UQ-01, UQ-02 |
+| A-03 | The 7-day limit is inclusive. | Not stated; boundary choice |
+| A-04 | A reopened ticket returns to `Assigned` with the previous assignee. | Not stated in ELI-01 |
+| A-05 | A ticket may be assigned before its priority is set. | Not stated; ELI-01 F-05 only says priority starts as `Unset` |
+| A-06 | A ticket closed automatically by T-05 (no requester reply for 3 business days) can be reopened by T-08 within 7 days; the window starts at the `Closed` time. | Not stated in ELI-01. Open question for the client (Ahmet, next client session); whatever the answer, it becomes a boundary test for T-08 |
+
+## 6. Traceability
+
+| Rule | Interview finding | Candidate (ELI-01) | Planned tests |
+|---|---|---|---|
+| T-01, T-02 | F-12 | C-06 | TDD-02 (ticket assignment) |
+| T-03, T-04, T-05 | F-08 | C-07, C-12 | to be planned |
+| T-06 | F-14 | C-08 | to be planned |
+| T-07 | F-09 | C-09 | to be planned |
+| T-08 | F-10 | C-10 | TDD-05 |
+| T-09 | F-11 | C-11 | to be planned |
+| Invalid transitions | F-09, F-10, F-11 | C-07 | TDD-03 |
