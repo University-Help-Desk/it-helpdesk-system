@@ -5,7 +5,7 @@
 | Work item | #10 (BL-10) · course ID CC-16 |
 | Author | Ahmet Murat Akarsu |
 | Date | 2026-12-16 |
-| Sources | [ELI-01](elicitation/ELI-01-interview.md) (#4), [Requirements Catalog](requirements-catalog.md) (#7), [FS-01](specifications/FS-01-ticket-transition.md) (#8), `FS-02` (#8 / PR #84) |
+| Sources | [ELI-01](elicitation/ELI-01-interview.md) (#4), [Requirements Catalog](requirements-catalog.md) (#7), [FS-01](specifications/FS-01-ticket-transition.md) (#8), [FS-02](specifications/FS-02-deadline-overdue.md) (#8) |
 | Status | Draft – becomes baseline scenarios alongside #7 and #11 |
 
 Each scenario defines concrete initial conditions, numbered normal flow, exceptions, concurrent activities
