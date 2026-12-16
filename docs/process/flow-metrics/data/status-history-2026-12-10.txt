@@ -1,0 +1,28 @@
+== #55
+2026-12-08T11:40:22Z  github-project-automation   -> Backlog
+2026-12-08T11:55:25Z  github-project-automation  Backlog -> Review
+2026-12-10T08:00:16Z  github-project-automation  Review -> Done
+== #22
+2026-12-08T11:34:51Z  github-project-automation   -> Backlog
+2026-12-09T13:14:19Z  GunduzogluTurhan  Backlog -> Review
+2026-12-10T08:00:42Z  github-project-automation  Review -> Done
+2026-12-10T08:00:48Z  github-project-automation  Done -> Review
+== #44
+2026-12-08T11:38:33Z  github-project-automation   -> Backlog
+2026-12-09T13:16:18Z  GunduzogluTurhan  Backlog -> Review
+== #5
+2026-12-08T11:31:57Z  github-project-automation   -> Backlog
+2026-12-09T13:48:01Z  GunduzogluTurhan  Backlog -> Ready
+2026-12-10T08:00:56Z  github-project-automation  Ready -> Review
+== #14
+2026-12-08T11:33:34Z  github-project-automation   -> Backlog
+2026-12-09T13:48:21Z  GunduzogluTurhan  Backlog -> Ready
+2026-12-10T08:00:42Z  github-project-automation  Ready -> Review
+== #3
+2026-12-08T11:31:38Z  github-project-automation   -> Backlog
+2026-12-09T13:47:57Z  GunduzogluTurhan  Backlog -> Ready
+2026-12-09T17:53:32Z  AhmetMAkarsu  Ready -> In Progress
+== #4
+2026-12-08T11:31:46Z  github-project-automation   -> Backlog
+2026-12-09T13:48:00Z  GunduzogluTurhan  Backlog -> Ready
+2026-12-09T17:53:44Z  AhmetMAkarsu  Ready -> In Progress

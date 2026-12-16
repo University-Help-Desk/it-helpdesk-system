@@ -28,7 +28,42 @@ cd it-helpdesk-system
 - Home page: <http://localhost:8080/>
 - Health check: <http://localhost:8080/actuator/health> returns `{"status":"UP", ...}`
 
-To use another port: `./mvnw spring-boot:run -Dspring-boot.run.arguments=--server.port=8081`.
+To use another port: `SERVER_PORT=8081 ./mvnw spring-boot:run`.
+
+## Configuration and secrets (BL-44, #49)
+
+Every environment-specific value is read from an environment variable. The full list, with
+placeholder values, is in [`.env.example`](../../.env.example):
+
+| Variable | Used for | Local default |
+|---|---|---|
+| `SERVER_PORT` | HTTP port | `8080` |
+| `SPRING_DATASOURCE_URL` | PostgreSQL JDBC URL (from #20) | none, set in `.env` |
+| `SPRING_DATASOURCE_USERNAME` | Database user (from #20) | none, set in `.env` |
+| `SPRING_DATASOURCE_PASSWORD` | Database password (from #20) | none, set in `.env` |
+
+Local use:
+
+```bash
+cp .env.example .env               # edit values; .env is git-ignored
+set -a; source .env; set +a        # export the variables into the current shell
+./mvnw spring-boot:run
+```
+
+Rules (enforced by `ConfigurationHygieneTests`):
+
+- Every `${VARIABLE}` used in `application*.properties` must be listed in `.env.example`.
+- Properties whose name contains password, secret, token, credential or api-key must be a
+  `${VARIABLE}` placeholder **without** a default value.
+
+Checks recorded on 15 Dec 2026:
+
+| Check | Result |
+|---|---|
+| `.env` ignored by git | Yes. `git check-ignore -v .env` → `.gitignore:45:.env`; `.env.*` is ignored too, only `.env.example` is tracked. |
+| `.env` files ever committed | None. `git log --all --name-only` lists no `.env` file. |
+| Credentials in history | None. All 43 commits on all branches searched with `git log -p --all` for password, secret, token, API key, private key, AWS/GitHub/Slack key patterns and JDBC URLs with credentials. Only matches: the Maven Wrapper's `MVNW_PASSWORD` variable name and the "Account/Password" ticket category in requirement documents. |
+| GitHub secret scanning / push protection | Not available. The API reports "Secret scanning is disabled on this repository"; for private organization repositories it needs a paid GitHub plan with Secret Protection, and the organization is on GitHub Free. See DEC-012. |
 
 ## Troubleshooting
 
