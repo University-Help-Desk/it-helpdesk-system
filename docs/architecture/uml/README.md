@@ -1,6 +1,6 @@
 # UML Models
 
-Diagram sources are kept as text (Mermaid, DEC-014); the rendered form is GitHub's built-in Mermaid rendering.
+Diagram sources are kept as text (Mermaid, DEC-015); the rendered form is GitHub's built-in Mermaid rendering.
 
 | Diagram | File | Explains |
 |---|---|---|

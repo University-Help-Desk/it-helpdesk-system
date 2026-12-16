@@ -144,13 +144,12 @@ classDiagram
     Ticket --> Status
     Ticket --> Priority
     User --> Role
-    Ticket ..> Clock : deadline and window rules use the injected time
 ```
 
 Decisions shown in the diagram:
 
 - **Status, Priority and Role are enumerations** because the interview fixed their values (ELI-01 F-04, F-09; FS-01).
-- **Time comes from `java.time.Clock`** (ADR-002), so deadline, 3-day, 7-day and reopen-window rules can be tested with `Clock.fixed()` (ELI-01 AS-04).
+- **Time comes from `java.time.Clock`** (ADR-002), so deadline, 3-day, 7-day and reopen-window rules can be tested with `Clock.fixed()` (ELI-01 AS-04). The application layer reads the clock once per use case and passes the time to the rules, so `Ticket` itself does not depend on `Clock`.
 - **`version`** is the counter for optimistic locking (ADR-003).
 - **Core domain only:** application classes such as `TicketService` are not drawn; they are described in the architecture description (#15).
 - **AuditEntry belongs to Ticket** (composition): every assignment and status change is stored with actor and time (ELI-01 C-11 / FS-01).
