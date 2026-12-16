@@ -69,10 +69,10 @@ Mon–Fri `08:30–17:30`, `2027-01-01` public holiday).
 - Injected `Clock` is fixed at **Monday, 2027-01-04 14:00:00**.
 
 ### Normal Flow (Verified Rejections)
-1. **Invalid transition (`E-01`, `SR-05`):** `tech1` attempts to transition `T-2001` directly from `Open` to `Closed`. System rejects with `E-01`; `T-2001` remains `Open` with 0 new audit entries.
+1. **Invalid transition (`E-01`, `SR-05`):** `tech1` (the assignee of `T-2002`) attempts to transition `T-2002` directly from `In Progress` to `Closed` (skipping `Resolved`). Because `tech1` is the authorized assignee, the transition is unambiguously rejected with `E-01`; `T-2002` remains `In Progress` with 0 new audit entries.
 2. **Unauthorized ownership (`E-02`, `SR-05`, `SR-16`):** `tech2` (not the assignee) attempts to transition `T-2002` from `In Progress` to `Resolved` with note `"Fixed"`. System rejects with `E-02` (HTTP `403`); `T-2002` remains `In Progress` assigned to `tech1`.
 3. **Unauthorized priority change (`SR-04`, `SR-16`, `NFR-03`):** `requester1` attempts to change `T-2001` priority from `Unset` to `Critical`. System rejects with HTTP `403`; `T-2001` priority remains `Unset`.
-4. **Reassignment without justification (`SR-06`):** `tech1` attempts to reassign `T-2002` to `tech2` with blank reason `""`. System rejects with `E-03`; `T-2002` remains assigned to `tech1`.
+4. **Reassignment without justification (`SR-06`, #25):** `tech1` attempts to reassign `T-2002` to `tech2` with blank reason `""`. System rejects with a validation error (defined by reassignment authorization rules in `#25`, outside `FS-01` status transitions); `T-2002` remains assigned to `tech1`.
 5. **Reopen limit exceeded (`E-05`, `SR-11`):** `requester1` attempts to reopen `T-2003` (already reopened 2 times, within 7 days). System rejects with `E-05` and instructs the user to open a new ticket referencing `T-2003`; `T-2003` remains `Closed` with `reopenCount = 2`.
 6. **Cancel by non-owner / from `Closed` (`SR-12`, `FS-01 T-09`):** `requester2` attempts to cancel `T-2001` (owned by `requester1`), and `requester1` attempts to cancel `T-2003` (`Closed`). Both are rejected (`E-02` / `E-01`).
 
@@ -110,13 +110,13 @@ Mon–Fri `08:30–17:30`, `2027-01-01` public holiday).
 4. **`11:00:01` – One second past deadline (`SR-14`, `FS-02 §4`):** `evaluateSla` transitions `responseSla` to **`Overdue`**. `T-3001` is highlighted in red on `manager1`'s dashboard (`overdueCount = 1`). Ticket `priority` remains `High` and `assignee` remains `tech1` (no automatic escalation in baseline v1.0).
 5. **`11:10:00` – Late response (`FS-02 R-05`):** `tech1` starts work (`Assigned → In Progress`). Response SLA is finalized as **`Breached`** (no longer actively `Overdue`); resolution SLA remains `On track` until `13:12:00` (`Warning`) and `14:00:00` (deadline).
 
-### Concurrent Activities (`NFR-02`, `FS-01` Concurrent Transition)
-6. **`14:00:01` – Simultaneous Resolution vs Overdue Evaluation / Second Transition:**
-   - **Thread A (`tech1`):** Submits `In Progress → Resolved` with resolution note `"Cleared print spooler and restarted service"` at `14:00:01`.
-   - **Thread B (Overdue evaluation / concurrent `tech1` duplicate click or `manager1` action):** Evaluates SLA overdue status (or submits a second conflicting transition on `T-3001`) at the exact same timestamp `14:00:01`.
-   - **Expected concurrency outcome (`NFR-02`):**
-     - Optimistic locking (`@Version`) ensures **exactly 1** state transition commits; a duplicate/conflicting transition fails cleanly with `E-01` (conflict rejected, zero corrupt state).
-     - Because `14:00:01 > 14:00:00`, `T-3001` is recorded as `status = Resolved` with `resolutionSla = Breached` (late by 1 second), and once `Resolved` it is no longer counted as an active `Overdue` ticket on the dashboard (`overdueCount = 0`, `resolvedCount` incremented by 1).
+### Concurrent Activities (`NFR-02`, `FS-01` Concurrent Transition, `ADR-003`)
+6. **`14:00:01` – Concurrent Duplicate Resolve (Write–Write Conflict):**
+   - **Thread A (`tech1`):** Submits `In Progress → Resolved` on `T-3001` (at `@Version = v`) with resolution note `"Cleared print spooler and restarted service"` at `14:00:01`.
+   - **Thread B (`tech1` duplicate click / parallel request):** Submits `In Progress → Resolved` on `T-3001` (with the same stale `@Version = v`) at the exact same timestamp `14:00:01`.
+   - **Expected concurrency outcome (`NFR-02`, `ADR-003`):**
+     - Optimistic locking (`@Version`) ensures **exactly 1** transition commits (`version = v + 1`), and the second concurrent request is rejected with `E-01` (stale version conflict) with zero corrupt state or duplicate audit entries.
+     - Because `14:00:01 > 14:00:00`, the committed resolution records `status = Resolved` and `resolutionSla = Breached` (late by 1 second). Subsequent SLA/dashboard evaluation (read-only per `FS-02`) no longer counts `T-3001` as actively `Overdue` (`overdueCount = 0`, daily `Resolved` count incremented by 1).
 
 ### Exceptions (What Can Go Wrong)
 - **E1 (After-hours / holiday submission):** If a `Medium` ticket is submitted on **Thursday, 2026-12-31 16:00:00** (with `2027-01-01` as a public holiday and Jan 2–3 weekend), the response deadline rolls over to **Monday, 2027-01-04 11:00:00** (1.5 h Thu + 2.5 h Mon).
