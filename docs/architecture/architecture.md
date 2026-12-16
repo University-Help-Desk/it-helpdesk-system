@@ -29,7 +29,7 @@ The code is split into four packages that already exist in the skeleton.
 |---|---|---|
 | `web` | HTTP and Thymeleaf pages: reads input, validates its format, calls the application layer, shows results and error messages. Contains no business rules. | `application` |
 | `application` | Use cases (`TicketService`): create ticket, change status, assign, reopen, dashboard counts. Loads and saves tickets, calls domain rules, writes the audit entry, runs one transaction per use case. | `domain` |
-| `domain` | Business rules and concepts: `Ticket`, `Status`, `Priority`, `Role`, transition rules (FS-01), reopen limits, SLA deadlines, the `Clock` interface and repository interfaces. Pure Java; no Spring, no database. | nothing |
+| `domain` | Business rules and concepts: `Ticket`, `Status`, `Priority`, `Role`, transition rules (FS-01), reopen limits, SLA deadlines, repository interfaces (time comes from `java.time.Clock`, ADR-002). Pure Java; no Spring, no database. | nothing |
 | `persistence` | Implements the repository interfaces with PostgreSQL; maps tickets, users and audit entries to tables. | `domain` |
 
 Dependencies point inwards: `web → application → domain ← persistence`.
@@ -40,7 +40,7 @@ Dependencies point inwards: `web → application → domain ← persistence`.
 |---|---|---|
 | Browser ↔ `web` | HTTP, HTML forms | Requester, Technician and Manager use the same application with role-specific pages. |
 | `application` → `domain` repositories | Java interface (`TicketRepository`, `UserRepository`) | Implemented in `persistence`; replaced by in-memory versions in unit tests. |
-| `domain` → `Clock` | Java interface | Production uses the system clock; tests use a fake clock. |
+| Time source | `java.time.Clock` (JDK) | Injected where time is needed; production uses `Clock.systemUTC()`, tests use `Clock.fixed()` or `Clock.offset()` (ADR-002). |
 | Health check | `GET /actuator/health` | Used by the smoke test and the deployment check. |
 | Database | PostgreSQL via JDBC | Started with Docker Compose next to the application. |
 
@@ -57,7 +57,7 @@ Sequence diagrams for create ticket (SD-1) and a failure path (SD-2) are in #17.
 | ADR | Decision | Status |
 |---|---|---|
 | [ADR-001](adr/ADR-001-business-rules-in-domain-layer.md) | Business rules live in a framework-free domain layer | Proposed |
-| [ADR-002](adr/ADR-002-injectable-clock.md) | Time comes from an injectable `Clock` | Proposed |
+| [ADR-002](adr/ADR-002-injectable-clock.md) | Time comes from an injected `java.time.Clock` | Proposed |
 | [ADR-003](adr/ADR-003-optimistic-locking.md) | Concurrent changes are detected with optimistic locking | Proposed |
 
 Related earlier decisions: DEC-006 (stack), DEC-007 (Thymeleaf instead of a separate SPA).
