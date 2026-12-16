@@ -1,11 +1,11 @@
 # UML Models
 
-Diagram sources are kept as text (tool per decision D10) with rendered images next to them.
+Diagram sources are kept as text (Mermaid, DEC-014); the rendered form is GitHub's built-in Mermaid rendering.
 
 | Diagram | File | Explains |
 |---|---|---|
-| Use case | _TBD_ | System boundary, actors, use cases |
-| Class (domain) | _TBD_ | Core domain classes, relationships, multiplicities |
+| Use case | [use-case-and-class-diagrams.md](use-case-and-class-diagrams.md) | System boundary, actors, use cases |
+| Class (domain) | [use-case-and-class-diagrams.md](use-case-and-class-diagrams.md) | Core domain classes, relationships, multiplicities |
 | Sequence 1 | _TBD_ | Normal interaction (create ticket) |
 | Sequence 2 | _TBD_ | Alternative / failure path |
 | State | _TBD_ | Ticket lifecycle with guards |

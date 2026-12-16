@@ -88,6 +88,7 @@ classDiagram
         reopenCount
         resolutionNote
         cancellationReason
+        version
     }
     class User {
         id
@@ -106,15 +107,9 @@ classDiagram
         responseTarget
         resolutionTarget
     }
-    class TicketService {
-        createTicket()
-        changeStatus()
-        assign()
-        reopen()
-    }
     class Clock {
-        <<interface>>
-        now()
+        <<java.time>>
+        instant()
     }
     class Status {
         <<enumeration>>
@@ -149,14 +144,15 @@ classDiagram
     Ticket --> Status
     Ticket --> Priority
     User --> Role
-    TicketService ..> Ticket : changes
-    TicketService ..> Clock : reads time
+    Ticket ..> Clock : deadline and window rules use the injected time
 ```
 
 Decisions shown in the diagram:
 
 - **Status, Priority and Role are enumerations** because the interview fixed their values (ELI-01 F-04, F-09; FS-01).
-- **`Clock` is an interface** used by `TicketService`, so deadline, 3-day, 7-day and reopen-window rules can be tested with a fake clock (ELI-01 AS-04).
+- **Time comes from `java.time.Clock`** (ADR-002), so deadline, 3-day, 7-day and reopen-window rules can be tested with `Clock.fixed()` (ELI-01 AS-04).
+- **`version`** is the counter for optimistic locking (ADR-003).
+- **Core domain only:** application classes such as `TicketService` are not drawn; they are described in the architecture description (#15).
 - **AuditEntry belongs to Ticket** (composition): every assignment and status change is stored with actor and time (ELI-01 C-11 / FS-01).
 - **`reopenCount`** lives on the ticket, because the limit of 2 is a property of one ticket.
 - **Category and request type** are plain values for now; if the client wants them configurable they become classes.
