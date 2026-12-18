@@ -35,7 +35,7 @@ Any proposed change to an **approved** requirement after Baseline v1.0 follows t
 
 | Baseline | Date | Scope / Trigger | Source PR / Tag |
 |---|---|---|---|
-| Baseline v1.0 | _Pending #7 & #11 validation_ | Initial validated requirements catalog (`UR-01`..`UR-07`, `SR-01`..`SR-16`, `NFR-01`..`NFR-05`, `ODR-01`..`ODR-04`), `FS-01`, `FS-02`, `DT-01`, `SC-01`..`SC-03` | PR #85 (#7) + #11 (`REV-01`, `REV-02`) |
+| Baseline v1.0 | _Pending #11 validation_ | Initial validated requirements catalog (`UR-01`..`UR-07`, `SR-01`..`SR-17`, `NFR-01`..`NFR-05`, `ODR-01`..`ODR-04`), `FS-01`, `FS-02`, `DT-01`, `SC-01`..`SC-03` | PR #85 (#7), PR #88 (#10) + #11 (`REV-01`, `REV-02`) |
 
 ## 3. Change Log
 
