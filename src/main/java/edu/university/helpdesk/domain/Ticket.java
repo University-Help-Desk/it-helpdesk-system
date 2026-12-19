@@ -18,10 +18,15 @@ public class Ticket {
             String location,
             boolean blocksWorkflow,
             Instant createdAt) {
-        if (title == null || title.isBlank()) {
-            throw new InvalidTicketException("title", "Title must not be blank");
-        }
+        requireNonBlank(title, "title");
         return new Ticket();
+    }
+
+    private static String requireNonBlank(String value, String field) {
+        if (value == null || value.isBlank()) {
+            throw new InvalidTicketException(field, field + " must not be blank");
+        }
+        return value.trim();
     }
 
     public Status getStatus() {
