@@ -1,10 +1,23 @@
 package edu.university.helpdesk.domain;
 
+import java.time.Instant;
+
 public class Ticket {
 
     private Status status = Status.OPEN;
 
     public static Ticket open() {
+        return new Ticket();
+    }
+
+    public static Ticket create(
+            String title,
+            String description,
+            Category category,
+            RequestType requestType,
+            String location,
+            boolean blocksWorkflow,
+            Instant createdAt) {
         return new Ticket();
     }
 
