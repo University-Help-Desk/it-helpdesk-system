@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 1.1 – **proposed** in the PR for #89, to be agreed by all four members (record agreement in section 10) |
+| Version | 1.1 – agreed by all four members in PR #90; effective from its merge on 2026-12-19 (see section 10) |
 | Board | [IT Help Desk - Development Board](https://github.com/orgs/University-Help-Desk/projects/1) |
 | Method | Kanban (no Sprints, no velocity) |
 
@@ -144,5 +144,5 @@ Rules:
 
 | Version | Date | Change | Agreed by |
 |---|---|---|---|
-| 1.0 | 2026-12-09 | Initial policy | Cem Ayyıldız (author), Ahmet Murat Akarsu (PR #67 comment, 2026-12-09), Rıdvan Şevki Karslı (PR #67 review, 2026-12-09); Turhan Gündüzoğlu (PR for #89, 2026-12-17) |
-| 1.1 | 2026-12-17 (proposed); effective from the merge of the PR for #89 | PI-01 action, based on the week 01 flow report: stop starting while Review is over its limit (§2, §4); author merges within 24 h of approval, otherwise the reviewer (§6); card discipline for Started, Completed and partial PRs (§2); approval → merge time added to flow measures (§7). Review limit proposed to stay 2 (see PI-01). | Turhan Gündüzoğlu (author); others: _pending in the PR for #89_ |
+| 1.0 | 2026-12-09 | Initial policy | Cem Ayyıldız (author), Ahmet Murat Akarsu (PR #67 comment, 2026-12-09), Rıdvan Şevki Karslı (PR #67 review, 2026-12-09); Turhan Gündüzoğlu (PR #90, 2026-12-17) |
+| 1.1 | 2026-12-17 (proposed); effective from the merge of PR #90 on 2026-12-19 | PI-01 action, based on the week 01 flow report: stop starting while Review is over its limit (§2, §4); author merges within 24 h of approval, otherwise the reviewer (§6); card discipline for Started, Completed and partial PRs (§2); approval → merge time added to flow measures (§7). Review limit stays 2 (see PI-01). | Turhan Gündüzoğlu (author, PR #90, 2026-12-17), Cem Ayyıldız (PR #90 comment, 2026-12-18), Ahmet Murat Akarsu (PR #90 review, 2026-12-18), Rıdvan Şevki Karslı (PR #90 comment, 2026-12-19) |
