@@ -37,7 +37,7 @@ Rules shown: mandatory fields are checked in the domain (ADR-001); one time valu
 
 ## SD-2 – Change status: failure paths
 
-A user tries to change the status of a ticket, for example a technician resolving it (FS-01, T-06). It shows three failure outcomes and the success outcome.
+A user tries to change the status of a ticket, for example a technician resolving it (FS-01, T-06). It shows five failure outcomes (ticket not found, E-01, E-02, E-03 and a stale version) and the success outcome.
 
 ```mermaid
 sequenceDiagram
