@@ -44,6 +44,19 @@ class TicketTest {
     }
 
     @Test
+    void rejectsTicketWithNullDescription() {
+        InvalidTicketException ex = assertThrows(InvalidTicketException.class, () -> Ticket.create(
+                "Printer jam",
+                null,
+                Category.HARDWARE,
+                RequestType.INCIDENT,
+                "Library Floor 2",
+                false,
+                FIXED_CLOCK.instant()));
+        assertEquals("description", ex.getField());
+    }
+
+    @Test
     void rejectsTicketWithBlankDescription() {
         InvalidTicketException ex = assertThrows(InvalidTicketException.class, () -> Ticket.create(
                 "Printer jam",
@@ -80,6 +93,19 @@ class TicketTest {
                 false,
                 FIXED_CLOCK.instant()));
         assertEquals("requestType", ex.getField());
+    }
+
+    @Test
+    void rejectsTicketWithNullLocationForPhysicalCategory() {
+        InvalidTicketException ex = assertThrows(InvalidTicketException.class, () -> Ticket.create(
+                "Broken projector",
+                "No display output.",
+                Category.CLASSROOM_EQUIPMENT,
+                RequestType.INCIDENT,
+                null,
+                true,
+                FIXED_CLOCK.instant()));
+        assertEquals("location", ex.getField());
     }
 
     @Test
@@ -121,6 +147,21 @@ class TicketTest {
                 FIXED_CLOCK.instant());
 
         assertEquals(Ticket.REMOTE_LOCATION, ticket.getLocation());
+    }
+
+    /** SR-02: Account/Password keeps an explicitly provided location instead of overwriting it. */
+    @Test
+    void keepsExplicitLocationForAccountPasswordCategory() {
+        Ticket ticket = Ticket.create(
+                "Password reset",
+                "Walk-in account recovery request.",
+                Category.ACCOUNT_PASSWORD,
+                RequestType.SERVICE_REQUEST,
+                "Building A, Office 102",
+                false,
+                FIXED_CLOCK.instant());
+
+        assertEquals("Building A, Office 102", ticket.getLocation());
     }
 
     /** SR-03: valid input creates a ticket with unique ID, OPEN status, UNSET priority, and clock timestamp. */
