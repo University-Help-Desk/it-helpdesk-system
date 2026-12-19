@@ -18,6 +18,9 @@ public class Ticket {
             String location,
             boolean blocksWorkflow,
             Instant createdAt) {
+        if (title == null || title.isBlank()) {
+            throw new InvalidTicketException("title", "Title must not be blank");
+        }
         return new Ticket();
     }
 
