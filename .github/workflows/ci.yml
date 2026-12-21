@@ -45,3 +45,16 @@ jobs:
           path: target/surefire-reports/
           if-no-files-found: warn
           retention-days: 30
+
+  # BL-47 (#46): the container image must build, but only after the tests pass. Nothing is pushed.
+  docker-build:
+    name: Docker image build
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Build image (no push)
+        run: docker build --tag helpdesk-ci:${{ github.sha }} --build-arg REVISION=${{ github.sha }} .
