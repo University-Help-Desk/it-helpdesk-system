@@ -1,0 +1,39 @@
+package edu.university.helpdesk.domain;
+
+/**
+ * Who may assign or reassign a ticket (SR-06, FS-01 T-01 and the reassignment note) and who is an
+ * eligible assignee. Pure functions; the ticket applies the outcome.
+ */
+final class AssignmentRules {
+
+    private AssignmentRules() {
+    }
+
+    /** FS-01 offers assignment only from Open (T-01) and reassignment from Assigned. */
+    static boolean allowsAssignmentIn(Status status) {
+        return status == Status.OPEN || status == Status.ASSIGNED;
+    }
+
+    /** Manager: any ticket; technician: self-assign when Open, or reassign own ticket when Assigned. */
+    static boolean mayAssign(UserAccount actor, UserAccount assignee, Status status, String currentAssigneeId) {
+        if (actor.role() == Role.MANAGER) {
+            return true;
+        }
+        if (actor.role() != Role.TECHNICIAN || !actor.active()) {
+            return false;
+        }
+        return status == Status.OPEN
+                ? actor.id().equals(assignee.id())
+                : actor.id().equals(currentAssigneeId);
+    }
+
+    /** Only an active technician can own a ticket. */
+    static boolean isEligibleAssignee(UserAccount user) {
+        return user.role() == Role.TECHNICIAN && user.active();
+    }
+
+    /** A technician handing over their own ticket must justify it (SR-06). */
+    static boolean requiresReason(UserAccount actor, Status status) {
+        return actor.role() == Role.TECHNICIAN && status == Status.ASSIGNED;
+    }
+}

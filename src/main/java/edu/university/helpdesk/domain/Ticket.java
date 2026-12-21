@@ -172,25 +172,21 @@ public class Ticket {
         if (clock == null) {
             throw new InvalidTicketException("clock", "clock must not be null");
         }
-        if (status != Status.OPEN && status != Status.ASSIGNED) {
+        if (!AssignmentRules.allowsAssignmentIn(status)) {
             throw new InvalidTransitionException("assignment not allowed in status " + status);
         }
-        boolean reassignment = status == Status.ASSIGNED;
-        boolean manager = actor.role() == Role.MANAGER;
-        boolean technician = actor.role() == Role.TECHNICIAN && actor.active();
-        boolean selfAssignment = !reassignment && technician && actor.id().equals(assignee.id());
-        boolean ownReassignment = reassignment && technician && actor.id().equals(assigneeId);
-        if (!manager && !selfAssignment && !ownReassignment) {
+        if (!AssignmentRules.mayAssign(actor, assignee, status, assigneeId)) {
             throw new InvalidTransitionException("actor is not allowed to assign this ticket");
         }
-        if (assignee.role() != Role.TECHNICIAN || !assignee.active()) {
+        if (!AssignmentRules.isEligibleAssignee(assignee)) {
             throw new InvalidTicketException("assignee", "assignee must be an active technician");
         }
+        boolean reassignment = status == Status.ASSIGNED;
         if (reassignment && assignee.id().equals(assigneeId)) {
             throw new InvalidTicketException("assignee", "ticket is already assigned to this technician");
         }
         String note = reason == null || reason.isBlank() ? null : reason.trim();
-        if (ownReassignment && note == null) {
+        if (note == null && AssignmentRules.requiresReason(actor, status)) {
             throw new InvalidTicketException("reason", "a technician must give a reason to reassign");
         }
 
