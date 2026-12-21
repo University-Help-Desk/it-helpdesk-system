@@ -58,6 +58,9 @@ Requires JDK 21. Maven is provided by the wrapper.
 
 Full instructions: [docs/operations/setup-guide.md](docs/operations/setup-guide.md).
 
+Sign in with a synthetic seed user (for example `requester1`); see the
+[setup guide](docs/operations/setup-guide.md#sign-in-and-seeded-users-bl-25-25).
+
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a branch. In short: one issue per short-lived

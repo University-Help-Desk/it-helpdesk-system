@@ -30,6 +30,22 @@ cd it-helpdesk-system
 
 To use another port: `SERVER_PORT=8081 ./mvnw spring-boot:run`.
 
+## Sign-in and seeded users (BL-25, #25)
+
+Every page except the home page, `/login`, static resources and `/actuator/health` requires sign-in
+(form login). Users are synthetic and come from `src/main/resources/seed/users.csv` (BCrypt hashes,
+no plain-text passwords). All of them share the demo password `helpdesk-demo-only`, which is only
+valid for local development and tests.
+
+| User | Role | May open |
+|---|---|---|
+| `requester1`, `requester2` | `REQUESTER` | `/tickets` |
+| `tech1` | `TECHNICIAN` | `/tickets`, `/staff/queue` |
+| `manager1` | `MANAGER` | `/tickets`, `/staff/queue` |
+
+A signed-in user without the needed role receives HTTP 403; an anonymous user is redirected to
+`/login`. No new environment variable is needed.
+
 ## Configuration and secrets (BL-44, #49)
 
 Every environment-specific value is read from an environment variable. The full list, with
