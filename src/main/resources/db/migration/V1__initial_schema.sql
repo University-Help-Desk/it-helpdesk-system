@@ -12,11 +12,11 @@ CREATE TABLE users (
 
 CREATE TABLE tickets (
     id                  UUID         PRIMARY KEY,
-    title               VARCHAR(200) NOT NULL,
+    title               TEXT         NOT NULL,
     description         TEXT         NOT NULL,
     category            VARCHAR(30)  NOT NULL,
     request_type        VARCHAR(20)  NOT NULL,
-    location            VARCHAR(200) NOT NULL,
+    location            TEXT         NOT NULL,
     blocks_workflow     BOOLEAN      NOT NULL DEFAULT FALSE,
     priority            VARCHAR(10)  NOT NULL DEFAULT 'UNSET',
     status              VARCHAR(30)  NOT NULL DEFAULT 'OPEN',
@@ -44,11 +44,13 @@ CREATE TABLE tickets (
 
 CREATE INDEX tickets_status_idx   ON tickets (status);
 CREATE INDEX tickets_assignee_idx ON tickets (assignee_id);
+CREATE INDEX tickets_requester_idx ON tickets (requester_id);
 
 -- Status history and audit trail: every assignment and status change, with actor and time (FS-01, ELI-01 C-11).
+-- No ON DELETE CASCADE: deleting a ticket must not delete its history (SR-09, immutable audit).
 CREATE TABLE ticket_audit (
     id          BIGINT       GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    ticket_id   UUID         NOT NULL REFERENCES tickets (id) ON DELETE CASCADE,
+    ticket_id   UUID         NOT NULL REFERENCES tickets (id),
     occurred_at TIMESTAMPTZ  NOT NULL,
     action      VARCHAR(30)  NOT NULL,
     from_status VARCHAR(30),

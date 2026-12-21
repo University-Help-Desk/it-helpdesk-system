@@ -28,7 +28,7 @@ public class TicketEntity {
     @Id
     private UUID id;
 
-    @Column(nullable = false, length = 200)
+    @Column(nullable = false, columnDefinition = "text")
     private String title;
 
     @Column(nullable = false, columnDefinition = "text")
@@ -42,7 +42,7 @@ public class TicketEntity {
     @Column(name = "request_type", nullable = false, length = 20)
     private RequestType requestType;
 
-    @Column(nullable = false, length = 200)
+    @Column(nullable = false, columnDefinition = "text")
     private String location;
 
     @Column(name = "blocks_workflow", nullable = false)
