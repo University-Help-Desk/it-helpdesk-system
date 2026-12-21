@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | Version | 1.0 |
-| Date | 2026-12-17 |
+| Date | 2026-12-21 |
 | Work item | #13 (BL-13) · course ID CC-20 |
 | Authors | Rıdvan Şevki Karslı (structure and chapters 1, 2, 3, 6, 7, 9); content from the requirements baseline of Ahmet Murat Akarsu (#7) |
-| Status | Version 1.0 describes baseline v1.0. All requirement rows stay `Proposed` until they are validated in #11 (REV-01 with the simulated client, REV-02 with the independent reviewer). |
+| Status | Version 1.0 describes baseline v1.0. All `UR`, `SR` and `NFR` rows stay `Proposed` until they are validated in #11 (REV-01 with the simulated client, REV-02 with the independent reviewer); the organizational requirements `ODR-01` … `ODR-04` are already `Approved`. |
 
 This SRS follows the course Chapter 4 structure. It **links** to the detailed files instead of copying
 them; the linked file is the single source of truth for its content. Every later change to this document
@@ -77,11 +77,11 @@ Taken from [proposal §5–6](proposal.md):
 Listed in [proposal §7](proposal.md): automatic diagnosis or AI classification, asset management, real
 notification services, enterprise identity providers, multi-tenancy, paid hosting and complex reporting.
 Secondary dashboard analytics are lower priority (`SR-17`, `Should`). **Automatic priority escalation** is
-excluded from baseline v1.0 on purpose (`ELI-01 F-13`, `DEC-009`) and reserved for the planned course
+excluded from baseline v1.0 on purpose (`ELI-01 AS-05`, `F-13`; the decision `DEC-009` is still open) and reserved for the planned course
 change request (#32).
 
 ### 2.4 Feasibility
-- **Time and team:** four members, active window 8 Dec 2026 – 1 Jan 2027 with checkpoints CP1–CP6 (`DEC-001`, `DEC-010`). The scope is limited to the six capabilities above, and extras are deferred first ([risk register](../process/risk-register.md), `RISK-01`).
+- **Time and team:** four members, active window 8 Dec 2026 – 1 Jan 2027 with checkpoints CP1–CP6 (`DEC-001`, `RISK-01`). The scope is limited to the six capabilities above, and extras are deferred first ([risk register](../process/risk-register.md), `RISK-01`).
 - **Technology:** one web application with one relational database and no external integration. The stack (Java 21, Spring Boot, PostgreSQL, Maven, GitHub Actions) is fixed in `DEC-006` and described in the [toolchain](../architecture/toolchain.md); a walking skeleton already builds and passes CI.
 - **Testability:** the time-dependent rules can be tested without waiting because time comes from an injected clock ([ADR-002](../architecture/adr/ADR-002-injectable-clock.md)).
 - **Main risks:** the compressed window, availability of the simulated client, review queues and loss of TDD evidence; each has an owner and mitigation in the [risk register](../process/risk-register.md).
@@ -115,7 +115,7 @@ Efe, and is marked as such everywhere (`DEC-011`).
 | SLA clock | Measures time against the deadlines; paused while the ticket waits for the requester | `SR-08` |
 | Warning | Ticket has used at least 80 % of its response or resolution target | `SR-14` |
 | Overdue | The deadline has passed (`now` is strictly after the deadline); highlighted for the manager | `SR-14`, `FS-02 A-16` |
-| Escalation | Raising attention to an overdue ticket. In baseline v1.0 it is manual; automatic priority escalation is reserved for change request #32 | `ELI-01 F-13`, `DEC-009` |
+| Escalation | Raising attention to an overdue ticket. In baseline v1.0 it is manual; automatic priority escalation is reserved for change request #32 | `ELI-01 AS-05`, `F-13` (`DEC-009` open) |
 | Audit entry | Unchangeable record of one assignment, status or priority change with actor, time and note | `SR-09` |
 | Clock | Injected time source (`java.time.Clock`) so that time rules are testable | [ADR-002](../architecture/adr/ADR-002-injectable-clock.md) |
 | Simulated client | A role-player (Efe) who stands in for the university IT manager; his statements are not evidence from a real organization | `DEC-011` |
@@ -197,7 +197,7 @@ How they are checked: [nfr-checks.md](../testing/nfr-checks.md) and the [test st
 ### 9.2 Dependencies
 | Dependency | Effect |
 |---|---|
-| Simulated client (Efe) and independent reviewer (Ömer) | Validation of the baseline in #11 (REV-01, REV-02); until then all requirements stay `Proposed` |
+| Simulated client (Efe) and independent reviewer (Ömer) | Validation of the baseline in #11 (REV-01, REV-02); until then all `UR`, `SR` and `NFR` rows stay `Proposed` (`ODR` rows are `Approved`) |
 | GitHub Free plan | No branch protection or secret scanning; replaced by team rules (`DEC-003`, `DEC-012`) |
 | Course schedule | Active window 8 Dec 2026 – 1 Jan 2027 (`DEC-001`, still to be confirmed in writing by the instructor) |
 | Other work items | #16–#18 (models), #20 (database, locking), #25 (authorization), #39 (acceptance tests) |
@@ -209,7 +209,7 @@ Seven unresolved questions `UQ-01` … `UQ-07` (reopen window basis, calendar or
 | Version | Date | Change | Work item |
 |---|---|---|---|
 | 0.1 | 2026-12-08 | Chapter structure only | #55 |
-| 1.0 | 2026-12-17 | All chapters filled; requirements, scenarios and models linked | #13 |
+| 1.0 | 2026-12-21 | All chapters filled; requirements, scenarios and models linked | #13 |
 
 Requirement changes after baseline v1.0 are recorded in the [requirements change log](change-log.md), with
 old and new versions of the affected requirements. The [traceability matrix](traceability-matrix.md) links requirements to issues, pull requests and tests.
