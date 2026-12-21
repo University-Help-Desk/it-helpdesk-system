@@ -22,7 +22,7 @@ and exact source revision.
 | Traceability | [requirements/traceability-matrix.md](requirements/traceability-matrix.md) |
 | UML and architecture decisions | [architecture/](architecture/) |
 | TDD cycles | [testing/tdd-evidence/](testing/tdd-evidence/) |
-| Test reports and coverage | _CI run links_ |
+| Test reports and coverage | _CI run links_; coverage scope and rules: [testing/coverage.md](testing/coverage.md) |
 | Fault injection | [testing/fault-injection.md](testing/fault-injection.md) |
 | CI history and failure diagnosis | [operations/ci-failures.md](operations/ci-failures.md) |
 | Deployment, independent setup, rollback | [operations/](operations/) |

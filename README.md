@@ -52,7 +52,7 @@ src/                application code (added with the walking skeleton)
 Requires JDK 21. Maven is provided by the wrapper.
 
 ```bash
-./mvnw verify            # build and run all tests
+./mvnw verify            # build, run all tests, coverage report in target/site/jacoco/index.html
 ./mvnw spring-boot:run   # start on http://localhost:8080
 ```
 
