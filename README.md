@@ -56,6 +56,13 @@ Requires JDK 21. Maven is provided by the wrapper.
 ./mvnw spring-boot:run   # start on http://localhost:8080
 ```
 
+With Docker instead (application + PostgreSQL, no JDK needed):
+
+```bash
+cp .env.example .env && docker compose up --build -d
+docker compose down -v   # stop and reset
+```
+
 Full instructions: [docs/operations/setup-guide.md](docs/operations/setup-guide.md).
 
 ## Contributing

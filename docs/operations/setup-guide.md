@@ -1,7 +1,7 @@
 # Setup Guide
 
-Status: walking skeleton (BL-22, #22). Docker Compose, database and seed data are added by later
-items (#46, #20, #21) and documented here when they exist.
+Status: walking skeleton (BL-22, #22) with Docker image and Compose (BL-47, #46). The database
+schema and seed data are added by later items (#20, #21) and documented here when they exist.
 
 ## Prerequisites
 
@@ -30,6 +30,39 @@ cd it-helpdesk-system
 
 To use another port: `SERVER_PORT=8081 ./mvnw spring-boot:run`.
 
+## Run with Docker Compose (BL-47, #46)
+
+Requires Docker with the Compose plugin (`docker compose version`). JDK and Maven are not needed:
+the image is built inside Docker.
+
+```bash
+cp .env.example .env               # placeholders only; change POSTGRES_PASSWORD for anything shared
+docker compose up --build -d       # builds the image, starts PostgreSQL, then the application
+docker compose ps                  # both services show "healthy" after about 30 to 60 seconds
+curl http://localhost:8080/actuator/health    # {"groups":["liveness","readiness"],"status":"UP"}
+```
+
+- `db` (PostgreSQL 16) is healthy when `pg_isready` succeeds; `app` starts only after that
+  (`depends_on: condition: service_healthy`) and is healthy when `/actuator/health` returns UP.
+- The database is not published on a host port; only the application is (`APP_PORT`).
+- `POSTGRES_PASSWORD` has no default: `docker compose` stops with an error if it is missing.
+- The image is multi-stage (JDK 21 build, JRE 21 runtime) and runs as the non-root user `helpdesk`
+  (UID 10001). Check with `docker compose exec app id`.
+- Current limit: the application has no persistence yet (#20), so it starts and is healthy without
+  using the database. The compose file already passes `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`
+  and `SPRING_DATASOURCE_PASSWORD` to the application; the check that the application reaches the
+  database comes with the persistence item.
+
+Stop and reset:
+
+```bash
+docker compose down        # stop, keep the database volume
+docker compose down -v     # stop and delete the database volume (full reset, data is lost)
+```
+
+Build the image alone: `docker build -t helpdesk:local .` (build args `VERSION` and `REVISION` set the image labels).
+CI runs this build after the tests pass (job `docker-build` in `.github/workflows/ci.yml`); it does not push.
+
 ## Configuration and secrets (BL-44, #49)
 
 Every environment-specific value is read from an environment variable. The full list, with
@@ -38,6 +71,10 @@ placeholder values, is in [`.env.example`](../../.env.example):
 | Variable | Used for | Local default |
 |---|---|---|
 | `SERVER_PORT` | HTTP port | `8080` |
+| `APP_PORT` | Host port published by Compose | `8080` |
+| `POSTGRES_DB`, `POSTGRES_USER` | Database name and user of the Compose database | `helpdesk` |
+| `POSTGRES_PASSWORD` | Database password of the Compose database | none, **required** |
+| `APP_VERSION`, `APP_REVISION` | Image tag and labels (optional) | `dev`, `unknown` |
 | `SPRING_DATASOURCE_URL` | PostgreSQL JDBC URL (from #20) | none, set in `.env` |
 | `SPRING_DATASOURCE_USERNAME` | Database user (from #20) | none, set in `.env` |
 | `SPRING_DATASOURCE_PASSWORD` | Database password (from #20) | none, set in `.env` |
@@ -70,4 +107,6 @@ Checks recorded on 15 Dec 2026:
 | Symptom | Cause / fix |
 |---|---|
 | `release version 21 not supported` | The active JDK is older than 21. Point `JAVA_HOME` to JDK 21. |
-| `Port 8080 was already in use` | Stop the other process or run on another port (see above). |
+| `Port 8080 was already in use` | Stop the other process or run on another port (see above). With Compose set `APP_PORT` in `.env`. |
+| `required variable POSTGRES_PASSWORD is missing a value` | Create `.env` from `.env.example` (`cp .env.example .env`). |
+| `app` stays `starting` | Wait up to 60 seconds for the first start, then check `docker compose logs app`. |
