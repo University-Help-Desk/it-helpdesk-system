@@ -1,5 +1,6 @@
 package edu.university.helpdesk.domain;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -19,6 +20,10 @@ public class Ticket {
     private Instant createdAt;
     private Instant statusChangedAt;
     private int reopenCount;
+    private String assigneeId;
+    private String assignedById;
+    private Instant assignedAt;
+    private String assignmentReason;
 
     public static Ticket open() {
         return new Ticket();
@@ -132,5 +137,25 @@ public class Ticket {
             throw new InvalidTransitionException();
         }
         status = target;
+    }
+
+    public String getAssigneeId() {
+        return assigneeId;
+    }
+
+    public String getAssignedById() {
+        return assignedById;
+    }
+
+    public Instant getAssignedAt() {
+        return assignedAt;
+    }
+
+    public String getAssignmentReason() {
+        return assignmentReason;
+    }
+
+    /** Assigns or reassigns the ticket (SR-06, FS-01 T-01). Not implemented yet. */
+    public void assign(UserAccount actor, UserAccount assignee, String reason, Clock clock) {
     }
 }
