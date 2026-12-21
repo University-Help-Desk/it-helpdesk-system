@@ -25,7 +25,7 @@ sequenceDiagram
     S->>C: instant()
     C-->>S: time
     S->>D: create(data, requester, time)
-    Note over D: all mandatory fields present and not blank;<br/>status = OPEN, priority = UNSET
+    Note over D: all mandatory fields present and not blank,<br/>status = OPEN, priority = UNSET
     D-->>S: ticket
     S->>P: save(ticket + audit entry)
     P-->>S: saved ticket with id
