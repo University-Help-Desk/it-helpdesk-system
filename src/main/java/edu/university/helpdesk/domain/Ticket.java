@@ -155,7 +155,53 @@ public class Ticket {
         return assignmentReason;
     }
 
-    /** Assigns or reassigns the ticket (SR-06, FS-01 T-01). Not implemented yet. */
+    /**
+     * Assigns or reassigns the ticket (SR-06, FS-01 T-01). On failure the ticket is left unchanged.
+     *
+     * @throws InvalidTicketException if actor, assignee or clock is missing, the assignee is not an active
+     *         technician, a required reason is blank, or the assignee is already the current assignee
+     * @throws InvalidTransitionException if the status or the actor's role does not permit assignment
+     */
     public void assign(UserAccount actor, UserAccount assignee, String reason, Clock clock) {
+        if (actor == null) {
+            throw new InvalidTicketException("actor", "actor must not be null");
+        }
+        if (assignee == null) {
+            throw new InvalidTicketException("assignee", "assignee must not be null");
+        }
+        if (clock == null) {
+            throw new InvalidTicketException("clock", "clock must not be null");
+        }
+        if (status != Status.OPEN && status != Status.ASSIGNED) {
+            throw new InvalidTransitionException("assignment not allowed in status " + status);
+        }
+        boolean reassignment = status == Status.ASSIGNED;
+        boolean manager = actor.role() == Role.MANAGER;
+        boolean technician = actor.role() == Role.TECHNICIAN && actor.active();
+        boolean selfAssignment = !reassignment && technician && actor.id().equals(assignee.id());
+        boolean ownReassignment = reassignment && technician && actor.id().equals(assigneeId);
+        if (!manager && !selfAssignment && !ownReassignment) {
+            throw new InvalidTransitionException("actor is not allowed to assign this ticket");
+        }
+        if (assignee.role() != Role.TECHNICIAN || !assignee.active()) {
+            throw new InvalidTicketException("assignee", "assignee must be an active technician");
+        }
+        if (reassignment && assignee.id().equals(assigneeId)) {
+            throw new InvalidTicketException("assignee", "ticket is already assigned to this technician");
+        }
+        String note = reason == null || reason.isBlank() ? null : reason.trim();
+        if (ownReassignment && note == null) {
+            throw new InvalidTicketException("reason", "a technician must give a reason to reassign");
+        }
+
+        Instant now = clock.instant();
+        if (!reassignment) {
+            status = Status.ASSIGNED;
+            statusChangedAt = now;
+        }
+        assigneeId = assignee.id();
+        assignedById = actor.id();
+        assignedAt = now;
+        assignmentReason = note;
     }
 }
