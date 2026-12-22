@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Version | 1.0 |
-| Date | 2026-12-21 |
+| Version | 1.1 |
+| Date | 2026-12-22 |
 | Work item | #13 (BL-13) · course ID CC-20 |
 | Authors | Rıdvan Şevki Karslı (structure and chapters 1, 2, 3, 6, 7, 9); content from the requirements baseline of Ahmet Murat Akarsu (#7) |
 | Status | Version 1.0 describes baseline v1.0. All `UR`, `SR` and `NFR` rows stay `Proposed` until they are validated in #11 (REV-01 with the simulated client, REV-02 with the independent reviewer); the organizational requirements `ODR-01` … `ODR-04` are already `Approved`. |
@@ -49,13 +49,15 @@ deadlines in business hours. The product context and problem statement are in th
 Requirement statements use "shall". Times in examples use an injected clock (`ELI-01 AS-04`).
 
 ### 1.5 References
-- [Topic proposal](proposal.md), [stakeholder register](stakeholder-register.md)
+- [Topic proposal](proposal.md), [scope, MVP and feasibility](scope.md), [stakeholder register](stakeholder-register.md)
 - Elicitation: [ELI-01 interview](elicitation/ELI-01-interview.md), [ELI-02 document analysis](elicitation/ELI-02-document-analysis.md)
 - Specifications: [FS-01 ticket transition](specifications/FS-01-ticket-transition.md), [FS-02 deadline and overdue](specifications/FS-02-deadline-overdue.md)
 - [Requirements catalog](requirements-catalog.md), [scenarios](scenarios.md), [traceability matrix](traceability-matrix.md), [change log](change-log.md)
 - [Architecture description](../architecture/architecture.md), [UML models](../architecture/uml/README.md), [test strategy](../testing/test-strategy.md)
 
 ## 2. Scope, system boundary, out-of-scope items and feasibility
+
+This chapter is the summary. Problem and intended outcome, the README capabilities adjusted after the interview, the named deferred features, the six-dimension feasibility table and the open scope points are in [scope.md](scope.md) (#6).
 
 ### 2.1 Inside the system
 Taken from [proposal §5–6](proposal.md):
@@ -210,6 +212,7 @@ Seven unresolved questions `UQ-01` … `UQ-07` (reopen window basis, calendar or
 |---|---|---|---|
 | 0.1 | 2026-12-08 | Chapter structure only | #55 |
 | 1.0 | 2026-12-21 | All chapters filled; requirements, scenarios and models linked | #13 |
+| 1.1 | 2026-12-22 | Chapter 2 links the new scope document (deferred features, feasibility, open scope points) | #6 |
 
 Requirement changes after baseline v1.0 are recorded in the [requirements change log](change-log.md), with
 old and new versions of the affected requirements. The [traceability matrix](traceability-matrix.md) links requirements to issues, pull requests and tests.
