@@ -17,4 +17,16 @@ class TicketLifecycleTest {
 
         assertEquals(Status.OPEN, ticket.getStatus());
     }
+
+    /** SR-05 / FS-01 T-01, E-02: a requester may not assign a ticket. */
+    @Test
+    void rejectsAllowedTransitionWhenRoleIsNotPermittedAndKeepsStatus() {
+        Ticket ticket = Ticket.open();
+
+        InvalidTransitionException ex = assertThrows(InvalidTransitionException.class,
+                () -> ticket.changeStatus(Status.ASSIGNED, Role.REQUESTER));
+
+        assertEquals("E-02", ex.getCode());
+        assertEquals(Status.OPEN, ticket.getStatus());
+    }
 }
