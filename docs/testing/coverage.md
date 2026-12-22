@@ -1,6 +1,7 @@
 # Coverage Scope and Reporting
 
-Work item BL-39 (#40), course requirement CC-33.
+Work item BL-39 (#40), course requirements CC-33 and NFR-05 of the SRS (at least 80 % line coverage of core logic,
+checked with JaCoCo).
 
 ## What is measured
 
@@ -30,7 +31,7 @@ same PR.
 `./mvnw verify` runs `jacoco:prepare-agent`, writes the HTML and XML report, and `jacoco:check` fails the build when
 line coverage on the scope drops below 80 %.
 
-Measured on `main` (including the PostgreSQL/JPA/Flyway work of #96) plus this change (9 classes in scope, 24 tests):
+Measured on `main` (including the PostgreSQL/JPA/Flyway work of #96) plus this change (9 classes in scope):
 
 | Counter | Covered / total | Ratio |
 |---|---|---|
@@ -59,7 +60,9 @@ Reconsider when persistence code gains logic (custom queries, mapping rules).
 - Automated guard: `AssertionPresenceTests` scans `src/test/java` and fails when a `@Test`, `@ParameterizedTest`,
   `@RepeatedTest` or `@TestFactory` method contains none of `assert*`, `verify*`, `fail`, `andExpect`, `expect*`,
   `should*`, `then` or `assumeThat`. It is a source-text check, so a trivial assertion such as `assertThat(true)`
-  still passes it.
+  still passes it. Annotation arguments with braces (`@ValueSource(strings = {"", " "})`, `@CsvSource({...})`) are
+  skipped correctly; detector tests in `AssertionPresenceTests` cover this case, an `@EnumSource` test and a test
+  with further annotations.
 - Reviewer checklist item (PR template): the assertion must check a meaningful outcome, including invalid input and
   boundaries. Coverage is a floor for finding untested code, not evidence that the behaviour is right.
 - Smoke tests need an assertion too (for example `contextLoads` asserts that the application bean exists).
