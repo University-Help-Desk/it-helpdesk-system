@@ -21,6 +21,7 @@ and exact source revision.
 | Requirement changes | [requirements/change-log.md](requirements/change-log.md) |
 | Traceability | [requirements/traceability-matrix.md](requirements/traceability-matrix.md) |
 | UML and architecture decisions | [architecture/](architecture/) |
+| Toolchain integration (tools, diagram, evidence per tool) | [architecture/toolchain.md](architecture/toolchain.md) |
 | TDD cycles | [testing/tdd-evidence/](testing/tdd-evidence/) |
 | Test reports and coverage | _CI run links_; coverage scope and rules: [testing/coverage.md](testing/coverage.md) |
 | Fault injection | [testing/fault-injection.md](testing/fault-injection.md) |
