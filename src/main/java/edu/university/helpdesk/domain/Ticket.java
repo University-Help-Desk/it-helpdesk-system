@@ -1,6 +1,5 @@
 package edu.university.helpdesk.domain;
 
-import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -20,8 +19,8 @@ public class Ticket {
     private Instant createdAt;
     private Instant statusChangedAt;
     private int reopenCount;
-    private String assigneeId;
-    private String assignedById;
+    private UUID assigneeId;
+    private UUID assignedById;
     private Instant assignedAt;
     private String assignmentReason;
 
@@ -139,11 +138,11 @@ public class Ticket {
         status = target;
     }
 
-    public String getAssigneeId() {
+    public UUID getAssigneeId() {
         return assigneeId;
     }
 
-    public String getAssignedById() {
+    public UUID getAssignedById() {
         return assignedById;
     }
 
@@ -158,19 +157,19 @@ public class Ticket {
     /**
      * Assigns or reassigns the ticket (SR-06, FS-01 T-01). On failure the ticket is left unchanged.
      *
-     * @throws InvalidTicketException if actor, assignee or clock is missing, the assignee is not an active
+     * @throws InvalidTicketException if actor, assignee or time is missing, the assignee is not an active
      *         technician, a required reason is blank, or the assignee is already the current assignee
      * @throws InvalidTransitionException if the status or the actor's role does not permit assignment
      */
-    public void assign(UserAccount actor, UserAccount assignee, String reason, Clock clock) {
+    public void assign(UserAccount actor, UserAccount assignee, String reason, Instant at) {
         if (actor == null) {
             throw new InvalidTicketException("actor", "actor must not be null");
         }
         if (assignee == null) {
             throw new InvalidTicketException("assignee", "assignee must not be null");
         }
-        if (clock == null) {
-            throw new InvalidTicketException("clock", "clock must not be null");
+        if (at == null) {
+            throw new InvalidTicketException("assignedAt", "assignedAt must not be null");
         }
         if (!AssignmentRules.allowsAssignmentIn(status)) {
             throw new InvalidTransitionException("assignment not allowed in status " + status);
@@ -190,14 +189,13 @@ public class Ticket {
             throw new InvalidTicketException("reason", "a technician must give a reason to reassign");
         }
 
-        Instant now = clock.instant();
         if (!reassignment) {
             status = Status.ASSIGNED;
-            statusChangedAt = now;
+            statusChangedAt = at;
         }
         assigneeId = assignee.id();
         assignedById = actor.id();
-        assignedAt = now;
+        assignedAt = at;
         assignmentReason = note;
     }
 }

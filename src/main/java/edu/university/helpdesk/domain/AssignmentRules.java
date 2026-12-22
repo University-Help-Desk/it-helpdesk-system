@@ -1,5 +1,7 @@
 package edu.university.helpdesk.domain;
 
+import java.util.UUID;
+
 /**
  * Who may assign or reassign a ticket (SR-06, FS-01 T-01 and the reassignment note) and who is an
  * eligible assignee. Pure functions; the ticket applies the outcome.
@@ -15,7 +17,7 @@ final class AssignmentRules {
     }
 
     /** Manager: any ticket; technician: self-assign when Open, or reassign own ticket when Assigned. */
-    static boolean mayAssign(UserAccount actor, UserAccount assignee, Status status, String currentAssigneeId) {
+    static boolean mayAssign(UserAccount actor, UserAccount assignee, Status status, UUID currentAssigneeId) {
         if (actor.role() == Role.MANAGER) {
             return true;
         }

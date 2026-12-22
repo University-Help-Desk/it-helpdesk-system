@@ -4,9 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.time.Clock;
 import java.time.Instant;
-import java.time.ZoneOffset;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -20,14 +19,20 @@ class TicketAssignmentTest {
     private static final Instant CREATED = Instant.parse("2027-01-04T07:00:00Z");
     private static final Instant FIRST_ASSIGNMENT = Instant.parse("2027-01-04T09:30:00Z");
     private static final Instant SECOND_ASSIGNMENT = Instant.parse("2027-01-05T10:15:00Z");
-    private static final Clock CLOCK = Clock.fixed(FIRST_ASSIGNMENT, ZoneOffset.UTC);
-    private static final Clock LATER_CLOCK = Clock.fixed(SECOND_ASSIGNMENT, ZoneOffset.UTC);
 
-    private static final UserAccount MANAGER = new UserAccount("mgr-1", Role.MANAGER, true);
-    private static final UserAccount TECH_A = new UserAccount("tech-a", Role.TECHNICIAN, true);
-    private static final UserAccount TECH_B = new UserAccount("tech-b", Role.TECHNICIAN, true);
-    private static final UserAccount INACTIVE_TECH = new UserAccount("tech-x", Role.TECHNICIAN, false);
-    private static final UserAccount REQUESTER = new UserAccount("req-1", Role.REQUESTER, true);
+    private static final UUID MANAGER_ID = UUID.fromString("00000000-0000-0000-0000-0000000000a1");
+    private static final UUID TECH_A_ID = UUID.fromString("00000000-0000-0000-0000-0000000000b1");
+    private static final UUID TECH_B_ID = UUID.fromString("00000000-0000-0000-0000-0000000000b2");
+    private static final UUID TECH_C_ID = UUID.fromString("00000000-0000-0000-0000-0000000000b3");
+    private static final UUID INACTIVE_TECH_ID = UUID.fromString("00000000-0000-0000-0000-0000000000b4");
+    private static final UUID REQUESTER_ID = UUID.fromString("00000000-0000-0000-0000-0000000000c1");
+    private static final UUID OTHER_USER_ID = UUID.fromString("00000000-0000-0000-0000-0000000000d1");
+
+    private static final UserAccount MANAGER = new UserAccount(MANAGER_ID, Role.MANAGER, true);
+    private static final UserAccount TECH_A = new UserAccount(TECH_A_ID, Role.TECHNICIAN, true);
+    private static final UserAccount TECH_B = new UserAccount(TECH_B_ID, Role.TECHNICIAN, true);
+    private static final UserAccount INACTIVE_TECH = new UserAccount(INACTIVE_TECH_ID, Role.TECHNICIAN, false);
+    private static final UserAccount REQUESTER = new UserAccount(REQUESTER_ID, Role.REQUESTER, true);
 
     private static Ticket openTicket() {
         return Ticket.create("Projector no signal", "HDMI port does not detect laptop.",
@@ -36,7 +41,7 @@ class TicketAssignmentTest {
 
     private static Ticket assignedTo(UserAccount tech) {
         Ticket ticket = openTicket();
-        ticket.assign(MANAGER, tech, null, CLOCK);
+        ticket.assign(MANAGER, tech, null, FIRST_ASSIGNMENT);
         return ticket;
     }
 
@@ -50,7 +55,7 @@ class TicketAssignmentTest {
             ticket.changeStatus(Status.CANCELLED, Role.REQUESTER);
             return ticket;
         }
-        ticket.assign(MANAGER, TECH_A, null, CLOCK);
+        ticket.assign(MANAGER, TECH_A, null, FIRST_ASSIGNMENT);
         if (status == Status.ASSIGNED) {
             return ticket;
         }
@@ -68,7 +73,7 @@ class TicketAssignmentTest {
     }
 
     /** Snapshot of everything an assignment may touch, used to prove "ticket unchanged". */
-    private record Snapshot(Status status, Instant statusChangedAt, String assigneeId, String assignedById,
+    private record Snapshot(Status status, Instant statusChangedAt, UUID assigneeId, UUID assignedById,
             Instant assignedAt, String reason) {
         static Snapshot of(Ticket t) {
             return new Snapshot(t.getStatus(), t.getStatusChangedAt(), t.getAssigneeId(),
@@ -79,7 +84,7 @@ class TicketAssignmentTest {
     private static void assertRejectedAndUnchanged(Class<? extends RuntimeException> type, Ticket ticket,
             UserAccount actor, UserAccount assignee, String reason) {
         Snapshot before = Snapshot.of(ticket);
-        assertThrows(type, () -> ticket.assign(actor, assignee, reason, LATER_CLOCK));
+        assertThrows(type, () -> ticket.assign(actor, assignee, reason, SECOND_ASSIGNMENT));
         assertEquals(before, Snapshot.of(ticket));
     }
 
@@ -89,11 +94,11 @@ class TicketAssignmentTest {
     void managerAssignsOpenTicketRecordingAssigneeActorTimeAndMovesToAssigned() {
         Ticket ticket = openTicket();
 
-        ticket.assign(MANAGER, TECH_A, null, CLOCK);
+        ticket.assign(MANAGER, TECH_A, null, FIRST_ASSIGNMENT);
 
         assertEquals(Status.ASSIGNED, ticket.getStatus());
-        assertEquals("tech-a", ticket.getAssigneeId());
-        assertEquals("mgr-1", ticket.getAssignedById());
+        assertEquals(TECH_A_ID, ticket.getAssigneeId());
+        assertEquals(MANAGER_ID, ticket.getAssignedById());
         assertEquals(FIRST_ASSIGNMENT, ticket.getAssignedAt());
         assertEquals(FIRST_ASSIGNMENT, ticket.getStatusChangedAt());
     }
@@ -102,11 +107,11 @@ class TicketAssignmentTest {
     void technicianSelfAssignsUnassignedOpenTicket() {
         Ticket ticket = openTicket();
 
-        ticket.assign(TECH_A, TECH_A, null, CLOCK);
+        ticket.assign(TECH_A, TECH_A, null, FIRST_ASSIGNMENT);
 
         assertEquals(Status.ASSIGNED, ticket.getStatus());
-        assertEquals("tech-a", ticket.getAssigneeId());
-        assertEquals("tech-a", ticket.getAssignedById());
+        assertEquals(TECH_A_ID, ticket.getAssigneeId());
+        assertEquals(TECH_A_ID, ticket.getAssignedById());
         assertEquals(FIRST_ASSIGNMENT, ticket.getAssignedAt());
     }
 
@@ -115,7 +120,7 @@ class TicketAssignmentTest {
     @ParameterizedTest
     @EnumSource(value = Role.class, names = {"REQUESTER", "MANAGER"})
     void rejectsAssigneeWhoIsNotATechnician(Role role) {
-        UserAccount notTechnician = new UserAccount("u-1", role, true);
+        UserAccount notTechnician = new UserAccount(OTHER_USER_ID, role, true);
         Ticket ticket = openTicket();
 
         assertRejectedAndUnchanged(InvalidTicketException.class, ticket, MANAGER, notTechnician, null);
@@ -134,7 +139,7 @@ class TicketAssignmentTest {
         Snapshot before = Snapshot.of(ticket);
 
         InvalidTicketException ex = assertThrows(InvalidTicketException.class,
-                () -> ticket.assign(MANAGER, null, null, CLOCK));
+                () -> ticket.assign(MANAGER, null, null, FIRST_ASSIGNMENT));
 
         assertEquals("assignee", ex.getField());
         assertEquals(before, Snapshot.of(ticket));
@@ -146,21 +151,21 @@ class TicketAssignmentTest {
         Snapshot before = Snapshot.of(ticket);
 
         InvalidTicketException ex = assertThrows(InvalidTicketException.class,
-                () -> ticket.assign(null, TECH_A, null, CLOCK));
+                () -> ticket.assign(null, TECH_A, null, FIRST_ASSIGNMENT));
 
         assertEquals("actor", ex.getField());
         assertEquals(before, Snapshot.of(ticket));
     }
 
     @Test
-    void rejectsNullClock() {
+    void rejectsNullAssignmentTime() {
         Ticket ticket = openTicket();
         Snapshot before = Snapshot.of(ticket);
 
         InvalidTicketException ex = assertThrows(InvalidTicketException.class,
                 () -> ticket.assign(MANAGER, TECH_A, null, null));
 
-        assertEquals("clock", ex.getField());
+        assertEquals("assignedAt", ex.getField());
         assertEquals(before, Snapshot.of(ticket));
     }
 
@@ -196,7 +201,7 @@ class TicketAssignmentTest {
 
     @Test
     void technicianCannotReassignTicketOfAnotherTechnician() {
-        UserAccount tech3 = new UserAccount("tech-c", Role.TECHNICIAN, true);
+        UserAccount tech3 = new UserAccount(TECH_C_ID, Role.TECHNICIAN, true);
         assertRejectedAndUnchanged(InvalidTransitionException.class, assignedTo(TECH_A), tech3, TECH_B,
                 "handover");
     }
@@ -207,12 +212,12 @@ class TicketAssignmentTest {
     void managerReassignsAssignedTicketKeepingStatusAndRecordingNewAssignment() {
         Ticket ticket = assignedTo(TECH_A);
 
-        ticket.assign(MANAGER, TECH_B, null, LATER_CLOCK);
+        ticket.assign(MANAGER, TECH_B, null, SECOND_ASSIGNMENT);
 
         assertEquals(Status.ASSIGNED, ticket.getStatus());
         assertEquals(FIRST_ASSIGNMENT, ticket.getStatusChangedAt());
-        assertEquals("tech-b", ticket.getAssigneeId());
-        assertEquals("mgr-1", ticket.getAssignedById());
+        assertEquals(TECH_B_ID, ticket.getAssigneeId());
+        assertEquals(MANAGER_ID, ticket.getAssignedById());
         assertEquals(SECOND_ASSIGNMENT, ticket.getAssignedAt());
     }
 
@@ -220,10 +225,10 @@ class TicketAssignmentTest {
     void assignedTechnicianReassignsOwnTicketWithReason() {
         Ticket ticket = assignedTo(TECH_A);
 
-        ticket.assign(TECH_A, TECH_B, "  On leave from tomorrow  ", LATER_CLOCK);
+        ticket.assign(TECH_A, TECH_B, "  On leave from tomorrow  ", SECOND_ASSIGNMENT);
 
-        assertEquals("tech-b", ticket.getAssigneeId());
-        assertEquals("tech-a", ticket.getAssignedById());
+        assertEquals(TECH_B_ID, ticket.getAssigneeId());
+        assertEquals(TECH_A_ID, ticket.getAssignedById());
         assertEquals(SECOND_ASSIGNMENT, ticket.getAssignedAt());
         assertEquals("On leave from tomorrow", ticket.getAssignmentReason());
         assertEquals(Status.ASSIGNED, ticket.getStatus());
@@ -232,7 +237,7 @@ class TicketAssignmentTest {
     @Test
     void technicianReassignmentWithBlankReasonIsRejected() {
         InvalidTicketException ex = assertThrows(InvalidTicketException.class,
-                () -> assignedTo(TECH_A).assign(TECH_A, TECH_B, "   ", LATER_CLOCK));
+                () -> assignedTo(TECH_A).assign(TECH_A, TECH_B, "   ", SECOND_ASSIGNMENT));
         assertEquals("reason", ex.getField());
 
         assertRejectedAndUnchanged(InvalidTicketException.class, assignedTo(TECH_A), TECH_A, TECH_B, "   ");
