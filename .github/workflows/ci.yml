@@ -46,6 +46,20 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
 
+      # BL-39 (#40): coverage report of the business-logic scope (see docs/testing/coverage.md).
+      - name: Publish coverage summary
+        if: always()
+        run: python3 .github/scripts/coverage_summary.py target/site/jacoco/jacoco.xml >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report-${{ github.run_number }}
+          path: target/site/jacoco/
+          if-no-files-found: warn
+          retention-days: 30
+
   # BL-47 (#46): the container image must build, but only after the tests pass. Nothing is pushed.
   docker-build:
     name: Docker image build
