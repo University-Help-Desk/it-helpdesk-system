@@ -129,10 +129,11 @@ public class Ticket {
 
     public void changeStatus(Status target, Role actorRole) {
         if (!TransitionRules.isAllowed(status, target)) {
-            throw new InvalidTransitionException("E-01");
+            throw new InvalidTransitionException("E-01", "transition from " + status + " to " + target + " is not allowed");
         }
         if (!TransitionRules.mayPerform(status, target, actorRole)) {
-            throw new InvalidTransitionException("E-02");
+            throw new InvalidTransitionException("E-02",
+                    "role " + actorRole + " may not change " + status + " to " + target);
         }
         status = target;
     }

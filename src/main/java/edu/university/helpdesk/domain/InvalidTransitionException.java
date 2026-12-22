@@ -5,8 +5,8 @@ public class InvalidTransitionException extends RuntimeException {
 
     private final String code;
 
-    public InvalidTransitionException(String code) {
-        super(code);
+    public InvalidTransitionException(String code, String message) {
+        super(code + ": " + message);
         this.code = code;
     }
 
