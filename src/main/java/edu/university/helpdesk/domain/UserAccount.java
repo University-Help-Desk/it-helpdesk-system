@@ -7,4 +7,13 @@ import java.util.UUID;
  * Used to decide who may assign tickets and who is an eligible assignee; no user store is modelled here.
  */
 public record UserAccount(UUID id, Role role, boolean active) {
+
+    public UserAccount {
+        if (id == null) {
+            throw new InvalidTicketException("id", "id must not be null");
+        }
+        if (role == null) {
+            throw new InvalidTicketException("role", "role must not be null");
+        }
+    }
 }

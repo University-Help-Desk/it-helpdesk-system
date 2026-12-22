@@ -180,7 +180,7 @@ public class Ticket {
         if (!AssignmentRules.isEligibleAssignee(assignee)) {
             throw new InvalidTicketException("assignee", "assignee must be an active technician");
         }
-        boolean reassignment = status == Status.ASSIGNED;
+        boolean reassignment = status != Status.OPEN;
         if (reassignment && assignee.id().equals(assigneeId)) {
             throw new InvalidTicketException("assignee", "ticket is already assigned to this technician");
         }
