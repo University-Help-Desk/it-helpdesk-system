@@ -1,12 +1,14 @@
 # Setup Guide
 
-Status: walking skeleton (BL-22, #22) with Docker image and Compose (BL-47, #46). The database
-schema and seed data are added by later items (#20, #21) and documented here when they exist.
+Status: walking skeleton (BL-22, #22) with PostgreSQL and Flyway schema V1 (BL-20, #20), and Docker image and
+Compose (BL-47, #46). Seed data is added by a later item (#21) and documented here when it exists.
 
 ## Prerequisites
 
 - JDK 21 (e.g. Eclipse Temurin 21). Check with `java -version`.
 - Git. Maven does **not** need to be installed: the Maven Wrapper (`./mvnw`) downloads it.
+- Docker (e.g. Docker Desktop), running. The tests start PostgreSQL 17 in containers and the
+  application needs a PostgreSQL database. Check with `docker ps`.
 
 ## Build and test
 
@@ -19,11 +21,25 @@ cd it-helpdesk-system
 `verify` compiles the code and runs all automated tests. Test reports are written to
 `target/surefire-reports/`.
 
+Docker must be running: every Spring test starts its own PostgreSQL 17 container (Testcontainers)
+and Flyway applies the migrations in `src/main/resources/db/migration/` to it. The tests need no
+database settings.
+
 ## Run
 
+The application needs a PostgreSQL database. Start one with the same values as `.env.example`:
+
 ```bash
+docker run --name helpdesk-db -e POSTGRES_USER=helpdesk -e POSTGRES_DB=helpdesk \
+  -e POSTGRES_PASSWORD=change-me-local-only -p 5432:5432 -d postgres:17
+cp .env.example .env               # first time only; .env is git-ignored
+set -a; source .env; set +a        # export the variables into the current shell
 ./mvnw spring-boot:run
 ```
+
+On start, Flyway migrates the empty database to the latest version (log line
+`Successfully applied 1 migration ... now at version v1`). Later sessions: `docker start helpdesk-db`
+before running, `docker stop helpdesk-db` afterwards.
 
 - Home page: <http://localhost:8080/>
 - Health check: <http://localhost:8080/actuator/health> returns `{"status":"UP", ...}`
@@ -32,7 +48,7 @@ To use another port: `SERVER_PORT=8081 ./mvnw spring-boot:run`.
 
 ## Run with Docker Compose (BL-47, #46)
 
-Requires Docker with the Compose plugin (`docker compose version`). JDK and Maven are not needed:
+Alternative to the `docker run` path above: Compose starts the database and the application together; no host PostgreSQL or JDK is needed. Requires Docker with the Compose plugin (`docker compose version`). JDK and Maven are not needed:
 the image is built inside Docker.
 
 ```bash
@@ -42,16 +58,20 @@ docker compose ps                  # both services show "healthy" after about 30
 curl http://localhost:8080/actuator/health    # {"groups":["liveness","readiness"],"status":"UP"}
 ```
 
-- `db` (PostgreSQL 16) is healthy when `pg_isready` succeeds; `app` starts only after that
+- `db` (PostgreSQL 17, same major version as the tests) is healthy when `pg_isready` succeeds; `app` starts only after that
   (`depends_on: condition: service_healthy`) and is healthy when `/actuator/health` returns UP.
 - The database is not published on a host port; only the application is (`APP_PORT`).
 - `POSTGRES_PASSWORD` has no default: `docker compose` stops with an error if it is missing.
 - The image is multi-stage (JDK 21 build, JRE 21 runtime) and runs as the non-root user `helpdesk`
   (UID 10001). Check with `docker compose exec app id`.
-- Current limit: the application has no persistence yet (#20), so it starts and is healthy without
-  using the database. The compose file already passes `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`
-  and `SPRING_DATASOURCE_PASSWORD` to the application; the check that the application reaches the
-  database comes with the persistence item.
+- The application reads `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD`.
+  Compose sets them for the `app` service from `POSTGRES_DB`, `POSTGRES_USER` and `POSTGRES_PASSWORD`
+  with host `db`, so the values under `SPRING_DATASOURCE_*` in `.env` are only used outside Compose.
+- Flyway migrates the empty database on the first start. Check it:
+  `docker compose logs app | grep Flyway` and
+  `docker compose exec db psql -U helpdesk -d helpdesk -c 'select version, success from flyway_schema_history'`.
+- `/actuator/health` shows only `status` (details are hidden); a healthy `app` means the datasource
+  connected and the migration ran, because the application stops at start if either fails.
 
 Stop and reset:
 
@@ -75,9 +95,9 @@ placeholder values, is in [`.env.example`](../../.env.example):
 | `POSTGRES_DB`, `POSTGRES_USER` | Database name and user of the Compose database | `helpdesk` |
 | `POSTGRES_PASSWORD` | Database password of the Compose database | none, **required** |
 | `APP_VERSION`, `APP_REVISION` | Image tag and labels (optional) | `dev`, `unknown` |
-| `SPRING_DATASOURCE_URL` | PostgreSQL JDBC URL (from #20) | none, set in `.env` |
-| `SPRING_DATASOURCE_USERNAME` | Database user (from #20) | none, set in `.env` |
-| `SPRING_DATASOURCE_PASSWORD` | Database password (from #20) | none, set in `.env` |
+| `SPRING_DATASOURCE_URL` | PostgreSQL JDBC URL | none, set in `.env` |
+| `SPRING_DATASOURCE_USERNAME` | Database user | none, set in `.env` |
+| `SPRING_DATASOURCE_PASSWORD` | Database password | none, set in `.env` |
 
 Local use:
 
@@ -108,5 +128,8 @@ Checks recorded on 15 Dec 2026:
 |---|---|
 | `release version 21 not supported` | The active JDK is older than 21. Point `JAVA_HOME` to JDK 21. |
 | `Port 8080 was already in use` | Stop the other process or run on another port (see above). With Compose set `APP_PORT` in `.env`. |
+| `Could not find a valid Docker environment` during `./mvnw verify` | Docker is not running. Start Docker Desktop and check with `docker ps`. |
+| `Failed to configure a DataSource` or `Connection to localhost:5432 refused` on `spring-boot:run` | No database, or the variables are not exported. Start `helpdesk-db` and run `set -a; source .env; set +a` in the same shell. |
+| `password authentication failed for user "helpdesk"` | The container was created with other values. Recreate it with the command in Run (`docker rm -f helpdesk-db` first; local data is lost). |
 | `required variable POSTGRES_PASSWORD is missing a value` | Create `.env` from `.env.example` (`cp .env.example .env`). |
-| `app` stays `starting` | Wait up to 60 seconds for the first start, then check `docker compose logs app`. |
+| `app` stays `starting` or exits | Wait up to 60 seconds for the first start, then check `docker compose logs app` (a wrong database password shows as `password authentication failed`; run `docker compose down -v` to reset the volume). |

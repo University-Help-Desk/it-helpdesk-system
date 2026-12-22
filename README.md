@@ -24,7 +24,8 @@ identity providers, multi-tenancy, asset management, paid cloud infrastructure.
 
 ## Status
 
-Walking skeleton in place (Spring Boot application with health endpoint and home page).
+Walking skeleton in place (Spring Boot application with health endpoint and home page) with the
+PostgreSQL schema V1 managed by Flyway.
 Requirements are being elicited; business features follow.
 Track progress on the [project board](https://github.com/orgs/University-Help-Desk/projects/1).
 
@@ -49,11 +50,12 @@ src/                application code (added with the walking skeleton)
 
 ## Getting started
 
-Requires JDK 21. Maven is provided by the wrapper.
+Requires JDK 21 and a running Docker (tests and the local database use PostgreSQL 17 containers).
+Maven is provided by the wrapper.
 
 ```bash
 ./mvnw verify            # build and run all tests
-./mvnw spring-boot:run   # start on http://localhost:8080
+./mvnw spring-boot:run   # start on http://localhost:8080 (needs the local database, see below)
 ```
 
 With Docker instead (application + PostgreSQL, no JDK needed):

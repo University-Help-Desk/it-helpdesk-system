@@ -4,7 +4,7 @@ name: helpdesk
 
 services:
   db:
-    image: postgres:16-alpine
+    image: postgres:17-alpine
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-helpdesk}
@@ -33,7 +33,7 @@ services:
         condition: service_healthy
     environment:
       SERVER_PORT: 8080
-      # Wired for the persistence item (#20); the app does not open a connection until then.
+      # Standard Spring Boot names (same as .env.example); host `db` is the compose service. Flyway migrates on start.
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-helpdesk}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-helpdesk}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (copy .env.example)}
