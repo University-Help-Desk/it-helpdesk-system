@@ -109,6 +109,17 @@ Permission and eligibility decisions moved from `Ticket.assign` into the package
 [INFO] BUILD SUCCESS
 ```
 
+## State after merging main
+
+After merging `origin/main` (PostgreSQL, JPA, Flyway, Testcontainers from PR #96) into this branch, `./mvnw -B verify` (JDK 21, Docker for Testcontainers):
+
+```text
+[INFO] Tests run: 47, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+```
+
+The RED, GREEN and REFACTOR numbers above are historical and unchanged; the extra test is the repository integration test from main. `UserAccount` stays a plain domain record, independent of the persistence `UserEntity`.
+
 ## Assumptions made where FS-01 / DT-01 are silent
 
 - Assignment is allowed only from `Open` (T-01) and `Assigned` (reassignment note); In Progress and Waiting for Requester are rejected because FS-01 lists no assignment there (SR-06 says "open/active", open point for the client).
