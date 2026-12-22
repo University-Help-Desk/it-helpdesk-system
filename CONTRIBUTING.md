@@ -49,6 +49,8 @@ TDD-03 REFACTOR SR-05 (#27): extract transition table
   `git tag tdd/TDD-03-red <sha>` (also `-green`, `-refactor`) and `git push origin --tags`.
 - Record the cycle in [docs/testing/tdd-evidence/](docs/testing/tdd-evidence/).
 - A failing RED commit may live on a feature branch; `main` must always pass.
+- Every `@SpringBootTest` class needs `@Import(TestcontainersConfiguration.class)`; without it the
+  context fails at startup with no datasource. Docker must be running for `./mvnw verify`.
 
 ## 5. Pull requests
 
