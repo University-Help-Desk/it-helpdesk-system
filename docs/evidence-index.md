@@ -29,4 +29,5 @@ and exact source revision.
 | Defect learning | [process/defect-log.md](process/defect-log.md) |
 | Process improvements | [process/process-improvements.md](process/process-improvements.md) |
 | Individual contributions | [process/contributions.md](process/contributions.md) |
+| Repository access, merge settings, branch-protection limitation | [process/repository-settings-evidence.md](process/repository-settings-evidence.md) |
 | Licenses and dependencies | _TBD_ |
