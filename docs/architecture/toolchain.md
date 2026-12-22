@@ -13,6 +13,7 @@ Diagrams are Mermaid text (DEC-015) and are rendered by GitHub.
 | GitHub Actions | CI/CD pipeline as code | PRs, GHCR, releases | Run history, test reports, coverage |
 | GHCR | Container image registry | Actions, Docker Compose | Versioned images |
 | Docker / Compose | Packaging and test environment | GHCR, PostgreSQL | Reproducible deployment |
+| Testcontainers + PostgreSQL 17 + Flyway | Integration tests against a real database; schema migrations (`V1__initial_schema.sql`) | Maven `verify`, Docker, GitHub Actions | Test reports (`TicketRepositoryIntegrationTests`), migration log |
 | Markdown in `docs/` | Versioned documentation | Repository | SRS, decisions, evidence index |
 
 ## Status of each integration
@@ -21,10 +22,10 @@ Diagrams are Mermaid text (DEC-015) and are rendered by GitHub.
 |---|---|---|
 | Issue, board fields and board automation (PR linked to issue moves the card to Review; merge moves it to Done) | In use | [kanban-policy.md](../process/kanban-policy.md) |
 | Branch, commit format, PR template, review by a different member | In use | [CONTRIBUTING.md](../../CONTRIBUTING.md), [pull_request_template.md](../../.github/pull_request_template.md) |
-| CI job "Build and test" on every push and pull request: JDK 21, `./mvnw -B -ntp verify`, test summary in the job summary (`.github/scripts/test_summary.py`), Surefire reports uploaded as the artifact `test-reports-<run number>` (30 days) | In use | [ci.yml](../../.github/workflows/ci.yml) |
+| CI job "Build and test" on every push and pull request: JDK 21, `./mvnw -B -ntp verify`, test summary in the job summary (`.github/scripts/test_summary.py`), Surefire reports uploaded as the artifact `test-reports-<run number>` (30 days). Spring tests start a PostgreSQL 17 container through Testcontainers on the runner's Docker | In use | [ci.yml](../../.github/workflows/ci.yml) |
 | Coverage report | Planned (not produced by the current workflow) | - |
 | Container image build and push to GHCR | Planned (no workflow step yet) | - |
-| Docker Compose (application and PostgreSQL) | Planned (setup guide: added by later work items) | [setup-guide.md](../operations/setup-guide.md) |
+| Docker Compose (application and PostgreSQL) | Planned. Today PostgreSQL is started by hand with `docker run` for local runs and by Testcontainers for tests; no Compose file exists yet | [setup-guide.md](../operations/setup-guide.md) |
 | Test deployment, health check, smoke test, rollback | Planned (placeholders only) | [deployment.md](../operations/deployment.md), [rollback.md](../operations/rollback.md) |
 
 ## Flow from issue to deployment
@@ -74,5 +75,6 @@ is pushed right after.
 | Git + GitHub PRs | Branches, commits (message format `ID (#n): ...`), PR descriptions, review records, TDD tags | "TDD cycles", "Traceability" (requirement, issue, PR, tests) |
 | GitHub Actions | Run history per commit, job summary, Surefire report artifacts; failed runs diagnosed in [operations/ci-failures.md](../operations/ci-failures.md) | "Test reports and coverage" (CI run links), "CI history and failure diagnosis" |
 | GHCR (planned) | Versioned images tagged with the release | "Deployment, independent setup, rollback" once available |
-| Docker / Compose (planned) | Reproducible local and test environment, setup log | "Deployment, independent setup, rollback" ([operations/](../operations/)) |
+| Testcontainers + Flyway | Test runs against PostgreSQL 17, applied migration in the application log | "Test reports and coverage", "Traceability" (via the tests) |
+| Docker Compose (planned) | Reproducible local and test environment, setup log | "Deployment, independent setup, rollback" ([operations/](../operations/)) |
 | Markdown in `docs/` | SRS, ADRs, decision log, UML, AI-assistance log, this page | "UML and architecture decisions", "SRS and requirements" and the other documentation rows |
