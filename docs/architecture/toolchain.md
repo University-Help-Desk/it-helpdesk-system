@@ -23,6 +23,7 @@ Diagrams are Mermaid text (DEC-015) and are rendered by GitHub.
 | Issue, board fields and board automation (PR linked to issue moves the card to Review; merge moves it to Done) | In use | [kanban-policy.md](../process/kanban-policy.md) |
 | Branch, commit format, PR template, review by a different member | In use | [CONTRIBUTING.md](../../CONTRIBUTING.md), [pull_request_template.md](../../.github/pull_request_template.md) |
 | CI job "Build and test" on every push and pull request: JDK 21, `./mvnw -B -ntp verify`, test summary in the job summary (`.github/scripts/test_summary.py`), Surefire reports uploaded as the artifact `test-reports-<run number>` (30 days). Spring tests start a PostgreSQL 17 container through Testcontainers on the runner's Docker | In use | [ci.yml](../../.github/workflows/ci.yml) |
+| Docker (local PostgreSQL with `docker run`; Testcontainers containers in tests and CI) | In use | [setup-guide.md](../operations/setup-guide.md), [CONTRIBUTING.md](../../CONTRIBUTING.md) |
 | Coverage report | Planned (not produced by the current workflow) | - |
 | Container image build and push to GHCR | Planned (no workflow step yet) | - |
 | Docker Compose (application and PostgreSQL) | Planned. Today PostgreSQL is started by hand with `docker run` for local runs and by Testcontainers for tests; no Compose file exists yet | [setup-guide.md](../operations/setup-guide.md) |
@@ -30,7 +31,7 @@ Diagrams are Mermaid text (DEC-015) and are rendered by GitHub.
 
 ## Flow from issue to deployment
 
-Solid boxes exist today. Dashed boxes are planned and are not implemented yet.
+Solid boxes and arrows exist today. Dashed boxes and arrows are planned and are not implemented yet.
 
 ```mermaid
 flowchart LR
@@ -41,7 +42,7 @@ flowchart LR
     REP["Test reports<br/>(job summary and artifact)"]
     REV["Review by another member"]
     MRG["Merge to main"]
-    DONE["Board: Done<br/>(issue closed, Completed set)"]
+    DONE["Board: Done<br/>(issue closed, Completed entered by hand)"]
     DOCS["docs/ in the same PR<br/>(SRS, ADRs, diagrams, logs)"]
     IMG["Build image and push to GHCR"]
     CMP["Docker Compose<br/>(app + PostgreSQL)"]
@@ -53,7 +54,7 @@ flowchart LR
     PR -->|"triggers"| CI
     CI --> REP
     CI -->|"green"| REV
-    REP -.->|"linked as evidence"| REV
+    REP -->|"linked as evidence"| REV
     REV -->|"approved"| MRG
     MRG -->|"auto"| DONE
     MRG -.->|"later"| IMG
