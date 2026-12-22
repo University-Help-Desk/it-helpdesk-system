@@ -54,7 +54,7 @@ Requires JDK 21 and a running Docker (tests and the local database use PostgreSQ
 Maven is provided by the wrapper.
 
 ```bash
-./mvnw verify            # build and run all tests
+./mvnw verify            # build, run all tests, coverage report in target/site/jacoco/index.html
 ./mvnw spring-boot:run   # start on http://localhost:8080 (needs the local database, see below)
 ```
 
