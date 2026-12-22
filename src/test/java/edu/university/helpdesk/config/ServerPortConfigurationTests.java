@@ -7,7 +7,10 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.SpringBootTest.WebEnvironment;
+import org.springframework.context.annotation.Import;
 import org.springframework.core.env.Environment;
+
+import edu.university.helpdesk.TestcontainersConfiguration;
 
 /**
  * BL-44 (#49): the HTTP port is taken from SERVER_PORT, with 8080 as the local default.
@@ -16,6 +19,7 @@ class ServerPortConfigurationTests {
 
 	@Nested
 	@SpringBootTest(webEnvironment = WebEnvironment.NONE, properties = "SERVER_PORT=9191")
+	@Import(TestcontainersConfiguration.class)
 	class WhenServerPortIsSet {
 
 		@Autowired
@@ -30,6 +34,7 @@ class ServerPortConfigurationTests {
 
 	@Nested
 	@SpringBootTest(webEnvironment = WebEnvironment.NONE)
+	@Import(TestcontainersConfiguration.class)
 	class WhenServerPortIsNotSet {
 
 		@Autowired
