@@ -7,7 +7,7 @@
 | Specification | FS-01 T-01 and the reassignment note, E-01, E-02; DT-01 (R8: unauthorised actors are rejected, ticket unchanged) |
 | Issue / branch | #26 (BL-26) / `feat/26-SR-06-assign-ticket` |
 | Owner | Cem Ayyıldız |
-| Test class | `src/test/java/edu/university/helpdesk/domain/TicketAssignmentTest.java` (25 test executions incl. parameterized cases) |
+| Test class | `src/test/java/edu/university/helpdesk/domain/TicketAssignmentTest.java` (25 test executions incl. parameterized cases in the first cycle, 36 after TDD-02b) |
 | Environment | JDK 21, `./mvnw -B test` on a clean Linux VM (not a local IDE) |
 
 ## Revisions
@@ -18,7 +18,8 @@
 | GREEN | `088506e89c7c6ba5315eabeb965e2d0fc7cd67f9` | `tdd/TDD-02-green` |
 | REFACTOR | `0e398fc48624a4185540275984fabfdaf6a3e400` | `tdd/TDD-02-refactor` |
 
-The tags exist locally; a maintainer pushes them with `git push origin --tags`.
+The tags point at these commits and are pushed to GitHub (`git ls-remote --tags origin 'tdd/TDD-02*'`). They were created after the
+fact on the recorded commits (see "Tags" below).
 
 ## Tests derived from the specification
 
@@ -109,6 +110,64 @@ Permission and eligibility decisions moved from `Ticket.assign` into the package
 [INFO] BUILD SUCCESS
 ```
 
+## Follow-up after the review of PR #99 (TDD-02b)
+
+Review findings on PR #99 changed the rules, so a second, smaller cycle was run on the same test class. The first
+cycle above is unchanged.
+
+| Step | Commit | Tag |
+|---|---|---|
+| Refactor (API only, behaviour unchanged): `UUID` ids, `Instant` instead of `Clock` (ADR-002) | `3478ce6` | – |
+| RED | `98281c72f19b2a34bb049f4883ef8f9f9676965e` | `tdd/TDD-02b-red` |
+| GREEN | `699e1cc991f84f2368df2159b79771cce6bad20f` | `tdd/TDD-02b-green` |
+
+New expectations, taken from SR-06 ("any open/active ticket", "unknown users") and SC-02 step 4:
+
+| Source | Test behaviour |
+|---|---|
+| SR-06 "any open/active ticket", SC-02 step 4 (`T-2002` is In Progress) | reassignment is allowed in Assigned, In Progress and Waiting for Requester and keeps the status; Resolved, Closed and Cancelled stay rejected |
+| SR-06 reason note | a technician reassigning their own active ticket needs a non-blank reason; another technician or a requester is rejected |
+| FS-01 E-02 | an inactive manager cannot assign or reassign |
+| SR-06 "reject … unknown users" | a `UserAccount` without id or without role cannot be created |
+
+RED, `./mvnw -B test -Dtest=TicketAssignmentTest` at `98281c7` (unedited failure lines):
+
+```text
+[ERROR] Tests run: 36, Failures: 5, Errors: 4, Skipped: 0, Time elapsed: 0.466 s <<< FAILURE! -- in edu.university.helpdesk.domain.TicketAssignmentTest
+[ERROR]   TicketAssignmentTest.accountWithoutIdIsRejected:340 Expected edu.university.helpdesk.domain.InvalidTicketException to be thrown, but nothing was thrown.
+[ERROR]   TicketAssignmentTest.accountWithoutRoleIsRejected:348 Expected edu.university.helpdesk.domain.InvalidTicketException to be thrown, but nothing was thrown.
+[ERROR]   TicketAssignmentTest.inactiveManagerCannotAssign:333->assertRejectedAndUnchanged:87 Expected edu.university.helpdesk.domain.InvalidTransitionException to be thrown, but nothing was thrown.
+[ERROR]   TicketAssignmentTest.technicianReassigningOwnActiveTicketNeedsAReason:306 Unexpected exception type thrown, expected: <edu.university.helpdesk.domain.InvalidTicketException> but was: <edu.university.helpdesk.domain.InvalidTransitionException>
+[ERROR]   TicketAssignmentTest.technicianReassigningOwnActiveTicketNeedsAReason:306 Unexpected exception type thrown, expected: <edu.university.helpdesk.domain.InvalidTicketException> but was: <edu.university.helpdesk.domain.InvalidTransitionException>
+[ERROR]   TicketAssignmentTest.assignedTechnicianReassignsOwnActiveTicketWithReason:295 » InvalidTransition assignment not allowed in status IN_PROGRESS
+[ERROR]   TicketAssignmentTest.assignedTechnicianReassignsOwnActiveTicketWithReason:295 » InvalidTransition assignment not allowed in status WAITING_FOR_REQUESTER
+[ERROR]   TicketAssignmentTest.managerReassignsActiveTicketKeepingItsStatus:281 » InvalidTransition assignment not allowed in status IN_PROGRESS
+[ERROR]   TicketAssignmentTest.managerReassignsActiveTicketKeepingItsStatus:281 » InvalidTransition assignment not allowed in status WAITING_FOR_REQUESTER
+[ERROR] Tests run: 36, Failures: 5, Errors: 4, Skipped: 0
+[ERROR] BUILD FAILURE
+```
+
+GREEN, `./mvnw -B test -Dtest=TicketAssignmentTest,TicketTest,TicketLifecycleTest` at `699e1cc`:
+
+```text
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.074 s -- in edu.university.helpdesk.domain.TicketTest
+[INFO] Tests run: 36, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.074 s -- in edu.university.helpdesk.domain.TicketAssignmentTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in edu.university.helpdesk.domain.TicketLifecycleTest
+[INFO] Tests run: 49, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+```
+
+Why this is a valid RED: the failures are `nothing was thrown` and `assignment not allowed in status IN_PROGRESS`, i.e.
+the missing behaviour; the code compiled. Four executions (another technician or a requester
+reassigning an active ticket) already passed in RED, but only because the old code rejected every active status; after
+GREEN they pass because of the actor rule.
+
+## Tags
+
+The first cycle was recorded on the commits above before any tag existed on GitHub. The tags `tdd/TDD-02-red`, `-green`
+and `-refactor` were created afterwards on exactly those commits. As a check, the tests of the RED commit were run
+again on 22 Dec 2026 in a clean checkout: `Tests run: 25, Failures: 21, Errors: 4`; at the GREEN commit all 25 pass.
+
 ## State after merging main
 
 After merging `origin/main` (PostgreSQL, JPA, Flyway, Testcontainers from PR #96) into this branch, `./mvnw -B verify` (JDK 21, Docker for Testcontainers):
@@ -122,9 +181,9 @@ The RED, GREEN and REFACTOR numbers above are historical and unchanged; the extr
 
 ## Assumptions made where FS-01 / DT-01 are silent
 
-- Assignment is allowed only from `Open` (T-01) and `Assigned` (reassignment note); In Progress and Waiting for Requester are rejected because FS-01 lists no assignment there (SR-06 says "open/active", open point for the client).
+- Assignment is allowed from `Open` (T-01); reassignment from `Assigned`, `In Progress` and `Waiting for Requester` (SR-06 "open/active", SC-02 step 4); `Resolved`, `Closed` and `Cancelled` are rejected. FS-01 is aligned (note in section 2).
 - Reassignment keeps the status `Assigned` and does not change `statusChangedAt`.
 - A manager is not an eligible assignee; the assignee must be an active `TECHNICIAN`.
-- An inactive technician acting as actor cannot self-assign or reassign.
+- An inactive user (technician or manager) acting as actor cannot assign or reassign.
 - Reassigning to the current assignee is rejected (no real change).
 - The reason note is mandatory only for a technician reassigning their own ticket (SR-06); managers may add one.
