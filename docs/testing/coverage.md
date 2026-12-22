@@ -17,7 +17,7 @@ Excluded on purpose (the exclusion is the `includes` list in `pom.xml`; everythi
 |---|---|
 | `ItHelpdeskSystemApplication` (main class) | Only starts Spring; covered by the context-load test, no logic. |
 | `edu.university.helpdesk.web` | Thin controllers and templates; verified by MockMvc tests (acceptance level), not by a line-coverage target. |
-| `edu.university.helpdesk.persistence` | Persistence glue (repositories, mappings); verified by integration tests with a real database when added. |
+| `edu.university.helpdesk.persistence` | JPA entities and Spring Data repositories: mostly field mapping and generated query methods, no business rules. Verified by Testcontainers integration tests against PostgreSQL (`TicketRepositoryIntegrationTests`), which check the schema and mapping rather than logic. See the note below the figures. |
 | `config` and other framework glue | Configuration classes hold no business rules; covered by the configuration tests. |
 | `package-info` files | Documentation only, no executable lines. |
 | Test code | Not production code. |
@@ -30,7 +30,7 @@ same PR.
 `./mvnw verify` runs `jacoco:prepare-agent`, writes the HTML and XML report, and `jacoco:check` fails the build when
 line coverage on the scope drops below 80 %.
 
-Measured on `main` plus this change (9 classes in scope):
+Measured on `main` (including the PostgreSQL/JPA/Flyway work of #96) plus this change (9 classes in scope, 24 tests):
 
 | Counter | Covered / total | Ratio |
 |---|---|---|
@@ -39,7 +39,14 @@ Measured on `main` plus this change (9 classes in scope):
 | Methods | 28 / 28 | 100 % |
 
 The 80 % target is met, so no shortfall needs justification. The two uncovered lines and two branches are in
-`Ticket`.
+`Ticket`. The figures did not change when `persistence` and the Testcontainers tests arrived, because that code is
+outside the scope.
+
+Why `persistence` stays out: the rule is "business logic = domain + application". Including the entities and
+repositories would measure mapping boilerplate and let it dilute or inflate the figure of the code that matters.
+For information only, with `persistence` added to the `includes` the bundle would read 131 / 138 lines (94.9 %;
+`persistence` alone 40 / 45 lines, 88.9 %), so the exclusion is a scope decision and does not hide a shortfall.
+Reconsider when persistence code gains logic (custom queries, mapping rules).
 
 ## Where to find the report
 
