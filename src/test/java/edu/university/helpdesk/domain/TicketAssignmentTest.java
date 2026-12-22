@@ -262,12 +262,92 @@ class TicketAssignmentTest {
     // ---- states where FS-01 offers no assignment (E-01) ----
 
     @ParameterizedTest
-    @EnumSource(value = Status.class,
-            names = {"IN_PROGRESS", "WAITING_FOR_REQUESTER", "RESOLVED", "CLOSED", "CANCELLED"})
+    @EnumSource(value = Status.class, names = {"RESOLVED", "CLOSED", "CANCELLED"})
     void managerCannotAssignInStatesWithoutAnAssignmentTransition(Status status) {
         Ticket ticket = ticketIn(status);
         assertEquals(status, ticket.getStatus());
 
         assertRejectedAndUnchanged(InvalidTransitionException.class, ticket, MANAGER, TECH_B, null);
+    }
+
+    // ---- reassignment while the work is active (SR-06 "any open/active ticket", SC-02 step 4) ----
+
+    @ParameterizedTest
+    @EnumSource(value = Status.class, names = {"IN_PROGRESS", "WAITING_FOR_REQUESTER"})
+    void managerReassignsActiveTicketKeepingItsStatus(Status status) {
+        Ticket ticket = ticketIn(status);
+        Instant statusChangedAt = ticket.getStatusChangedAt();
+
+        ticket.assign(MANAGER, TECH_B, null, SECOND_ASSIGNMENT);
+
+        assertEquals(status, ticket.getStatus());
+        assertEquals(statusChangedAt, ticket.getStatusChangedAt());
+        assertEquals(TECH_B_ID, ticket.getAssigneeId());
+        assertEquals(MANAGER_ID, ticket.getAssignedById());
+        assertEquals(SECOND_ASSIGNMENT, ticket.getAssignedAt());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Status.class, names = {"IN_PROGRESS", "WAITING_FOR_REQUESTER"})
+    void assignedTechnicianReassignsOwnActiveTicketWithReason(Status status) {
+        Ticket ticket = ticketIn(status);
+
+        ticket.assign(TECH_A, TECH_B, "Moving to another site", SECOND_ASSIGNMENT);
+
+        assertEquals(status, ticket.getStatus());
+        assertEquals(TECH_B_ID, ticket.getAssigneeId());
+        assertEquals(TECH_A_ID, ticket.getAssignedById());
+        assertEquals("Moving to another site", ticket.getAssignmentReason());
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Status.class, names = {"IN_PROGRESS", "WAITING_FOR_REQUESTER"})
+    void technicianReassigningOwnActiveTicketNeedsAReason(Status status) {
+        InvalidTicketException ex = assertThrows(InvalidTicketException.class,
+                () -> ticketIn(status).assign(TECH_A, TECH_B, "   ", SECOND_ASSIGNMENT));
+        assertEquals("reason", ex.getField());
+
+        assertRejectedAndUnchanged(InvalidTicketException.class, ticketIn(status), TECH_A, TECH_B, null);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Status.class, names = {"IN_PROGRESS", "WAITING_FOR_REQUESTER"})
+    void otherTechnicianCannotReassignActiveTicket(Status status) {
+        assertRejectedAndUnchanged(InvalidTransitionException.class, ticketIn(status), TECH_B, TECH_B,
+                "I have capacity");
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = Status.class, names = {"IN_PROGRESS", "WAITING_FOR_REQUESTER"})
+    void requesterCannotReassignActiveTicket(Status status) {
+        assertRejectedAndUnchanged(InvalidTransitionException.class, ticketIn(status), REQUESTER, TECH_B,
+                "please");
+    }
+
+    // ---- inactive actors and invalid accounts ----
+
+    @Test
+    void inactiveManagerCannotAssign() {
+        UserAccount inactiveManager = new UserAccount(MANAGER_ID, Role.MANAGER, false);
+
+        assertRejectedAndUnchanged(InvalidTransitionException.class, openTicket(), inactiveManager, TECH_A, null);
+        assertRejectedAndUnchanged(InvalidTransitionException.class, assignedTo(TECH_A), inactiveManager, TECH_B,
+                null);
+    }
+
+    @Test
+    void accountWithoutIdIsRejected() {
+        InvalidTicketException ex = assertThrows(InvalidTicketException.class,
+                () -> new UserAccount(null, Role.TECHNICIAN, true));
+
+        assertEquals("id", ex.getField());
+    }
+
+    @Test
+    void accountWithoutRoleIsRejected() {
+        InvalidTicketException ex = assertThrows(InvalidTicketException.class,
+                () -> new UserAccount(TECH_A_ID, null, true));
+
+        assertEquals("role", ex.getField());
     }
 }
