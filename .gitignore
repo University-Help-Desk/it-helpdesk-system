@@ -48,3 +48,6 @@ Thumbs.db
 
 # Local test/evidence output (store selected evidence under docs/ instead)
 *.tmp
+
+# Python bytecode (script tests)
+__pycache__/
