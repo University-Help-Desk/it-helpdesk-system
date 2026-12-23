@@ -16,17 +16,20 @@ and exact source revision.
 | Method and Kanban policies | [process/kanban-policy.md](process/kanban-policy.md) |
 | Flow metrics and bottleneck analysis | [process/flow-metrics/](process/flow-metrics/) |
 | Client feedback and elicitation | [requirements/client-feedback/](requirements/client-feedback/), [requirements/elicitation/](requirements/elicitation/) |
-| SRS and requirements | [requirements/srs.md](requirements/srs.md), [requirements/requirements-catalog.md](requirements/requirements-catalog.md) |
+| SRS and requirements | [requirements/srs.md](requirements/srs.md), [requirements/scope.md](requirements/scope.md), [requirements/requirements-catalog.md](requirements/requirements-catalog.md) |
 | Specifications, decision table, scenarios | [requirements/specifications/](requirements/specifications/), [requirements/scenarios.md](requirements/scenarios.md) |
 | Requirement changes | [requirements/change-log.md](requirements/change-log.md) |
 | Traceability | [requirements/traceability-matrix.md](requirements/traceability-matrix.md) |
 | UML and architecture decisions | [architecture/](architecture/) |
+| Toolchain integration (tools, diagram, evidence per tool) | [architecture/toolchain.md](architecture/toolchain.md) |
 | TDD cycles | [testing/tdd-evidence/](testing/tdd-evidence/) |
-| Test reports and coverage | _CI run links_ |
+| Test reports and coverage | _CI run links_; coverage scope and rules: [testing/coverage.md](testing/coverage.md) |
 | Fault injection | [testing/fault-injection.md](testing/fault-injection.md) |
 | CI history and failure diagnosis | [operations/ci-failures.md](operations/ci-failures.md) |
 | Deployment, independent setup, rollback | [operations/](operations/) |
+| Release process and release notes | [operations/release-process.md](operations/release-process.md), [operations/release-notes-template.md](operations/release-notes-template.md), `.github/scripts/release_notes.py` |
 | Defect learning | [process/defect-log.md](process/defect-log.md) |
 | Process improvements | [process/process-improvements.md](process/process-improvements.md) |
 | Individual contributions | [process/contributions.md](process/contributions.md) |
+| Repository access, merge settings, branch-protection limitation | [process/repository-settings-evidence.md](process/repository-settings-evidence.md) |
 | Licenses and dependencies | _TBD_ |

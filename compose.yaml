@@ -1,0 +1,50 @@
+# BL-47 (#46): application + PostgreSQL. Configuration comes from `.env` (copy `.env.example`).
+# The password variables are required: compose stops with an error if they are missing.
+name: helpdesk
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-helpdesk}
+      POSTGRES_USER: ${POSTGRES_USER:-helpdesk}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (copy .env.example)}
+    volumes:
+      - helpdesk-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    # No host port: only the app service reaches the database, over the compose network.
+
+  app:
+    build:
+      context: .
+      args:
+        VERSION: ${APP_VERSION:-dev}
+        REVISION: ${APP_REVISION:-unknown}
+    image: helpdesk-app:${APP_VERSION:-dev}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8080
+      # Standard Spring Boot names (same as .env.example); host `db` is the compose service. Flyway migrates on start.
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-helpdesk}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-helpdesk}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (copy .env.example)}
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://localhost:8080/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+      start_period: 40s
+
+volumes:
+  helpdesk-db:

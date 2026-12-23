@@ -19,6 +19,10 @@ public class Ticket {
     private Instant createdAt;
     private Instant statusChangedAt;
     private int reopenCount;
+    private UUID assigneeId;
+    private UUID assignedById;
+    private Instant assignedAt;
+    private String assignmentReason;
 
     public static Ticket open() {
         return new Ticket();
@@ -136,5 +140,66 @@ public class Ticket {
                     "role " + actorRole + " may not change " + status + " to " + target);
         }
         status = target;
+    }
+
+    public UUID getAssigneeId() {
+        return assigneeId;
+    }
+
+    public UUID getAssignedById() {
+        return assignedById;
+    }
+
+    public Instant getAssignedAt() {
+        return assignedAt;
+    }
+
+    public String getAssignmentReason() {
+        return assignmentReason;
+    }
+
+    /**
+     * Assigns or reassigns the ticket (SR-06, FS-01 T-01). On failure the ticket is left unchanged.
+     *
+     * @throws InvalidTicketException if actor, assignee or time is missing, the assignee is not an active
+     *         technician, a required reason is blank, or the assignee is already the current assignee
+     * @throws InvalidTransitionException if the status or the actor's role does not permit assignment
+     */
+    public void assign(UserAccount actor, UserAccount assignee, String reason, Instant at) {
+        if (actor == null) {
+            throw new InvalidTicketException("actor", "actor must not be null");
+        }
+        if (assignee == null) {
+            throw new InvalidTicketException("assignee", "assignee must not be null");
+        }
+        if (at == null) {
+            throw new InvalidTicketException("assignedAt", "assignedAt must not be null");
+        }
+        if (!AssignmentRules.allowsAssignmentIn(status)) {
+            throw new InvalidTransitionException("E-01", "assignment not allowed in status " + status);
+        }
+        if (!AssignmentRules.mayAssign(actor, assignee, status, assigneeId)) {
+            throw new InvalidTransitionException("E-02", "actor is not allowed to assign this ticket");
+        }
+        if (!AssignmentRules.isEligibleAssignee(assignee)) {
+            throw new InvalidTicketException("assignee", "assignee must be an active technician");
+        }
+        boolean reassignment = status != Status.OPEN;
+        if (reassignment && assignee.id().equals(assigneeId)) {
+            throw new InvalidTicketException("assignee", "ticket is already assigned to this technician");
+        }
+        String note = reason == null || reason.isBlank() ? null : reason.trim();
+        if (note == null && AssignmentRules.requiresReason(actor, status)) {
+            throw new InvalidTicketException("reason", "a technician must give a reason to reassign");
+        }
+
+        if (!reassignment) {
+            status = Status.ASSIGNED;
+            statusChangedAt = at;
+        }
+        assigneeId = assignee.id();
+        assignedById = actor.id();
+        assignedAt = at;
+        assignmentReason = note;
     }
 }

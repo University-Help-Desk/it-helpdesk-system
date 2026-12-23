@@ -38,7 +38,7 @@
 | T-08 | Resolved, Closed | Assigned | Requester, IT Manager | Within 7 days of the `Resolved`/`Closed` time *(A-02, A-03, A-06)*; reopen count < 2 | Reopen count + 1 |
 | T-09 | Open, Assigned, In Progress, Waiting for Requester | Cancelled | Requester (own ticket) | Cancellation reason is not empty | Stores reason |
 
-**Reassignment** (Assigned → Assigned with a different assignee) is not a status change; it belongs to the authorization work item (#25). It is listed so the transition table is complete.
+**Reassignment** (the same status with a different assignee, while the ticket is Assigned, In Progress or Waiting for Requester: SR-06 "open/active", SC-02 step 4) is not a status change; it belongs to the authorization work item (#25). It is listed so the transition table is complete.
 
 **Clock ownership.** FS-01 only states which transitions pause, resume or stop the SLA clock (T-03, T-04, T-05, T-06, T-07). How deadlines are calculated is specified in FS-02 (#8, Turhan) and refers back to these transition IDs. Open for FS-02: what happens to the response and resolution clock when a ticket is reopened (T-08) – restart or continue.
 

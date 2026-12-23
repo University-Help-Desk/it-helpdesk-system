@@ -1,0 +1,14 @@
+# Keep the build context small and free of local secrets.
+.git
+.github
+.idea
+.vscode
+*.iml
+target
+docs
+.env
+.env.*
+!.env.example
+compose.yaml
+Dockerfile
+.dockerignore

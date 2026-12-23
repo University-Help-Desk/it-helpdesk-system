@@ -54,11 +54,21 @@ Requires JDK 21 and a running Docker (tests and the local database use PostgreSQ
 Maven is provided by the wrapper.
 
 ```bash
-./mvnw verify            # build and run all tests
+./mvnw verify            # build, run all tests, coverage report in target/site/jacoco/index.html
 ./mvnw spring-boot:run   # start on http://localhost:8080 (needs the local database, see below)
 ```
 
+With Docker instead (application + PostgreSQL, no JDK needed):
+
+```bash
+cp -n .env.example .env && docker compose up --build -d   # -n keeps an existing .env
+docker compose down -v   # stop and reset: deletes the database data
+```
+
 Full instructions: [docs/operations/setup-guide.md](docs/operations/setup-guide.md).
+
+Sign in with a synthetic seed user (for example `requester1`); see the
+[setup guide](docs/operations/setup-guide.md#sign-in-and-seeded-users-bl-25-25).
 
 ## Contributing
 

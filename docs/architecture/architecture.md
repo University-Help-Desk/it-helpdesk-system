@@ -19,7 +19,7 @@ Constraints that shape the design:
 - **Rules before framework.** Core rules (transitions, permissions, reopening, deadlines) are developed
   test-first and must be testable without starting Spring or a database.
 - **One deployable unit.** One image and one CI build (DEC-007).
-- **Authentication** is still open (DEC-008); the design only needs "the current user and role" as input.
+- **Authentication** uses Spring Security form login with seeded synthetic users (DEC-008, proposed); the application layer only needs "the current user and role" as input (`CurrentUser`).
 
 ## 2. Components and responsibilities
 
@@ -31,8 +31,9 @@ The code is split into four packages that already exist in the skeleton.
 | `application` | Use cases (`TicketService`): create ticket, change status, assign, reopen, dashboard counts. Loads and saves tickets, calls domain rules, writes the audit entry, runs one transaction per use case. | `domain` |
 | `domain` | Business rules and concepts: `Ticket`, `Status`, `Priority`, `Role`, transition rules (FS-01), reopen limits, SLA deadlines, repository interfaces (time comes from `java.time.Clock`, ADR-002). Pure Java; no Spring, no database. | nothing |
 | `persistence` | Implements the repository interfaces with PostgreSQL; maps tickets, users and audit entries to tables. | `domain` |
+| `security` | Spring Security configuration (form login, page access by role), the seed-file `UserDirectory` and the mapping from Spring authorities to the domain `Role` (`AuthorityRoleMapping`). Business permissions stay in `domain`. | `application`, `domain` |
 
-Dependencies point inwards: `web → application → domain ← persistence`.
+Dependencies point inwards: `web → application → domain ← persistence`; `security` sits next to `web` and gives the application layer the current user.
 
 ## 3. Interfaces
 
@@ -64,6 +65,6 @@ Related earlier decisions: DEC-006 (stack), DEC-007 (Thymeleaf instead of a sepa
 
 ## 6. Open points
 
-- Authentication and the way the current role reaches the application layer (DEC-008).
+- Login users come from a seed file and are not yet linked to `users.id` in the database (#108); DEC-008 is still to be confirmed by the team.
 - Whether SLA targets and the business-hour calendar are configuration or database data (ELI-01 F-06).
 - Escalation design depends on DEC-009 (course change challenge).
