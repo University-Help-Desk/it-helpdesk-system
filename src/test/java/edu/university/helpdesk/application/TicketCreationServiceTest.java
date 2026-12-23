@@ -11,6 +11,7 @@ import static org.mockito.Mockito.when;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -21,10 +22,12 @@ import edu.university.helpdesk.domain.Category;
 import edu.university.helpdesk.domain.InvalidTicketException;
 import edu.university.helpdesk.domain.Priority;
 import edu.university.helpdesk.domain.RequestType;
+import edu.university.helpdesk.domain.Role;
 import edu.university.helpdesk.domain.Status;
 import edu.university.helpdesk.domain.Ticket;
 import edu.university.helpdesk.persistence.TicketEntity;
 import edu.university.helpdesk.persistence.TicketRepository;
+import edu.university.helpdesk.persistence.UserEntity;
 import edu.university.helpdesk.persistence.UserRepository;
 
 /**
@@ -119,5 +122,44 @@ class TicketCreationServiceTest {
 
         assertThat(ex.getField()).isEqualTo("ticket");
         verifyNoInteractions(ticketRepository);
+    }
+
+    @Test
+    void createTicketForAuthenticatedUserPersistsUnderActorAndValidatesBeforeDbWrite() {
+        CurrentUser actor = new CurrentUser("requester1", Role.REQUESTER);
+        UserEntity existing = new UserEntity(UUID.randomUUID(), "requester1", Role.REQUESTER);
+        when(userRepository.findByName("requester1")).thenReturn(Optional.of(existing));
+        when(ticketRepository.save(any(TicketEntity.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        Ticket created = service.createTicketFor(new CreateTicketCommand(
+                "Wi-Fi disconnects",
+                "Frequent drops in Building A.",
+                Category.NETWORK_WIFI,
+                RequestType.INCIDENT,
+                "Building A, Hall 1",
+                false), actor);
+
+        assertThat(created.getCreatedAt()).isEqualTo(FIXED_TIME);
+        ArgumentCaptor<TicketEntity> captor = ArgumentCaptor.forClass(TicketEntity.class);
+        verify(ticketRepository).save(captor.capture());
+        assertThat(captor.getValue().getRequesterId()).isEqualTo(existing.getId());
+    }
+
+    @Test
+    void createTicketForInvalidInputDoesNotTouchUserOrTicketRepositories() {
+        CurrentUser actor = new CurrentUser("requester1", Role.REQUESTER);
+
+        InvalidTicketException ex = assertThrows(InvalidTicketException.class, () -> service.createTicketFor(
+                new CreateTicketCommand(
+                        "   ",
+                        "Valid description",
+                        Category.HARDWARE,
+                        RequestType.INCIDENT,
+                        "Lab 101",
+                        false),
+                actor));
+
+        assertThat(ex.getField()).isEqualTo("title");
+        verifyNoInteractions(userRepository, ticketRepository);
     }
 }

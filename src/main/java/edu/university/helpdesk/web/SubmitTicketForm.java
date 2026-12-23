@@ -1,11 +1,11 @@
 package edu.university.helpdesk.web;
 
-import java.util.UUID;
-
 /**
  * Form backing object for the "Submit ticket" Thymeleaf page (BL-23, #23).
  * Category and requestType are bound as Strings so unknown values produce a
  * clean field-level validation error (SR-01) rather than a raw binding error.
+ * Requester identity always comes from the authenticated {@code CurrentUser} (SR-16, NFR-03),
+ * never from client-submitted form fields.
  */
 public class SubmitTicketForm {
 
@@ -15,7 +15,6 @@ public class SubmitTicketForm {
     private String requestType;
     private String location;
     private boolean blocksWorkflow;
-    private UUID requesterId;
 
     public String getTitle() {
         return title;
@@ -63,13 +62,5 @@ public class SubmitTicketForm {
 
     public void setBlocksWorkflow(boolean blocksWorkflow) {
         this.blocksWorkflow = blocksWorkflow;
-    }
-
-    public UUID getRequesterId() {
-        return requesterId;
-    }
-
-    public void setRequesterId(UUID requesterId) {
-        this.requesterId = requesterId;
     }
 }

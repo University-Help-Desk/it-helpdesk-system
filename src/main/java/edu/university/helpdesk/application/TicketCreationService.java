@@ -11,6 +11,7 @@ import edu.university.helpdesk.domain.InvalidTicketException;
 import edu.university.helpdesk.domain.Ticket;
 import edu.university.helpdesk.persistence.TicketEntity;
 import edu.university.helpdesk.persistence.TicketRepository;
+import edu.university.helpdesk.persistence.UserEntity;
 import edu.university.helpdesk.persistence.UserRepository;
 
 /**
@@ -54,6 +55,37 @@ public class TicketCreationService {
                 now);
 
         ticketRepository.save(TicketEntity.newTicket(ticket, requesterId));
+        return ticket;
+    }
+
+    /**
+     * Creates a ticket on behalf of the authenticated {@link CurrentUser} (#25 / SR-16).
+     * Domain validation runs before any repository write so invalid input persists nothing.
+     */
+    @Transactional
+    public Ticket createTicketFor(CreateTicketCommand command, CurrentUser actor) {
+        if (command == null) {
+            throw new InvalidTicketException("ticket", "Ticket submission must not be null");
+        }
+        if (actor == null) {
+            throw new InvalidTicketException("requester", "Authenticated user is required");
+        }
+
+        Instant now = clock.instant();
+        Ticket ticket = Ticket.create(
+                command.title(),
+                command.description(),
+                command.category(),
+                command.requestType(),
+                command.location(),
+                command.blocksWorkflow(),
+                now);
+
+        UserEntity requester = userRepository.findByName(actor.username())
+                .orElseGet(() -> userRepository.save(
+                        new UserEntity(UUID.randomUUID(), actor.username(), actor.role())));
+
+        ticketRepository.save(TicketEntity.newTicket(ticket, requester.getId()));
         return ticket;
     }
 }

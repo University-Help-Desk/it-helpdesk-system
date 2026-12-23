@@ -3,6 +3,7 @@ package edu.university.helpdesk.web;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,33 +13,32 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import edu.university.helpdesk.application.CreateTicketCommand;
+import edu.university.helpdesk.application.CurrentUser;
 import edu.university.helpdesk.application.TicketCreationService;
 import edu.university.helpdesk.domain.Category;
 import edu.university.helpdesk.domain.InvalidTicketException;
 import edu.university.helpdesk.domain.RequestType;
-import edu.university.helpdesk.domain.Role;
 import edu.university.helpdesk.domain.Ticket;
-import edu.university.helpdesk.persistence.UserEntity;
-import edu.university.helpdesk.persistence.UserRepository;
+import edu.university.helpdesk.persistence.TicketRepository;
+import edu.university.helpdesk.security.AuthorityRoleMapping;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * BL-23 (#23): simple Thymeleaf "Submit ticket" form controller.
- * Until authentication (#25) is merged, uses the submitted requesterId or
- * falls back to the first seeded REQUESTER user in the database.
+ * BL-23 (#23): Thymeleaf "Submit ticket" form controller wired to the authenticated
+ * {@link CurrentUser} (#25 / SR-16).
  */
 @Controller
 @RequestMapping("/tickets")
 class TicketSubmissionController {
 
     private final TicketCreationService ticketCreationService;
-    private final UserRepository userRepository;
+    private final TicketRepository ticketRepository;
 
     TicketSubmissionController(
             TicketCreationService ticketCreationService,
-            UserRepository userRepository) {
+            TicketRepository ticketRepository) {
         this.ticketCreationService = ticketCreationService;
-        this.userRepository = userRepository;
+        this.ticketRepository = ticketRepository;
     }
 
     @GetMapping("/new")
@@ -47,7 +47,7 @@ class TicketSubmissionController {
             Model model) {
         populateReferenceData(model);
         model.addAttribute("form", new SubmitTicketForm());
-        if (createdId != null) {
+        if (createdId != null && ticketRepository.existsById(createdId)) {
             model.addAttribute("createdTicketId", createdId);
         }
         return "tickets/new";
@@ -55,15 +55,16 @@ class TicketSubmissionController {
 
     @PostMapping
     String submitTicket(
+            Authentication authentication,
             @ModelAttribute("form") SubmitTicketForm form,
             Model model,
             HttpServletResponse response) {
         try {
+            CurrentUser currentUser = AuthorityRoleMapping.toCurrentUser(authentication);
             Category category = parseCategory(form.getCategory());
             RequestType requestType = parseRequestType(form.getRequestType());
-            UUID requesterId = resolveRequesterId(form.getRequesterId());
 
-            Ticket created = ticketCreationService.createTicket(
+            Ticket created = ticketCreationService.createTicketFor(
                     new CreateTicketCommand(
                             form.getTitle(),
                             form.getDescription(),
@@ -71,7 +72,7 @@ class TicketSubmissionController {
                             requestType,
                             form.getLocation(),
                             form.isBlocksWorkflow()),
-                    requesterId);
+                    currentUser);
 
             return "redirect:/tickets/new?created=" + created.getId();
         } catch (InvalidTicketException ex) {
@@ -109,14 +110,5 @@ class TicketSubmissionController {
         } catch (IllegalArgumentException ex) {
             throw new InvalidTicketException("requestType", "Unknown request type: " + raw);
         }
-    }
-
-    private UUID resolveRequesterId(UUID explicitRequesterId) {
-        if (explicitRequesterId != null) {
-            return explicitRequesterId;
-        }
-        return userRepository.findFirstByRole(Role.REQUESTER)
-                .map(UserEntity::getId)
-                .orElse(null);
     }
 }
