@@ -46,7 +46,7 @@ class AuthorityRoleMappingTest {
     }
 
     @Test
-    void anonymousAuthenticationIsRejected() {
+    void missingAuthenticationIsRejected() {
         assertThat(List.of(Role.values())).hasSize(3);
         assertThatThrownBy(() -> AuthorityRoleMapping.toCurrentUser(null)).isInstanceOf(IllegalArgumentException.class);
     }

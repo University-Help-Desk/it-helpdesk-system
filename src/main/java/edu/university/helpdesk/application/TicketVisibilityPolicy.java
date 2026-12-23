@@ -4,7 +4,7 @@ import edu.university.helpdesk.domain.Role;
 import java.util.List;
 
 /**
- * Who may see which ticket (SR-04 / BL-25): a requester sees only tickets they own; technicians and
+ * Who may see which ticket (SR-16 / BL-25): a requester sees only tickets they own; technicians and
  * managers see all tickets because they triage and assign them. Persistence and ticket lists are
  * not wired yet; callers pass the ticket owner's user name.
  */

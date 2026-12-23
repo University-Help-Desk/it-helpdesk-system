@@ -16,7 +16,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * IT-03 (BL-25, #25, SR-04 / NFR-03): unauthenticated requests are redirected to the login page
+ * IT-03 (BL-25, #25, SR-16 / NFR-03): unauthenticated requests are redirected to the login page
  * and a user with the wrong role gets 403. Credentials are the synthetic seed users.
  */
 @SpringBootTest

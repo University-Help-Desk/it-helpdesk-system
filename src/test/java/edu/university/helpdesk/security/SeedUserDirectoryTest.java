@@ -2,7 +2,7 @@ package edu.university.helpdesk.security;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import edu.university.helpdesk.application.UserAccount;
+import edu.university.helpdesk.application.LoginAccount;
 import edu.university.helpdesk.domain.Role;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -13,11 +13,12 @@ class SeedUserDirectoryTest {
     private final SeedUserDirectory directory = SeedUserDirectory.fromClasspath();
 
     @Test
-    void seedContainsOneUserPerRoleAndASecondRequester() {
-        assertThat(directory.findByUsername("requester1")).map(UserAccount::role).contains(Role.REQUESTER);
-        assertThat(directory.findByUsername("requester2")).map(UserAccount::role).contains(Role.REQUESTER);
-        assertThat(directory.findByUsername("tech1")).map(UserAccount::role).contains(Role.TECHNICIAN);
-        assertThat(directory.findByUsername("manager1")).map(UserAccount::role).contains(Role.MANAGER);
+    void seedContainsTheUsersOfScenarioSc02() {
+        assertThat(directory.findByUsername("requester1")).map(LoginAccount::role).contains(Role.REQUESTER);
+        assertThat(directory.findByUsername("requester2")).map(LoginAccount::role).contains(Role.REQUESTER);
+        assertThat(directory.findByUsername("tech1")).map(LoginAccount::role).contains(Role.TECHNICIAN);
+        assertThat(directory.findByUsername("tech2")).map(LoginAccount::role).contains(Role.TECHNICIAN);
+        assertThat(directory.findByUsername("manager1")).map(LoginAccount::role).contains(Role.MANAGER);
     }
 
     @Test
@@ -28,8 +29,8 @@ class SeedUserDirectoryTest {
     @Test
     void passwordsAreBcryptHashesAndNeverPlainText() {
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
-        for (String name : new String[] {"requester1", "requester2", "tech1", "manager1"}) {
-            UserAccount account = directory.findByUsername(name).orElseThrow();
+        for (String name : new String[] {"requester1", "requester2", "tech1", "tech2", "manager1"}) {
+            LoginAccount account = directory.findByUsername(name).orElseThrow();
             assertThat(account.passwordHash()).startsWith("$2");
             assertThat(account.passwordHash()).doesNotContain("helpdesk-demo-only");
             assertThat(encoder.matches("helpdesk-demo-only", account.passwordHash())).isTrue();

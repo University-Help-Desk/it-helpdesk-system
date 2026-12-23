@@ -1,6 +1,6 @@
 package edu.university.helpdesk.security;
 
-import edu.university.helpdesk.application.UserAccount;
+import edu.university.helpdesk.application.LoginAccount;
 import edu.university.helpdesk.application.UserDirectory;
 import edu.university.helpdesk.domain.Role;
 import java.io.BufferedReader;
@@ -21,9 +21,9 @@ public final class SeedUserDirectory implements UserDirectory {
 
     static final String RESOURCE = "/seed/users.csv";
 
-    private final Map<String, UserAccount> accounts;
+    private final Map<String, LoginAccount> accounts;
 
-    private SeedUserDirectory(Map<String, UserAccount> accounts) {
+    private SeedUserDirectory(Map<String, LoginAccount> accounts) {
         this.accounts = accounts;
     }
 
@@ -32,19 +32,21 @@ public final class SeedUserDirectory implements UserDirectory {
             if (in == null) {
                 throw new IllegalStateException("Missing seed resource " + RESOURCE);
             }
-            Map<String, UserAccount> accounts = new LinkedHashMap<>();
+            Map<String, LoginAccount> accounts = new LinkedHashMap<>();
             try (BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
                 String line;
+                int lineNumber = 0;
                 while ((line = reader.readLine()) != null) {
+                    lineNumber++;
                     if (line.isBlank() || line.startsWith("#")) {
                         continue;
                     }
                     String[] parts = line.split(",");
                     if (parts.length != 3) {
-                        throw new IllegalStateException("Invalid seed user line: " + line);
+                        throw new IllegalStateException("Invalid seed user line " + lineNumber + " in " + RESOURCE);
                     }
                     accounts.put(parts[0].trim(),
-                        new UserAccount(parts[0].trim(), parts[1].trim(), Role.valueOf(parts[2].trim())));
+                        new LoginAccount(parts[0].trim(), parts[1].trim(), Role.valueOf(parts[2].trim())));
                 }
             }
             return new SeedUserDirectory(accounts);
@@ -54,7 +56,7 @@ public final class SeedUserDirectory implements UserDirectory {
     }
 
     @Override
-    public Optional<UserAccount> findByUsername(String username) {
+    public Optional<LoginAccount> findByUsername(String username) {
         return Optional.ofNullable(accounts.get(username));
     }
 }

@@ -8,5 +8,5 @@ import java.util.Optional;
  */
 public interface UserDirectory {
 
-    Optional<UserAccount> findByUsername(String username);
+    Optional<LoginAccount> findByUsername(String username);
 }

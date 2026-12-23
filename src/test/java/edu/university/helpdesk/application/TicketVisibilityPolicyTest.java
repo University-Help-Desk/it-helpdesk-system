@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import edu.university.helpdesk.domain.Role;
 import org.junit.jupiter.api.Test;
 
-/** SR-04 / BL-25: a requester sees only their own tickets; staff see all. */
+/** SR-16 / BL-25: a requester sees only their own tickets; staff see all. */
 class TicketVisibilityPolicyTest {
 
     private final TicketVisibilityPolicy policy = new TicketVisibilityPolicy();
