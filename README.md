@@ -67,6 +67,9 @@ docker compose down -v   # stop and reset: deletes the database data
 
 Full instructions: [docs/operations/setup-guide.md](docs/operations/setup-guide.md).
 
+Sign in with a synthetic seed user (for example `requester1`); see the
+[setup guide](docs/operations/setup-guide.md#sign-in-and-seeded-users-bl-25-25).
+
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a branch. In short: one issue per short-lived
