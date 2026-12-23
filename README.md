@@ -61,8 +61,8 @@ Maven is provided by the wrapper.
 With Docker instead (application + PostgreSQL, no JDK needed):
 
 ```bash
-cp .env.example .env && docker compose up --build -d
-docker compose down -v   # stop and reset
+cp -n .env.example .env && docker compose up --build -d   # -n keeps an existing .env
+docker compose down -v   # stop and reset: deletes the database data
 ```
 
 Full instructions: [docs/operations/setup-guide.md](docs/operations/setup-guide.md).

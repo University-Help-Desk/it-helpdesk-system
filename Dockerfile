@@ -11,8 +11,10 @@ RUN chmod +x mvnw && ./mvnw -B -ntp dependency:go-offline
 
 # Sources change most often, so they are copied last. Tests run in CI before this image is built.
 COPY src/ src/
+# The jar is copied to a fixed name first, so the ENTRYPOINT does not depend on the version in pom.xml.
 RUN ./mvnw -B -ntp -o package -DskipTests \
-    && java -Djarmode=tools -jar target/*.jar extract --layers --destination target/extracted
+    && cp target/it-helpdesk-system-*.jar target/application.jar \
+    && java -Djarmode=tools -jar target/application.jar extract --layers --destination target/extracted
 
 # ---- Runtime stage ---------------------------------------------------------------------------
 FROM eclipse-temurin:21-jre-alpine AS runtime
@@ -45,4 +47,4 @@ EXPOSE 8080
 HEALTHCHECK --interval=15s --timeout=3s --start-period=40s --retries=5 \
     CMD wget -q -O /dev/null "http://localhost:${SERVER_PORT}/actuator/health" || exit 1
 
-ENTRYPOINT ["java", "-jar", "it-helpdesk-system-0.0.1-SNAPSHOT.jar"]
+ENTRYPOINT ["java", "-jar", "application.jar"]

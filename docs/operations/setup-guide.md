@@ -32,7 +32,7 @@ The application needs a PostgreSQL database. Start one with the same values as `
 ```bash
 docker run --name helpdesk-db -e POSTGRES_USER=helpdesk -e POSTGRES_DB=helpdesk \
   -e POSTGRES_PASSWORD=change-me-local-only -p 5432:5432 -d postgres:17
-cp .env.example .env               # first time only; .env is git-ignored
+cp -n .env.example .env               # first time only; .env is git-ignored
 set -a; source .env; set +a        # export the variables into the current shell
 ./mvnw spring-boot:run
 ```
@@ -52,11 +52,15 @@ Alternative to the `docker run` path above: Compose starts the database and the 
 the image is built inside Docker.
 
 ```bash
-cp .env.example .env               # placeholders only; change POSTGRES_PASSWORD for anything shared
+cp -n .env.example .env               # placeholders only; change POSTGRES_PASSWORD for anything shared
 docker compose up --build -d       # builds the image, starts PostgreSQL, then the application
 docker compose ps                  # both services show "healthy" after about 30 to 60 seconds
 curl http://localhost:8080/actuator/health    # {"groups":["liveness","readiness"],"status":"UP"}
 ```
+
+If you already have a `.env` from an earlier version, `cp -n` keeps it unchanged: add the new `POSTGRES_*`
+variables from `.env.example` to it by hand.
+
 
 - `db` (PostgreSQL 17, same major version as the tests) is healthy when `pg_isready` succeeds; `app` starts only after that
   (`depends_on: condition: service_healthy`) and is healthy when `/actuator/health` returns UP.
@@ -102,7 +106,7 @@ placeholder values, is in [`.env.example`](../../.env.example):
 Local use:
 
 ```bash
-cp .env.example .env               # edit values; .env is git-ignored
+cp -n .env.example .env               # edit values; .env is git-ignored
 set -a; source .env; set +a        # export the variables into the current shell
 ./mvnw spring-boot:run
 ```
@@ -131,5 +135,5 @@ Checks recorded on 15 Dec 2026:
 | `Could not find a valid Docker environment` during `./mvnw verify` | Docker is not running. Start Docker Desktop and check with `docker ps`. |
 | `Failed to configure a DataSource` or `Connection to localhost:5432 refused` on `spring-boot:run` | No database, or the variables are not exported. Start `helpdesk-db` and run `set -a; source .env; set +a` in the same shell. |
 | `password authentication failed for user "helpdesk"` | The container was created with other values. Recreate it with the command in Run (`docker rm -f helpdesk-db` first; local data is lost). |
-| `required variable POSTGRES_PASSWORD is missing a value` | Create `.env` from `.env.example` (`cp .env.example .env`). |
+| `required variable POSTGRES_PASSWORD is missing a value` | Create `.env` from `.env.example` (`cp -n .env.example .env`). |
 | `app` stays `starting` or exits | Wait up to 60 seconds for the first start, then check `docker compose logs app` (a wrong database password shows as `password authentication failed`; run `docker compose down -v` to reset the volume). |
