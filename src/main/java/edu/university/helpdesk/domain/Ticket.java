@@ -142,6 +142,11 @@ public class Ticket {
         status = target;
     }
 
+    /** Status change by a known user (SR-05, FS-01 section 2). */
+    public void changeStatus(Status target, UserAccount actor) {
+        changeStatus(target, actor.role());
+    }
+
     public UUID getAssigneeId() {
         return assigneeId;
     }
