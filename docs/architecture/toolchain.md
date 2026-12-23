@@ -26,7 +26,7 @@ Diagrams are Mermaid text (DEC-015) and are rendered by GitHub.
 | Docker (local PostgreSQL with `docker run`; Testcontainers containers in tests and CI) | In use | [setup-guide.md](../operations/setup-guide.md), [CONTRIBUTING.md](../../CONTRIBUTING.md) |
 | Coverage report: JaCoCo runs in `./mvnw verify` with an 80 % line rule on `domain` and `application`; CI prints the figures in the job summary (`.github/scripts/coverage_summary.py`) and uploads the HTML report as the artifact `coverage-report-<run number>` (30 days) | In use | [coverage.md](../testing/coverage.md), [ci.yml](../../.github/workflows/ci.yml) |
 | Container image build and push to GHCR | Planned (no workflow step yet) | - |
-| Docker Compose (application and PostgreSQL) | Planned. Today PostgreSQL is started by hand with `docker run` for local runs and by Testcontainers for tests; no Compose file exists yet | [setup-guide.md](../operations/setup-guide.md) |
+| Docker Compose (application and PostgreSQL) and the container image: `Dockerfile` (multi-stage, non-root), `compose.yaml` (PostgreSQL 17 and the application with health checks); CI job "Docker image build" builds the image after "Build and test" | In use | [setup-guide.md](../operations/setup-guide.md) |
 | Test deployment, health check, smoke test, rollback | Planned (placeholders only) | [deployment.md](../operations/deployment.md), [rollback.md](../operations/rollback.md) |
 
 ## Flow from issue to deployment
@@ -62,7 +62,7 @@ flowchart LR
     CMP -.-> DEP
 
     classDef planned stroke-dasharray: 5 5,fill:#f6f6f6,color:#555;
-    class IMG,CMP,DEP planned;
+    class IMG,DEP planned;
 ```
 
 CI also runs on every push to any branch (not only on PRs), so a failing run is kept as evidence even when a fix
@@ -77,5 +77,5 @@ is pushed right after.
 | GitHub Actions | Run history per commit, job summary, Surefire report artifacts; failed runs diagnosed in [operations/ci-failures.md](../operations/ci-failures.md) | "Test reports and coverage" (CI run links), "CI history and failure diagnosis" |
 | GHCR (planned) | Versioned images tagged with the release | "Deployment, independent setup, rollback" once available |
 | Testcontainers + Flyway | Test runs against PostgreSQL 17, applied migration in the application log | "Test reports and coverage", "Traceability" (via the tests) |
-| Docker Compose (planned) | Reproducible local and test environment, setup log | "Deployment, independent setup, rollback" ([operations/](../operations/)) |
+| Docker Compose | Reproducible local and test environment (`compose.yaml`), setup log | "Deployment, independent setup, rollback" ([operations/](../operations/)) |
 | Markdown in `docs/` | SRS, ADRs, decision log, UML, AI-assistance log, this page | "UML and architecture decisions", "SRS and requirements" and the other documentation rows |

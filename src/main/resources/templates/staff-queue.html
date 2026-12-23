@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<title>Staff queue - IT Help Desk</title>
+</head>
+<body>
+	<h1>Staff queue</h1>
+	<p>Signed in as <span th:text="${username}">user</span> (<span th:text="${role}">ROLE</span>).</p>
+	<form th:action="@{/logout}" method="post"><button type="submit">Sign out</button></form>
+</body>
+</html>
