@@ -133,7 +133,11 @@ public class Ticket {
 
     public void changeStatus(Status target, Role actorRole) {
         if (!TransitionRules.isAllowed(status, target)) {
-            throw new InvalidTransitionException();
+            throw new InvalidTransitionException("E-01", "transition from " + status + " to " + target + " is not allowed");
+        }
+        if (!TransitionRules.mayPerform(status, target, actorRole)) {
+            throw new InvalidTransitionException("E-02",
+                    "role " + actorRole + " may not change " + status + " to " + target);
         }
         status = target;
     }
@@ -172,10 +176,10 @@ public class Ticket {
             throw new InvalidTicketException("assignedAt", "assignedAt must not be null");
         }
         if (!AssignmentRules.allowsAssignmentIn(status)) {
-            throw new InvalidTransitionException("assignment not allowed in status " + status);
+            throw new InvalidTransitionException("E-01", "assignment not allowed in status " + status);
         }
         if (!AssignmentRules.mayAssign(actor, assignee, status, assigneeId)) {
-            throw new InvalidTransitionException("actor is not allowed to assign this ticket");
+            throw new InvalidTransitionException("E-02", "actor is not allowed to assign this ticket");
         }
         if (!AssignmentRules.isEligibleAssignee(assignee)) {
             throw new InvalidTicketException("assignee", "assignee must be an active technician");
