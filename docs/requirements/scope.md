@@ -43,7 +43,7 @@ are [SRS §2.2](srs.md#22-system-boundary-and-external-parties); the interfaces 
 
 ## 3. MVP: README capabilities adjusted after the interview
 
-The six capabilities in the README are kept. The interview (`ELI-01`, 9 Dec 2026) sharpened five of them; the
+The six capabilities in the README are kept. The interview (`ELI-01`, 9 Dec 2026) sharpened all six; the
 last column shows the wording that now applies. Detailed statements are in the
 [requirements catalog](requirements-catalog.md).
 
@@ -64,7 +64,9 @@ catalog (`SR-15`) follows the interview; the README table still shows the older 
 Out of scope for the whole project (README; [proposal §7](proposal.md); [SRS §2.3](srs.md#23-out-of-scope)):
 automatic diagnosis, AI classification, asset management, real e-mail/SMS/push notifications, enterprise
 identity providers (SSO / LDAP), multi-tenancy, paid cloud infrastructure and complex reporting / BI. These
-are exclusions, not postponements: no later phase is planned for them in the sources.
+are exclusions, not postponements: no later phase is planned for them in the sources. [Proposal §7](proposal.md)
+lists the same items under the heading "Deferred Features (Out of Scope)"; this document treats them as out of
+scope and keeps "deferred" for the features in section 5.
 
 ## 5. Deferred features
 
@@ -73,7 +75,7 @@ below are the ones the sources actually support.
 
 | # | Deferred feature | What the sources say | Why deferred | Trace |
 |---|---|---|---|---|
-| D-1 | Secondary dashboard analytics: per-technician workload, average resolution time, top issue categories | The client listed them with the counts (`ELI-01 Q-12`, `F-15`); whether they are Must was left to scope (`UQ-05`) | Proposed here as `Should` and the first item dropped if the schedule tightens; this matches `SR-17` (`Should`) and the core counts in `SR-15` (`Must`) | `UR-07`, `SR-17`, `UQ-05`, `RISK-01`; [proposal §7](proposal.md) |
+| D-1 | Secondary dashboard analytics: per-technician workload, average resolution time, top issue categories | The client listed them with the counts (`ELI-01 Q-12`, `F-15`); whether they are Must was left to scope (`UQ-05`) | Proposed here as `Should` and the first item dropped if the schedule tightens; this matches `SR-17` (`Should`) and the core counts in `SR-15` (`Must`). `UR-07` (`Must`) also names "team workload", so dropping D-1 leaves `UR-07` only partly met (open point O-7) | `UR-07`, `SR-17`, `UQ-05`, `RISK-01`; [proposal §7](proposal.md) |
 | D-2 | Automatic priority-based escalation | The client wants overdue tickets highlighted and escalation done by the manager (`ELI-01 Q-10`, `F-13`); `ELI-02 F-17` found no automatic rule in the sources | Excluded from baseline v1.0 on purpose and reserved for the planned requirement change (#32) | `AS-05`, `SR-14`, `DEC-009` (open), [change log](change-log.md) |
 | D-3 | Technician specialization checks on self-assignment (only tickets of the technician's own area) | The client said technicians self-assign "within their area of expertise" but was unsure about team and sub-team boundaries (`ELI-01 Q-09`); the team mapped team leads to the manager role (`AS-02`) | MVP allows any technician to self-assign any unassigned ticket (`SR-06`); the specialization rule needs data (areas per technician) the sources do not define. Proposed by the team, not yet confirmed by the client | `UQ-03`, `AS-02`, `SR-06` |
 
@@ -92,7 +94,7 @@ Two features named as examples in #6 are **not** deferred features in the source
 | Team skills | Four members with assigned areas (requirements, CI and Docker, models and SRS, Kanban and flow). Limited experience with Spring Boot, Testcontainers and Docker is a known risk, reduced by the skeleton, the setup guide and pairing | [proposal §1](proposal.md), `RISK-07` |
 | Data | Synthetic only: seeded accounts and generated tickets; no real names, e-mails or support records; a load check uses 1,000 synthetic tickets | [CONTRIBUTING §7](../../CONTRIBUTING.md), `NFR-01`, `NFR-03`, `SR-16` |
 | Infrastructure | Local only: Docker (PostgreSQL 17 containers for tests and the local database), Maven wrapper, GitHub Actions for CI; no paid cloud. The Free plan has no branch protection or secret scanning, replaced by team rules; CI minutes are a watched risk | [setup guide](../operations/setup-guide.md), `DEC-003`, `DEC-012`, `RISK-02`, `RISK-03` |
-| Time | Tight. Active window 8 Dec 2026 – 1 Jan 2027 (about 3.5 weeks, CP1–CP6) over the holidays. Mitigation: narrow MVP, finish Must items before 25 Dec, defer D-1 first. The window is not yet confirmed in writing by the instructor | `DEC-001` (open), `RISK-01`, `RISK-06` |
+| Time | Tight. Active window 8 Dec 2026 – 1 Jan 2027 (about 3.5 weeks, CP1–CP6) over the holidays. Mitigation: narrow MVP, finish Must items before 25 Dec, defer D-1 first. The instructor accepted the compressed schedule for Kanban teams (`DEC-001`, verbal answer of 9 Dec 2026); the checkpoint dates are the team's working schedule | `DEC-001` (accepted), `RISK-01`, `RISK-06` |
 | External systems | None integrated. University login and notification channels are simulated or replaced by in-application features; the client and independent reviewer are role-players, which limits validation but not construction | `ELI-01 AS-01`, `AS-03`, `DEC-011`, `RISK-04`, `RISK-09` |
 
 **Conclusion:** the six-capability MVP is feasible with this stack and team if the deferred features (section
@@ -103,9 +105,10 @@ the holidays (`RISK-06`), not technology.
 
 | ID | Open point | Where it is resolved |
 |---|---|---|
-| O-1 | The project dates are not yet confirmed in writing (`DEC-001`) | Instructor, #1 |
-| O-2 | Authentication is formally open (`DEC-008`) while `SR-16` and `ELI-01 AS-01` assume seeded accounts | Team; decision entry needed |
+| O-1 | Closed: the instructor accepted the compressed schedule (`DEC-001`, accepted; #1 closed). The checkpoint dates stay the team's working schedule | - |
+| O-2 | Authentication: `DEC-008` (form login, seeded synthetic accounts, PR #100) is proposed and matches `SR-16` and `ELI-01 AS-01`; this point closes when the team accepts `DEC-008` | Team (PR #100) |
 | O-3 | Deferred feature D-3 and the `Should` rating of D-1 are team proposals; `UQ-03` and `UQ-05` stay open until the client validation | #11 (`REV-01`) |
 | O-4 | The sources are silent on file attachments and SLA reports; if the client wants either, it enters through the [change process](change-log.md) | Change log |
 | O-5 | The README capability table still shows the pre-interview wording ("assigned" count, "priority per an agreed rule") | README update by the owner of the README |
-| O-6 | The catalog and proposal speak of a "6-week MVP", while the active window is about 3.5 weeks (`DEC-001`, `RISK-01`) | Wording to align when `DEC-001` is confirmed |
+| O-6 | The catalog and proposal speak of a "6-week MVP": six weeks is the course maximum, and `DEC-001` (accepted) lets the team finish inside it in about 3.5 weeks (`RISK-01`). The wording can stay; no requirement changes | - |
+| O-7 | `UR-07` (`Must`) includes "team workload", while the per-technician workload is `SR-17` (`Should`) and part of D-1. If D-1 is dropped, `UR-07` is only partly met. To be settled in the client validation: either the workload stays in the MVP, or `UR-07` is corrected through the [change process](change-log.md) | #11 (`REV-01`) |
