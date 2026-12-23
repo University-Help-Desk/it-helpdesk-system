@@ -16,7 +16,7 @@ and exact source revision.
 | Method and Kanban policies | [process/kanban-policy.md](process/kanban-policy.md) |
 | Flow metrics and bottleneck analysis | [process/flow-metrics/](process/flow-metrics/) |
 | Client feedback and elicitation | [requirements/client-feedback/](requirements/client-feedback/), [requirements/elicitation/](requirements/elicitation/) |
-| SRS and requirements | [requirements/srs.md](requirements/srs.md), [requirements/requirements-catalog.md](requirements/requirements-catalog.md) |
+| SRS and requirements | [requirements/srs.md](requirements/srs.md), [requirements/scope.md](requirements/scope.md), [requirements/requirements-catalog.md](requirements/requirements-catalog.md) |
 | Specifications, decision table, scenarios | [requirements/specifications/](requirements/specifications/), [requirements/scenarios.md](requirements/scenarios.md) |
 | Requirement changes | [requirements/change-log.md](requirements/change-log.md) |
 | Traceability | [requirements/traceability-matrix.md](requirements/traceability-matrix.md) |
