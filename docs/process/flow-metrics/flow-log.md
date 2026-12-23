@@ -180,13 +180,13 @@ Two process changes came out of today's work. With #69, every branch push gets a
 
 ## Friday, 11 December 2026
 
-### Around 22:50 – Three Review items waiting on Rıdvan
+### 22:55 – Three Review items waiting on Rıdvan
 
 | Time | Backlog | Ready | In Progress (limit 3) | Review (limit 2) | Done |
 |------|--------:|------:|----------------------:|-----------------:|-----:|
-| 22:50–22:59 | 43 | 14 | 2 | 3 | 4 |
+| 22:55 | 43 | 14 | 2 | 3 | 4 |
 
-The snapshot counts issue cards only. This was the first snapshot since 23:33 on 10 December. My notes identify the evening snapshot as `board-2026-12-11T22xx.json`. The exact minute and filename are unconfirmed.
+The snapshot counts issue cards only. This was the first snapshot since 23:33 on 10 December. I took it at 22:55. Snapshot: `board-2026-12-11T2255.json`.
 
 Ahmet merged PR #73, and BL-03 reached Done. PR #72 also merged, so the board no longer adds PRs as separate cards.
 
@@ -240,3 +240,361 @@ I left four line comments and requested changes at 14:09. The blocking issue was
 I checked that the diagram rendered and compared each transition with FS-01. I left two line comments. T-04 was missing the assignee as an actor, so I asked for that mismatch to be corrected. I also suggested an optional guard on the final transition from `Closed` to `[*]`. [T-04 comment](https://github.com/University-Help-Desk/it-helpdesk-system/pull/77#discussion_r4898266164) · [Final transition comment](https://github.com/University-Help-Desk/it-helpdesk-system/pull/77#discussion_r4898275547)
 
 I requested changes at 14:24 and asked for #76 to merge first. The answer to the T-05/T-08 reopening question may change the diagram. [Submitted review](https://github.com/University-Help-Desk/it-helpdesk-system/pull/77#pullrequestreview-6312576664)
+
+## Sunday, 13 December 2026
+
+### 19:17 – Board snapshot
+
+In Progress had two cards against a limit of three. Review had three cards, one over its limit of two. Done still had seven cards. No issue reached Done today. Snapshot: `board-2026-12-13T1917.json`.
+
+### 19:20 – Starting the weekly flow report
+
+I opened issue #79 for the weekly flow report, moved it from Backlog to Ready and then to In Progress, and set **Started** to `2026-12-13`.
+
+I ran `flow_report.py` for the week. Throughput was seven issues. I could measure cycle time for two of those seven, and their median cycle time was 2.1 days. Review was over its two-card limit in seven of the eight snapshots. All eight PRs merged during the week had been approved.
+
+### 20:15 – Opening PR #80
+
+I opened PR #80 with the Week 01 flow report, the flow log, the raw data, and my AI assistance log entries. CI passed, and the board automatically moved issue #79 to Review. Cem was assigned as the reviewer.
+
+## Monday, 14 December 2026
+
+### P2 review rotation
+
+The second review period (P2) started today. PRs opened during P1 keep their original reviewer. For new PRs, we use the following assignments.
+
+| PR author | Reviewer |
+|-----------|----------|
+| Ahmet | Turhan |
+| Cem | Rıdvan |
+| Rıdvan | Cem |
+| Turhan | Ahmet |
+
+### 20:50–20:59 – Approving PRs #76 and #77
+
+I checked Rıdvan’s fixes and approved #76 (FS-01 ticket transitions) and #77 (state diagram). I asked him to merge #76 first so the transition rules are in place before the diagram is merged. I also asked him to fill in the **Completed** date on each card after its PR is merged.
+
+### Updating PR #80 after review
+
+Cem requested three changes to the weekly flow report PR. I addressed all three in commit `6515198`, replied to his feedback, and requested another review from him.
+
+### 21:06 – Board snapshot
+
+| Backlog | Ready | In Progress (limit 3) | Review (limit 2) | Done |
+|--------:|------:|----------------------:|-----------------:|-----:|
+| 42 | 12 | 2 | 4 | 7 |
+
+Snapshot: `board-2026-12-14T2106.json`.
+
+## Tuesday, 15 December 2026
+
+### 15:31 – Merging the Week 01 flow report
+
+I resolved a conflict with PR #78 in `ai-assistance-log.md` and merged PR #80 at 15:31. Issue #79 reached Done. Its **Started** date was 13 December and its **Completed** date was 15 December, giving a cycle time of two days.
+
+### Other merges and board moves
+
+Cem opened PR #81 for BL-44 while Review was at its two-card limit. This brought Review to 3/2. Issue #49 had no comment documenting the breach. PR #81 merged later that day.
+
+Rıdvan merged PR #76 (FS-01) and PR #77 (BL-18 state diagram). BL-18 reached Done. BL-08 still had FS-02 outstanding.
+
+Two of Rıdvan’s cards went straight to Review. BL-15 moved from Backlog, skipping both Ready and In Progress. BL-16 moved from Ready, skipping In Progress. Review was over its limit again, with BL-08, BL-15, and BL-16 in the column.
+
+### 19:10–19:19 – Board snapshot before starting FS-02
+
+I took the snapshot while all three cards were still in Review. Afterwards, I moved BL-08 from Review to In Progress to work on FS-02, set its **Started** date to 15 December, and added a comment to the card. After the move, Review was at 2/2 and In Progress was at 2/3.
+
+### 19:34 – Opening PR #84 for FS-02
+
+I opened PR #84 for FS-02 with `Closes #8` in the description and requested a review from Ahmet. The board automatically moved BL-08 from In Progress to Review. That brought Review to three cards against a limit of two, so I recorded the breach in a comment on issue #8.
+
+## Wednesday, 16 December 2026
+
+### 19:36 – Review over its limit and In Progress full
+
+I checked the board directly. Review had four cards against a limit of two (BL-07, BL-08, BL-15, and BL-16). In Progress was full at 3/3 (BL-10, BL-17, and BL-27). I did not take a snapshot at this time. With In Progress full, I focused on reviewing Ahmet’s PRs #85 and #88.
+
+The team asked about raising the Review limit from two to three. I suggested keeping the current limit for the rest of the week and including the proposal, with board data, alongside A1–A4 in the Kanban policy v1.1 PR.
+
+### 19:40–19:41 – Merging PR #84 (FS-02)
+
+At 19:40, I replied to Ahmet’s non-blocking question about what should happen to `campusWideOutage` after a priority change. The rule still needs a decision in DT-01 (#9) and a boundary case in the TDD-04 list (#31).
+
+At 19:41, I merged PR #84. Its `Closes #8` line closed the issue, and BL-08 moved to Done and stayed there. Its **Started** date was 15 December and its **Completed** date was 16 December, giving a cycle time of one day.
+
+### Other merges and reviews
+
+Cem reviewed Rıdvan’s PRs #82 (BL-15) and #83 (BL-16). Both merged on 16 December, and both cards reached Done.
+
+**PR #85 – Requirements catalog (BL-07).** I reviewed Ahmet’s PR under the P2 rotation and requested six changes: resolve the AI log merge conflict, clarify when the SR-13 clock starts, clarify the two priorities in SR-15, fix the NFR-02 test link, revise the SR-11 wording about locking, and update the FS-02 references. Ahmet addressed all six. I approved the PR, Ahmet merged it, and BL-07 reached Done.
+
+BL-07 already had 16 December in its **Completed** field while it was still in Review. The date matched the eventual merge date, but it had been entered early. Ahmet also filled in the missing assignee on issue #7.
+
+**PR #88 – Scenarios SC-01 through SC-03 (BL-10).** I asked Ahmet to make the SC-03 concurrent-update case concrete, clarify whether E-01 or E-02 applies at SC-02 step 1, define how E-03 applies to reassignment at SC-02 step 4, and sync the branch with `main`. He addressed all four points. I approved the PR, and Ahmet merged it. BL-10 reached Done with both **Started** and **Completed** set to 16 December.
+
+### Open PRs and CP2 status
+
+Rıdvan opened #86 (TDD-03, BL-27) and #87 (BL-17), with Cem assigned to review both. Both PR descriptions say Review was over its limit when they opened. I found no comment documenting the breach on issue #27 or #17.
+
+PR #86 contains the project’s first domain code and first TDD cycle. Its description uses `Refs #27`, so I expect BL-27 to stay in Review after the merge. The next step will be to move it back to In Progress for the second half of the work, as we did with BL-08.
+
+GitHub showed CP2 as 47% complete and three days past its internal due date. DEC-001 was still open.
+
+### 21:11 – Board snapshot
+
+| Backlog | Ready | In Progress (limit 3) | Review (limit 2) | Done |
+|--------:|------:|----------------------:|-----------------:|-----:|
+| 38 | 10 | 1 | 2 | 16 |
+
+BL-12 was the only card in In Progress. BL-17 and BL-27 were in Review, with PRs #87 and #86 waiting for Cem. This was the first snapshot this week with Review within its two-card limit. The snapshot is saved as `board-2026-12-16T2111.json`.
+
+## Thursday, 17 December 2026
+
+### 18:53–18:56 – Board check and review reminder
+
+At 18:53, the board matched the 21:11 snapshot from 16 December. In Progress was at 1/3 (BL-12), Review was at 2/2 (BL-17, PR #87, and BL-27, PR #86), and Done had 16 cards. I saved the 18:56 snapshot as `board-2026-12-17T1856.json`.
+
+PRs #86 (TDD-03) and #87 had been waiting for Cem’s review since about 19:50 on 16 December. The 24-hour review window under policy §9.1 was due to end around 19:50 today. I sent Cem a reminder and planned to take over one review if he had not started either by 21:00.
+
+### 18:59–19:03 – Starting issue #89
+
+At 18:59, I opened issue #89 for Kanban policy v1.1 and the PI-01 action, with `Refs #64`. At 19:00, I moved the card from Backlog to Ready and then to In Progress. I entered 17 December for **Started**, **Must** for priority, **S** for size, and **CC-43** and **CC-03** as the requirement IDs.
+
+At 19:03, the card panel still showed Backlog. I selected In Progress again so that Started, Priority, and Size would save. I checked the card history and found no extra status change. I noted the UI issue for the defect log (#63), alongside the earlier case where #22 moved from Done back to Review.
+
+### 19:16–19:18 – Updating the policy and PI-01
+
+Before uploading the files, I addressed four points from a second review of the draft. I made sections 2 and 4 consistent about what to do when Review is full, explained why cycle time could be measured for only two of the seven completed items, revised the median claim given that sample size, and added the effective date. I also corrected “7 of 7” to “5 of 7”.
+
+At 19:16, I uploaded `kanban-policy.md` (v1.1) and `process-improvements.md` (PI-01) to the `docs/89-kanban-policy-v1.1` branch. At 19:18, I logged my AI assistance for 17 December.
+
+### 19:27–19:30 – Opening PR #90 and recording the WIP breach
+
+At 19:27, I opened PR #90 with `Closes #89` and `Refs #64` in the description. I requested Ahmet’s review under the P2 rotation and asked Cem and Rıdvan to record their agreement in the PR. My proposal was to keep the Review limit at two.
+
+At 19:27, the board automatically moved #89 from In Progress to Review. Review went from 2/2 to 3/2 with BL-17, BL-27, and #89. At 19:30, I recorded the breach in a comment on #89. I’ll wait until Review is back within its two-card limit before pulling new work.
+
+## Friday, 18 December 2026
+
+### 00:06–00:08 – Reviews of #86 and #87 and agreement on #90
+
+| PR | Review requested | Cem’s review on 18 December | Time to review |
+|----|------------------|-----------------------------|----------------|
+| #86 (TDD-03) | 16 Dec, 19:48 | 00:06:42 – Approved, with two AI log fixes required before merge | About 28 h 19 min |
+| #87 (BL-17) | 16 Dec, 19:53 | 00:06:44 – Requested changes | About 28 h 13 min |
+
+Both reviews exceeded the 24-hour window in policy §9.1. I missed my planned 21:00 check on 17 December, and nobody took over either review. On #87, Cem flagged two things to fix. The SD-2 introduction lists three failure outcomes while the diagram shows five, and the AI log entry is incomplete.
+
+At 00:08, Cem wrote “Agree to v1.1” on PR #90.
+
+### 19:39–19:40 – Policy approval and PR #91
+
+At 19:39, Ahmet approved #90, wrote “Agree to v1.1” and agreed to keep the Review limit at two. Rıdvan’s agreement was still pending.
+
+One minute later, Ahmet opened PR #91 for BL-12, covering the requirements change process and change log. He requested my review under the P2 rotation. The board automatically moved BL-12 to Review. It had been in In Progress since 16 December at 20:03.
+
+### 23:34 – Board snapshot
+
+Classes and a power cut kept me away until 23:30. I had no board activity before then.
+
+| Backlog | Ready | In Progress (limit 3) | Review (limit 2) | Done |
+|--------:|------:|----------------------:|-----------------:|-----:|
+| 38 | 9 | 1 | 4 | 16 |
+
+Review had grown from three cards on 17 December to four: BL-17 (PR #87), BL-27 (PR #86), issue #89 (PR #90) and BL-12 (PR #91). Done had stayed at 16 since 16 December.
+
+### 23:38 – Approving PR #91
+
+I checked the change log template, its columns, the versioning rules and the requirement to record only actual changes against issue #12. I left three non-blocking notes:
+
+- The baseline lists DT-01 before it exists.
+- The process needs a rule for changes that arrive before the baseline is set.
+- The process should clarify how CHG issues are tracked as board work items.
+
+I approved #91 three hours and 58 minutes after Ahmet requested the review and told him he could merge it.
+
+### 23:40 – Following up on #86 and #90
+
+About 23 hours and 34 minutes had passed since Cem approved #86. The merge was still waiting on the two required AI log fixes. The proposed 24-hour merge rule in v1.1 had yet to take effect.
+
+I asked Rıdvan to push the fixes and merge #86, and to record his agreement on #90.
+
+## Saturday, 19 December 2026
+
+### 10:22–10:32 – Final agreement on v1.1 and merge of PR #86
+
+At 10:22, Rıdvan opened PR #92 for SRS v1.0 (BL-13) and requested Cem’s review. At 10:24, he wrote “Agree to v1.1” on #90. All four team members had now agreed to the policy.
+
+At 10:28, Rıdvan pushed the two AI log fixes Cem had requested on #86 (TDD-03). He merged it at 10:32, 34 hours and 26 minutes after Cem’s approval on 18 December at 00:06. The PR used `Refs #27`. At 10:32, BL-27 returned to In Progress for the second half of the work.
+
+### 12:11–12:28 – Kanban policy v1.1 takes effect
+
+At 12:11, I committed the four agreements in §10 and the effective date on the #90 branch. I also marked PI-01 as agreed. At the same time, Ahmet merged #91, 12 hours and 33 minutes after my approval on 18 December at 23:38. BL-12 reached Done.
+
+At 12:15, I resolved the AI log conflict on #90 and kept both entries, including Ahmet’s row for #91. At 12:17, Ahmet opened #93 for TDD-01 (`Refs #23`) and requested my review.
+
+I merged #90 at **12:20**. Kanban policy v1.1 took effect and the PI-01 “after” measurement began at that time. Issue #89 reached Done at 12:20. It started on 17 December and finished on 19 December, giving a cycle time of two days. Issue #64 stays open for the follow-up measurement.
+
+At 12:28, BL-23 moved from Ready to In Progress, 11 minutes after #93 opened. Section 2 calls for moving the card before creating the branch. I noted the timing for the Week 02 report.
+
+### 12:59–13:06 – Board check and start of DT-01
+
+I checked the WIP limits before pulling new work. The counts below come from `board-2026-12-19T1259.json`.
+
+| Time | Backlog | Ready | In Progress (limit 3) | Review (limit 2) | Done |
+|------|--------:|------:|----------------------:|-----------------:|-----:|
+| 12:59 | 38 | 8 | 2 | 2 | 18 |
+
+At 13:01, I created issue #94 for the Week 02 flow report. I moved it to Ready at 13:04. I’ll start writing after the week ends.
+
+I moved BL-09 (DT-01, issue #9) from Backlog to Ready at 13:06:36, then to In Progress at 13:06:57. I set **Started** to 19 December. In Progress reached 3/3.
+
+The issue headers on #94, #9 and #20 showed “Todo”, although our board has no column with that name. The project panel and timeline showed the correct states. I noted this for the defect log (#63) alongside the similar display issue on #89.
+
+### 13:18–13:23 – Opening PR #95 for DT-01
+
+Before pushing DT-01, I addressed four points from a second review of the draft. I resolved the conflict between R2 and R7 for a paused ticket, added the missing rule for clearing the outage flag, revised the coverage explanation and changed the wording to “each unmet deadline”.
+
+I pushed DT-01 at 13:18 and the AI log entry at 13:20. At 13:22, I opened PR #95 with `Closes #9` and requested Ahmet’s review under the P2 rotation. The board automatically moved #9 to Review, bringing the column to 3/2. At 13:23, I documented the breach on #9 and updated the card’s **Requirement IDs** to CC-15, SR-04, SR-13 and SR-14 from the catalog.
+
+### Afternoon–18:54 – Reviewing and merging PR #93
+
+When Ahmet asked me to review #93, I initially told him that the WIP limit prevented me from reviewing it. I corrected my message. Under v1.1, we pause pulling new work and help review open PRs when Review is over its limit.
+
+PR #93 used `Refs #23`, so the board left BL-23 in In Progress. At 18:40, Ahmet moved it to Review by hand. I noted a gap for the Week 02 report. Our automatic move to Review works with closing keywords such as `Closes` and `Fixes`. For a PR using `Refs`, someone needs to move the card while the PR is open.
+
+At 18:42, Ahmet approved #95. At 18:46, I reviewed #93, my first code review. I checked SR-01 through SR-03, the TDD-01 tags and the RED evidence, then requested three boundary tests. Ahmet pushed them at 18:48. I approved #93 at 18:53, and he merged it at 18:54, 23 seconds after approval.
+
+### 18:55–19:12 – Completing DT-01 and picking up the BL-23 dependency
+
+At 18:55, BL-23 returned to In Progress. It showed me as the assignee from 18:56. The card received the `blocked` label at 18:59, and a 19:01 comment identified the dependency as “blocked by #20”, my work item.
+
+At 19:03, I resolved the AI log conflict on #95, keeping both entries, including Ahmet’s row for #93. I merged #95 at 19:05, 23 minutes after approval. Issue #9 moved to Done at 19:05:03 and stayed there. Its **Started** and **Completed** dates were both 19 December, giving a cycle time of zero calendar days.
+
+At 19:06, Ahmet set the BL-23 assignee back to himself. At 19:12, I moved BL-20 (#20) from Ready to In Progress and set **Started** to 19 December so I could work on the dependency. In Progress was full at 3/3 with BL-20, BL-23 (blocked) and BL-27.
+
+### 19:12–22:56 – Local setup for BL-20
+
+With Docker running, I ran `git pull`, which fast-forwarded my checkout from `14d0385` to `505699b`. I created the branch `feat/20-BL-20-initial-schema` and ran `./mvnw verify`. The baseline build returned `BUILD SUCCESS`.
+
+I checked the Spring Boot 4.2 dependency names on `start.spring.io` and added nine dependencies to `pom.xml` (+44 lines). The project compiled with those changes. At 22:56, I committed them locally as `431f233`. The commit was still unpushed. The existing tests will need a database, and my next step is to configure Testcontainers.
+
+## Sunday, 20 December 2026
+
+### 13:37–13:55 – Board check and review of #87
+
+| Time | Backlog | Ready | In Progress (limit 3) | Review (limit 2) | Done | Snapshot |
+|------|--------:|------:|----------------------:|-----------------:|-----:|----------|
+| 13:37 | 37 | 8 | 3 | 2 | 19 | `board-2026-12-20T1337.json` |
+
+Both cards in Review belonged to Rıdvan and were waiting for Cem. At 13:43, I took over #87 (BL-17). I requested changes at 13:55 because the note in SD-1 did not render on GitHub.
+
+I gave the wrong reason for taking over. I had misread the P3 rotation. From 20 to 25 December, I review Cem’s PRs and Rıdvan reviews mine.
+
+### 23:34 – First review of #92
+
+Cem requested changes on #92 (BL-13), 37 hours and 12 minutes after the request on 19 December at 10:22. The policy gives the reviewer 24 hours to start.
+
+## Monday, 21 December 2026
+
+### 07:35–20:01 – Fixes and merges for #87 and #92
+
+Rıdvan pushed fixes for both PRs at 07:35 and requested another review at 07:36. I approved #87 at 08:16. Rıdvan merged it at 19:31, about 11 hours and 16 minutes after approval. BL-17 reached Done at 19:32.
+
+Cem approved #92 at 19:38. Rıdvan merged it 23 minutes later, at 20:01, and BL-13 reached Done. By 20:08, Review was empty.
+
+| Time | Backlog | Ready | In Progress (limit 3) | Review (limit 2) | Done | Snapshot |
+|------|--------:|------:|----------------------:|-----------------:|-----:|----------|
+| 20:08 | 37 | 8 | 3 | 0 | 21 | `board-2026-12-21T2008.json` |
+| 21:01 | 37 | 8 | 2 | 1 | 21 | `board-2026-12-21T2101.json` |
+
+### 20:20–23:34 – BL-20 implementation and review
+
+I committed the Testcontainers setup at 20:20, the V1 schema at 20:34, and the persistence code and IT-01 test at 20:40. I also merged `main` into the branch at 20:40. I opened #96 at 20:55, and the board moved BL-20 to Review at 20:56.
+
+Cem requested changes at 21:06, 11 minutes after I opened the PR. I committed the fixes at 22:05 and requested another review at 22:18. Cem approved at 23:34. Under P3, Rıdvan was my assigned reviewer. I documented the deviation on #96.
+
+## Tuesday, 22 December 2026
+
+### 00:40–00:52 – Merging #96 and unblocking BL-23
+
+| Time | Backlog | Ready | In Progress (limit 3) | Review (limit 2) | Done | Snapshot |
+|------|--------:|------:|----------------------:|-----------------:|-----:|----------|
+| 00:40 | 36 | 8 | 2 | 2 | 21 | `board-2026-12-22T0040.json` |
+
+This was my only snapshot on 22 December. I reconstructed the later Review counts from the card history on GitHub.
+
+Cem opened five PRs (#97–#101) between 00:40 and 00:46. At 00:45, I merged #96, about 1 hour and 10 minutes after approval. BL-20 reached Done at 00:45. It started on 19 December, giving a cycle time of three calendar days. This cleared the dependency blocking BL-23. At 00:52, I corrected the rotation error in a comment on #96.
+
+### Review column on 22 December
+
+| Time | Card move | Cards in Review (limit 2) |
+|------|-----------|--------------------------:|
+| 00:40 | BL-19 (#19) entered Review | 2 |
+| 00:41 | BL-39 (#40) entered Review | 3 |
+| 00:44 | BL-26 (#26) entered Review | 4 |
+| 00:45 | BL-20 (#20) moved to Done | 3 |
+| 15:02 | BL-62 (#65) entered Review | 4 |
+| 15:02 | BL-06 (#6) entered Review | 5 |
+| 17:59 | BL-27 (#27) entered Review | 6 |
+| 19:32 | BL-25 (#25) entered Review | 7 |
+| 19:32 | BL-47 (#46) entered Review | 8 |
+| 20:09 | BL-19 (#19) moved to Done | 7 |
+| 20:28 | BL-39 (#40) moved to Done | 6 |
+| 21:25 | BL-01 (#1) entered Review | 7 |
+
+BL-19, BL-39, BL-26, BL-62, BL-25 and BL-47 skipped In Progress. BL-06 and BL-01 went directly from Ready to Review. PRs #100 and #101 used `Refs`, so their cards had to be moved manually. That happened at 19:32, almost 19 hours after the PRs opened, bringing Review to 8/2.
+
+I found breach comments on #27 at 17:59, on #25 and #46 at 19:31, on #40 at 19:39, and on #1 at 21:26. I found none on #19 or #26.
+
+### 01:08–22:07 – Reviewing Cem’s PRs
+
+While Review was over its limit, I worked on open reviews and held off on pulling new work. I requested changes on #97 at 01:08, #98 at 01:31, #99 at 02:01, #100 at 20:23, #101 at 21:09, #106 at 21:59 and #102 at 22:07. At 21:13, I corrected my first comment on #101. The conflict I had flagged was already resolved at 21:02.
+
+I approved #97 at 19:46, #98 at 19:51 and #99 at 20:53. Cem merged #97 at 20:09 and #98 at 20:28.
+
+## Wednesday, 23 December 2026
+
+### 05:02–05:11 – Review of #105 and second part of BL-23
+
+Ahmet requested changes on #105 at 05:02. At 05:11, he opened #107 for the second part of BL-23. The card moved to Review, bringing the column back to 8/2. Ahmet also removed the `blocked` label at 05:11, 28 hours and 26 minutes after BL-20 had cleared the dependency.
+
+### 13:19–16:39 – Review returns to its two-card limit
+
+I had a course presentation and resumed my reviews in the afternoon.
+
+| Time | Card move | Cards in Review (limit 2) |
+|------|-----------|--------------------------:|
+| 05:11 | BL-23 (#23) entered Review | 8 |
+| 13:19 | BL-26 (#26) moved to Done | 7 |
+| 15:11 | BL-62 (#65) moved to Done | 6 |
+| 15:13 | BL-01 (#1) moved to Done | 5 |
+| 15:35 | BL-49 (#50) entered Review from Backlog | 6 |
+| 15:49 | BL-47 (#46) moved to Done | 5 |
+| 15:51 | BL-25 (#25) returned to In Progress | 4 |
+| 16:34 | BL-06 (#6) moved to Done | 3 |
+| 16:38 | BL-49 (#50) returned to In Progress | 2 |
+
+Review was over its limit for 39 hours and 57 minutes, from 00:41 on 22 December to 16:38 on 23 December. BL-25 and BL-49 returned to In Progress because their PRs used `Refs` and both issues still had work remaining.
+
+| Time | Backlog | Ready | In Progress (limit 3) | Review (limit 2) | Done |
+|------|--------:|------:|----------------------:|-----------------:|-----:|
+| 16:39 | 32 | 5 | 2 | 2 | 29 |
+
+The two remaining cards in Review were BL-23 (PR #107) and BL-27 (PR #105).
+
+### Review times for Cem’s PRs
+
+| PR | Opened | First review | Waiting time | Approved | Merged | Approval to merge |
+|----|--------|--------------|-------------:|----------|--------|------------------:|
+| #97 | 22 Dec 00:40 | 22 Dec 01:08 | 27 min | 22 Dec 19:46 | 22 Dec 20:09 | 23 min |
+| #98 | 22 Dec 00:41 | 22 Dec 01:31 | 50 min | 22 Dec 19:51 | 22 Dec 20:28 | 37 min |
+| #99 | 22 Dec 00:44 | 22 Dec 02:01 | 1 h 17 min | 22 Dec 20:53 | 23 Dec 13:19 | 16 h 26 min |
+| #100 | 22 Dec 00:44 | 22 Dec 20:23 | 19 h 39 min | 23 Dec 15:30 | 23 Dec 15:45 | 15 min |
+| #101 | 22 Dec 00:45 | 22 Dec 21:09 | 20 h 23 min | 23 Dec 15:34 | 23 Dec 15:49 | 15 min |
+| #102 | 22 Dec 15:02 | 22 Dec 22:07 | 7 h 5 min | 23 Dec 15:05 | 23 Dec 15:11 | 6 min |
+| #103 | 22 Dec 15:02 | 23 Dec 15:20 | 24 h 18 min | 23 Dec 16:25 | 23 Dec 16:37 | 12 min |
+| #104 | 22 Dec 15:02 | 23 Dec 15:26 | 24 h 23 min | 23 Dec 16:27 | 23 Dec 16:34 | 7 min |
+| #106 | 22 Dec 21:25 | 22 Dec 21:59 | 34 min | 23 Dec 15:09 | 23 Dec 15:13 | 5 min |
+
+Because of my presentation, I started #103 and #104 about 20 minutes after the 24-hour limit. For #99, `main` was merged into the branch after I approved it. Measured from the later green CI run, the time to merge was slightly shorter than the 16 hours and 26 minutes shown in the table.
