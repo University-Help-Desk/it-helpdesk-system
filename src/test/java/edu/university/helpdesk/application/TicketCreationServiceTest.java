@@ -31,8 +31,8 @@ import edu.university.helpdesk.persistence.UserEntity;
 import edu.university.helpdesk.persistence.UserRepository;
 
 /**
- * BL-23 (#23) / SR-01..SR-03: verifies TicketCreationService uses the injected Clock (ADR-002)
- * and persists nothing when validation fails.
+ * BL-23 (#23) / SR-01..SR-03: verifies TicketCreationService uses the injected Clock (ADR-002),
+ * resolves or provisions the authenticated user row, and persists nothing when validation fails.
  */
 class TicketCreationServiceTest {
 
@@ -51,18 +51,19 @@ class TicketCreationServiceTest {
     }
 
     @Test
-    void validSubmissionPersistsTicketWithClockTimestampAndInitialState() {
-        UUID requesterId = UUID.randomUUID();
-        when(userRepository.existsById(requesterId)).thenReturn(true);
+    void existingAuthenticatedUserPersistsTicketWithClockTimestampAndInitialState() {
+        CurrentUser actor = new CurrentUser("requester1", Role.REQUESTER);
+        UserEntity existing = new UserEntity(UUID.randomUUID(), "requester1", Role.REQUESTER);
+        when(userRepository.findByName("requester1")).thenReturn(Optional.of(existing));
         when(ticketRepository.save(any(TicketEntity.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        Ticket created = service.createTicket(new CreateTicketCommand(
+        Ticket created = service.createTicketFor(new CreateTicketCommand(
                 "Projector has no signal",
                 "HDMI input stays blank.",
                 Category.CLASSROOM_EQUIPMENT,
                 RequestType.INCIDENT,
                 "Building B, Room 204",
-                true), requesterId);
+                true), actor);
 
         assertThat(created.getId()).isNotNull();
         assertThat(created.getStatus()).isEqualTo(Status.OPEN);
@@ -73,62 +74,15 @@ class TicketCreationServiceTest {
         ArgumentCaptor<TicketEntity> captor = ArgumentCaptor.forClass(TicketEntity.class);
         verify(ticketRepository).save(captor.capture());
         assertThat(captor.getValue().getId()).isEqualTo(created.getId());
-        assertThat(captor.getValue().getRequesterId()).isEqualTo(requesterId);
+        assertThat(captor.getValue().getRequesterId()).isEqualTo(existing.getId());
         assertThat(captor.getValue().getCreatedAt()).isEqualTo(FIXED_TIME);
     }
 
     @Test
-    void blankTitleIsRejectedWithoutPersistingAnything() {
-        UUID requesterId = UUID.randomUUID();
-        when(userRepository.existsById(requesterId)).thenReturn(true);
-
-        InvalidTicketException ex = assertThrows(InvalidTicketException.class, () -> service.createTicket(
-                new CreateTicketCommand(
-                        "   ",
-                        "Valid description",
-                        Category.HARDWARE,
-                        RequestType.INCIDENT,
-                        "Lab 101",
-                        false),
-                requesterId));
-
-        assertThat(ex.getField()).isEqualTo("title");
-        verifyNoInteractions(ticketRepository);
-    }
-
-    @Test
-    void unknownRequesterIsRejectedWithoutPersistingAnything() {
-        UUID missingRequester = UUID.randomUUID();
-        when(userRepository.existsById(missingRequester)).thenReturn(false);
-
-        InvalidTicketException ex = assertThrows(InvalidTicketException.class, () -> service.createTicket(
-                new CreateTicketCommand(
-                        "Printer jam",
-                        "Paper jammed in tray 2.",
-                        Category.HARDWARE,
-                        RequestType.INCIDENT,
-                        "Library Floor 2",
-                        false),
-                missingRequester));
-
-        assertThat(ex.getField()).isEqualTo("requesterId");
-        verifyNoInteractions(ticketRepository);
-    }
-
-    @Test
-    void nullCommandIsRejectedWithoutPersistingAnything() {
-        InvalidTicketException ex = assertThrows(InvalidTicketException.class,
-                () -> service.createTicket(null, UUID.randomUUID()));
-
-        assertThat(ex.getField()).isEqualTo("ticket");
-        verifyNoInteractions(ticketRepository);
-    }
-
-    @Test
-    void createTicketForAuthenticatedUserPersistsUnderActorAndValidatesBeforeDbWrite() {
-        CurrentUser actor = new CurrentUser("requester1", Role.REQUESTER);
-        UserEntity existing = new UserEntity(UUID.randomUUID(), "requester1", Role.REQUESTER);
-        when(userRepository.findByName("requester1")).thenReturn(Optional.of(existing));
+    void newAuthenticatedUserCreatesUserRowWithLoginRoleAndPersistsTicketUnderItsId() {
+        CurrentUser actor = new CurrentUser("requester2", Role.REQUESTER);
+        when(userRepository.findByName("requester2")).thenReturn(Optional.empty());
+        when(userRepository.save(any(UserEntity.class))).thenAnswer(inv -> inv.getArgument(0));
         when(ticketRepository.save(any(TicketEntity.class))).thenAnswer(inv -> inv.getArgument(0));
 
         Ticket created = service.createTicketFor(new CreateTicketCommand(
@@ -139,14 +93,21 @@ class TicketCreationServiceTest {
                 "Building A, Hall 1",
                 false), actor);
 
-        assertThat(created.getCreatedAt()).isEqualTo(FIXED_TIME);
-        ArgumentCaptor<TicketEntity> captor = ArgumentCaptor.forClass(TicketEntity.class);
-        verify(ticketRepository).save(captor.capture());
-        assertThat(captor.getValue().getRequesterId()).isEqualTo(existing.getId());
+        ArgumentCaptor<UserEntity> userCaptor = ArgumentCaptor.forClass(UserEntity.class);
+        verify(userRepository).save(userCaptor.capture());
+        UserEntity savedUser = userCaptor.getValue();
+        assertThat(savedUser.getId()).isNotNull();
+        assertThat(savedUser.getName()).isEqualTo("requester2");
+        assertThat(savedUser.getRole()).isEqualTo(Role.REQUESTER);
+
+        ArgumentCaptor<TicketEntity> ticketCaptor = ArgumentCaptor.forClass(TicketEntity.class);
+        verify(ticketRepository).save(ticketCaptor.capture());
+        assertThat(ticketCaptor.getValue().getId()).isEqualTo(created.getId());
+        assertThat(ticketCaptor.getValue().getRequesterId()).isEqualTo(savedUser.getId());
     }
 
     @Test
-    void createTicketForInvalidInputDoesNotTouchUserOrTicketRepositories() {
+    void blankTitleIsRejectedWithoutTouchingUserOrTicketRepositories() {
         CurrentUser actor = new CurrentUser("requester1", Role.REQUESTER);
 
         InvalidTicketException ex = assertThrows(InvalidTicketException.class, () -> service.createTicketFor(
@@ -160,6 +121,31 @@ class TicketCreationServiceTest {
                 actor));
 
         assertThat(ex.getField()).isEqualTo("title");
+        verifyNoInteractions(userRepository, ticketRepository);
+    }
+
+    @Test
+    void nullCommandIsRejectedWithoutTouchingRepositories() {
+        InvalidTicketException ex = assertThrows(InvalidTicketException.class,
+                () -> service.createTicketFor(null, new CurrentUser("requester1", Role.REQUESTER)));
+
+        assertThat(ex.getField()).isEqualTo("ticket");
+        verifyNoInteractions(userRepository, ticketRepository);
+    }
+
+    @Test
+    void nullActorIsRejectedWithoutTouchingRepositories() {
+        InvalidTicketException ex = assertThrows(InvalidTicketException.class, () -> service.createTicketFor(
+                new CreateTicketCommand(
+                        "Printer jam",
+                        "Paper jammed in tray 2.",
+                        Category.HARDWARE,
+                        RequestType.INCIDENT,
+                        "Library Floor 2",
+                        false),
+                null));
+
+        assertThat(ex.getField()).isEqualTo("requester");
         verifyNoInteractions(userRepository, ticketRepository);
     }
 }

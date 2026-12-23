@@ -39,8 +39,8 @@ import edu.university.helpdesk.persistence.UserRepository;
 /**
  * BL-23 (#23) / SR-01..SR-03: end-to-end web + security + service + PostgreSQL repository tests.
  * Verifies that invalid submissions return a field-level error and persist nothing,
- * and valid submissions store a ticket under the authenticated CurrentUser with unique ID,
- * OPEN status, UNSET priority and timestamp.
+ * client-supplied requesterId parameters are ignored, CSRF is enforced, and valid submissions
+ * store a ticket under the authenticated CurrentUser.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -112,6 +112,53 @@ class TicketCreationIntegrationTests {
         assertThat(saved.getCreatedAt()).isNotNull();
         assertThat(saved.getRequesterId()).isEqualTo(requester.getId());
         assertThat(requester.getRole()).isEqualTo(Role.REQUESTER);
+
+        mockMvc.perform(get("/tickets/new")
+                        .param("created", createdId.toString())
+                        .with(user("requester2").roles("REQUESTER")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(not(containsString("Ticket submitted successfully"))));
+    }
+
+    @Test
+    void spoofedRequesterIdParameterIsIgnoredAndAuthenticatedUserIsUsed() throws Exception {
+        UserEntity otherUser = userRepository.save(
+                new UserEntity(UUID.randomUUID(), "requester2", Role.REQUESTER));
+
+        MvcResult result = mockMvc.perform(post("/tickets")
+                        .with(user("requester1").roles("REQUESTER"))
+                        .with(csrf())
+                        .param("requesterId", otherUser.getId().toString())
+                        .param("title", "Keyboard keys stuck")
+                        .param("description", "Several keys on lab PC do not respond.")
+                        .param("category", "HARDWARE")
+                        .param("requestType", "INCIDENT")
+                        .param("location", "Lab 202"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrlPattern("/tickets/new?created=*"))
+                .andReturn();
+
+        UUID createdId = extractCreatedId(result);
+        TicketEntity saved = ticketRepository.findById(createdId).orElseThrow();
+        UserEntity requester1 = userRepository.findByName("requester1").orElseThrow();
+        assertThat(saved.getRequesterId()).isEqualTo(requester1.getId());
+        assertThat(saved.getRequesterId()).isNotEqualTo(otherUser.getId());
+    }
+
+    @Test
+    void postWithoutCsrfTokenIsRejectedWith403AndPersistsNothing() throws Exception {
+        long before = ticketRepository.count();
+
+        mockMvc.perform(post("/tickets")
+                        .with(user("requester1").roles("REQUESTER"))
+                        .param("title", "No CSRF token")
+                        .param("description", "Should be rejected by Spring Security.")
+                        .param("category", "SOFTWARE")
+                        .param("requestType", "INCIDENT")
+                        .param("location", "Remote / Online"))
+                .andExpect(status().isForbidden());
+
+        assertThat(ticketRepository.count()).isEqualTo(before);
     }
 
     @Test

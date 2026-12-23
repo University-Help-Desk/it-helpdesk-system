@@ -16,8 +16,9 @@ import edu.university.helpdesk.persistence.UserRepository;
 
 /**
  * BL-23 (#23) / SR-01..SR-03: validates and persists newly submitted tickets using
- * the injected {@link Clock} (ADR-002). Invalid requests throw {@link InvalidTicketException}
- * before any repository write, guaranteeing zero persisted records.
+ * the injected {@link Clock} (ADR-002) and the authenticated {@link CurrentUser} (#25 / SR-16).
+ * Invalid requests throw {@link InvalidTicketException} before any repository write,
+ * guaranteeing zero persisted records.
  */
 @Service
 public class TicketCreationService {
@@ -35,32 +36,10 @@ public class TicketCreationService {
         this.clock = clock;
     }
 
-    @Transactional
-    public Ticket createTicket(CreateTicketCommand command, UUID requesterId) {
-        if (command == null) {
-            throw new InvalidTicketException("ticket", "Ticket submission must not be null");
-        }
-        if (requesterId == null || !userRepository.existsById(requesterId)) {
-            throw new InvalidTicketException("requesterId", "Requester does not exist");
-        }
-
-        Instant now = clock.instant();
-        Ticket ticket = Ticket.create(
-                command.title(),
-                command.description(),
-                command.category(),
-                command.requestType(),
-                command.location(),
-                command.blocksWorkflow(),
-                now);
-
-        ticketRepository.save(TicketEntity.newTicket(ticket, requesterId));
-        return ticket;
-    }
-
     /**
      * Creates a ticket on behalf of the authenticated {@link CurrentUser} (#25 / SR-16).
      * Domain validation runs before any repository write so invalid input persists nothing.
+     * Interim lookup-or-provision by unique login name until #108 links login accounts to users.id.
      */
     @Transactional
     public Ticket createTicketFor(CreateTicketCommand command, CurrentUser actor) {
