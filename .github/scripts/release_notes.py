@@ -4,7 +4,8 @@ Usage: python3 .github/scripts/release_notes.py --version v0.1.0 [--previous v0.
                                                [--limitations docs/operations/known-limitations.md] [--no-gh]
 
 Uses `git log` and, when available, the read-only `gh pr view`, `gh issue view` and `gh run list`.
-It never calls a write API. Standard library only.
+Closed issues come from the closing references of the merged PRs (`gh pr view --json closingIssuesReferences`),
+because our merge commits contain only the PR title. It never calls a write API. Standard library only.
 """
 import argparse
 import json
@@ -18,6 +19,7 @@ CLOSES_RE = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)", 
 REFS_RE = re.compile(r"\b(?:refs?|references?)\s+#(\d+)", re.I)
 MERGE_RE = re.compile(r"^Merge pull request #(\d+) from ")
 PR_SUFFIX_RE = re.compile(r"\(#(\d+)\)\s*$")
+NO_GH_CLOSED = "_Closing issues of the PRs were not read (no gh); add them by hand._"
 TODO_LIMITATIONS = (
     "<!-- TODO: a human lists the known limitations of this release here "
     "(or points to docs/operations/known-limitations.md). Do not leave this block in a published release. -->"
@@ -51,10 +53,15 @@ def parse_log(raw):
     return commits
 
 
-def summarize(commits):
-    """Aggregate PR numbers, closed issues and referenced-only issues across commits."""
+def summarize(commits, pr_closes=None):
+    """Aggregate PR numbers, closed issues and referenced-only issues across commits.
+
+    pr_closes maps a PR number to the issues it closes (from GitHub); they are added to the closed issues.
+    """
     prs = sorted({c["pr"] for c in commits if c["pr"]})
-    closed = sorted({n for c in commits for n in c["closes"]})
+    closed = {n for c in commits for n in c["closes"]}
+    closed |= {n for pr in prs for n in (pr_closes or {}).get(pr, [])}
+    closed = sorted(closed)
     referenced = sorted({n for c in commits for n in c["refs"]} - set(closed))
     return prs, closed, referenced
 
@@ -85,13 +92,34 @@ def title_of(kind, number, use_gh):
     return data.get("title") if data else None
 
 
+def closing_numbers(data):
+    """Issue numbers from `gh pr view --json closingIssuesReferences` output (sorted; [] when missing)."""
+    if not data:
+        return []
+    return sorted({int(i["number"]) for i in data.get("closingIssuesReferences") or [] if "number" in i})
+
+
+def closing_issues(prs, use_gh):
+    """Map each PR to the issues it closes, or None when gh is not used."""
+    if not use_gh:
+        return None
+    return {pr: closing_numbers(gh_json(["pr", "view", str(pr), "--json", "closingIssuesReferences"]))
+            for pr in prs}
+
+
+def successful_run_url(runs):
+    """URL of the first run whose conclusion is success; a failed or unfinished run is never linked."""
+    for r in runs or []:
+        if r.get("conclusion") == "success":
+            return r.get("url")
+    return None
+
+
 def ci_run_url(sha, use_gh):
     if not use_gh:
         return None
-    runs = gh_json(["run", "list", "--commit", sha, "--json", "url,conclusion,workflowName", "--limit", "5"])
-    if not runs:
-        return None
-    return runs[0].get("url")
+    return successful_run_url(
+        gh_json(["run", "list", "--commit", sha, "--json", "url,conclusion,workflowName", "--limit", "20"]))
 
 
 def item(kind, number, titles):
@@ -99,17 +127,19 @@ def item(kind, number, titles):
     return f"- #{number}" + (f": {title}" if title else "")
 
 
-def render(version, previous, target_sha, commits, titles=None, ci_url=None, limitations=None):
+def render(version, previous, target_sha, commits, titles=None, ci_url=None, limitations=None, pr_closes=None):
     titles = titles or {}
-    prs, closed, referenced = summarize(commits)
+    prs, closed, referenced = summarize(commits, pr_closes)
     out = [f"# Release {version}", "",
            f"- Tag: `{version}`",
            f"- Source revision (exact SHA): `{target_sha}`",
            f"- Previous release: {'`' + previous + '`' if previous else 'none (first release)'}",
-           f"- CI run of the tagged commit: {ci_url if ci_url else '_not found; add the run link by hand_'}",
+           f"- CI run of the tagged commit: {ci_url if ci_url else '_no successful run found; add the run link by hand_'}",
            "- Evidence index: [docs/evidence-index.md](docs/evidence-index.md)", ""]
     out += ["## Closed issues", ""]
     out += [item("issue", n, titles) for n in closed] or ["_None._"]
+    if pr_closes is None and prs:
+        out += ["", NO_GH_CLOSED]
     out += ["", "## Referenced issues (not closed)", ""]
     out += [item("issue", n, titles) for n in referenced] or ["_None._"]
     out += ["", "## Merged pull requests", ""]
@@ -132,7 +162,8 @@ def main(argv=None):
     sha = run(["git", "rev-parse", a.target]).strip()
     commits = git_log(a.previous, a.target)
     use_gh = not a.no_gh and shutil.which("gh") is not None
-    prs, closed, referenced = summarize(commits)
+    pr_closes = closing_issues(summarize(commits)[0], use_gh)
+    prs, closed, referenced = summarize(commits, pr_closes)
     titles = {}
     for kind, nums in (("pr", prs), ("issue", closed + referenced)):
         for n in nums:
@@ -143,7 +174,7 @@ def main(argv=None):
     if a.limitations:
         with open(a.limitations, encoding="utf-8") as f:
             limitations = f.read()
-    print(render(a.version, a.previous, sha, commits, titles, ci_run_url(sha, use_gh), limitations))
+    print(render(a.version, a.previous, sha, commits, titles, ci_run_url(sha, use_gh), limitations, pr_closes))
     return 0
 
 
