@@ -12,14 +12,20 @@ limitation. All values below were read from the GitHub API with read-only `gh ap
 
 ```bash
 R=University-Help-Desk/it-helpdesk-system
+# Section 1
 gh api repos/$R --jq '{full_name,private,visibility,allow_merge_commit,allow_squash_merge,allow_rebase_merge,delete_branch_on_merge,default_branch}'
+# Section 2
 gh api repos/$R/collaborators --jq '.[]|{login,role_name,permissions}'
+gh api "repos/$R/collaborators?affiliation=direct" --jq '.[].login'
 gh api repos/$R/teams --jq '.[]|{slug,permission}'
-gh api orgs/University-Help-Desk/teams/developers/repos/$R --jq '{role_name}'   # needs org admin/maintainer
+gh api orgs/University-Help-Desk/teams/developers/repos --jq '.[]|{name,role_name}'
 gh api orgs/University-Help-Desk/teams/developers/members --jq '.[].login'
 gh api orgs/University-Help-Desk --jq '{plan:.plan.name,default_repository_permission}'
+gh api orgs/University-Help-Desk/memberships/CemAyyildiz --jq '{role,state}'
+# Section 3
 gh api repos/$R/branches/main/protection
 gh api repos/$R/rulesets
+gh api repos/$R/branches/main --jq '{protected}'
 ```
 
 ## 1. Repository and merge settings
@@ -41,7 +47,7 @@ $ gh api repos/$R/collaborators --jq '.[]|{login,role_name,permissions}'
 {"login":"GunduzogluTurhan","role_name":"write","permissions":{"admin":false,"maintain":false,"pull":true,"push":true,"triage":true}}
 
 $ gh api "repos/$R/collaborators?affiliation=direct" --jq '.[].login'
-(no output: nobody has a direct grant; access comes only through the team)
+(no output: nobody has a direct grant on the repository)
 
 $ gh api repos/$R/teams --jq '.[]|{slug,permission}'
 {"permission":"push","slug":"developers"}
@@ -57,7 +63,15 @@ GunduzogluTurhan
 
 $ gh api orgs/University-Help-Desk --jq '{plan:.plan.name,default_repository_permission}'
 {"default_repository_permission":"read","plan":"free"}
+
+$ gh api orgs/University-Help-Desk/memberships/CemAyyildiz --jq '{role,state}'   # captured 2026-12-23 12:01 UTC
+{"role":"admin","state":"active"}
 ```
+
+Where the roles come from: the three `write` roles come from the team `developers` (write on this
+repository). Cem Ayyıldız is an **organization owner** (organization role `admin`); organization owners
+have `admin` on every repository of the organization, which is the source of the `admin` role above. He
+is also a member of `developers`, but that team only grants `write`.
 
 Note: `gh api orgs/.../teams` lists the team's own base `permission` as `pull`. That field is the
 team's legacy default; the effective role for this repository is `write` (`role_name` above).
@@ -83,7 +97,7 @@ $ gh api repos/$R/branches/main --jq '{protected}'
 
 | Criterion (#65) | Result | Evidence |
 |---|---|---|
-| All 4 members can push branches (write) | **Met.** Three members have `write`, the admin has `admin`; all four show `push: true`. Access is solely via team `developers` (write on this repo). | Section 2 |
+| All 4 members can push branches (write) | **Met.** Three members have `write`, the admin has `admin`; all four show `push: true`. The `write` roles come from team `developers`; the `admin` role comes from organization ownership (section 2). | Section 2 |
 | Merge-commit-only | **Met.** `allow_merge_commit: true`, `allow_squash_merge: false`, `allow_rebase_merge: false`. | Section 1 |
 | Delete-branch-on-merge | **Met.** `delete_branch_on_merge: true`. | Section 1 |
 | "No technical branch protection" limitation and substitute policy recorded as a DEC | **Met by existing records, no new DEC added.** DEC-003 records the limitation (protection/rulesets unavailable for private repos on Free) and the decision to enforce review and CI as team policy; the policy text is in `CONTRIBUTING.md` section 6 (reviewer is not the author, rotation, emergency exception with retro-review within 24 h) and the PR template checklist; the residual risk is RISK-02. Section 3 confirms the limitation is real (HTTP 403, `protected: false`). | Section 3, [decision log](decision-log.md) |
