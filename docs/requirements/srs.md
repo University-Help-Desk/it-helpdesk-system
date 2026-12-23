@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Version | 1.1 |
-| Date | 2026-12-22 |
+| Date | 2026-12-23 |
 | Work item | #13 (BL-13) · course ID CC-20 |
 | Authors | Rıdvan Şevki Karslı (structure and chapters 1, 2, 3, 6, 7, 9); content from the requirements baseline of Ahmet Murat Akarsu (#7) |
 | Status | Version 1.0 describes baseline v1.0. All `UR`, `SR` and `NFR` rows stay `Proposed` until they are validated in #11 (REV-01 with the simulated client, REV-02 with the independent reviewer); the organizational requirements `ODR-01` … `ODR-04` are already `Approved`. |
@@ -199,7 +199,7 @@ How they are checked: [nfr-checks.md](../testing/nfr-checks.md) and the [test st
 |---|---|
 | Simulated client (Efe) and independent reviewer (Ömer) | Validation of the baseline in #11 (REV-01, REV-02); until then all `UR`, `SR` and `NFR` rows stay `Proposed` (`ODR` rows are `Approved`) |
 | GitHub Free plan | No branch protection or secret scanning; replaced by team rules (`DEC-003`, `DEC-012`) |
-| Course schedule | Active window 8 Dec 2026 – 1 Jan 2027 (`DEC-001`: confirmed by the instructor on 9 Dec 2026 for Kanban teams) |
+| Course schedule | Active window 8 Dec 2026 – 1 Jan 2027 (`DEC-001`: the instructor accepted a compressed schedule for Kanban teams, verbal answer of 9 Dec 2026 reported by Cem Ayyıldız; the checkpoint dates are the team's working schedule) |
 | Other work items | #16–#18 (models), #20 (database, locking), #25 (authorization), #39 (acceptance tests) |
 
 ### 9.3 Open points
@@ -210,7 +210,7 @@ Seven unresolved questions `UQ-01` … `UQ-07` (reopen window basis, calendar or
 |---|---|---|---|
 | 0.1 | 2026-12-08 | Chapter structure only | #55 |
 | 1.0 | 2026-12-21 | All chapters filled; requirements, scenarios and models linked | #13 |
-| 1.1 | 2026-12-22 | §9.2: course schedule confirmed by the instructor (`DEC-001`); no requirement changed | #1 |
+| 1.1 | 2026-12-23 | §9.2: the instructor accepted a compressed schedule for Kanban teams (`DEC-001`); no requirement changed | #1 |
 
 Requirement changes after baseline v1.0 are recorded in the [requirements change log](change-log.md), with
 old and new versions of the affected requirements. The [traceability matrix](traceability-matrix.md) links requirements to issues, pull requests and tests.
