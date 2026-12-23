@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+	<meta charset="UTF-8">
+	<title>Submit Ticket – IT Help Desk</title>
+</head>
+<body>
+	<h1>Submit ticket</h1>
+	<p><a th:href="@{/}">Back to home</a></p>
+
+	<div th:if="${createdTicketId != null}" role="status">
+		<p>Ticket submitted successfully. ID: <strong th:text="${createdTicketId}">id</strong> (Status: OPEN, Priority: UNSET)</p>
+	</div>
+
+	<div th:if="${errorMessage != null}" role="alert">
+		<p>Validation error on <strong th:text="${errorField}">field</strong>: <span th:text="${errorMessage}">error</span></p>
+	</div>
+
+	<form th:action="@{/tickets}" th:object="${form}" method="post">
+		<div>
+			<label for="title">Title</label><br>
+			<input id="title" type="text" th:field="*{title}">
+		</div>
+
+		<div>
+			<label for="category">Category</label><br>
+			<select id="category" th:field="*{category}">
+				<option value="">-- Select category --</option>
+				<option th:each="cat : ${categories}" th:value="${cat.name()}" th:text="${cat.name()}">CATEGORY</option>
+			</select>
+		</div>
+
+		<div>
+			<label for="requestType">Request type</label><br>
+			<select id="requestType" th:field="*{requestType}">
+				<option value="">-- Select request type --</option>
+				<option th:each="type : ${requestTypes}" th:value="${type.name()}" th:text="${type.name()}">TYPE</option>
+			</select>
+		</div>
+
+		<div>
+			<label for="location">Location (Building / Room, or <span th:text="${remoteLocation}">Remote / Online</span>)</label><br>
+			<input id="location" type="text" th:field="*{location}" placeholder="Remote / Online or Building B, Room 204">
+		</div>
+
+		<div>
+			<label for="description">Description</label><br>
+			<textarea id="description" rows="4" cols="50" th:field="*{description}"></textarea>
+		</div>
+
+		<div>
+			<label>
+				<input type="checkbox" th:field="*{blocksWorkflow}">
+				Blocks a lecture or work process
+			</label>
+		</div>
+
+		<div>
+			<button type="submit">Submit ticket</button>
+		</div>
+	</form>
+</body>
+</html>
