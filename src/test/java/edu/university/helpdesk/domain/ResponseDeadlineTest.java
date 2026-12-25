@@ -1,12 +1,13 @@
 package edu.university.helpdesk.domain;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
@@ -24,7 +25,7 @@ class ResponseDeadlineTest {
     void highTicketIsNotOverdueOneSecondBeforeTheResponseDeadline() {
         Clock clock = Clock.fixed(at("2027-01-04T10:59:59"), ISTANBUL);
 
-        assertFalse(SlaRules.isResponseOverdue(Priority.HIGH, SUBMITTED, clock.instant()));
+        assertNotEquals(SlaState.OVERDUE, responseStateAt(clock));
     }
 
     /** Exactly at the deadline the ticket is not overdue yet (FS-02 A-16). */
@@ -32,7 +33,7 @@ class ResponseDeadlineTest {
     void highTicketIsNotOverdueExactlyAtTheResponseDeadline() {
         Clock clock = Clock.fixed(at("2027-01-04T11:00:00"), ISTANBUL);
 
-        assertFalse(SlaRules.isResponseOverdue(Priority.HIGH, SUBMITTED, clock.instant()));
+        assertNotEquals(SlaState.OVERDUE, responseStateAt(clock));
     }
 
     /** One second after the deadline the ticket is overdue. */
@@ -40,7 +41,12 @@ class ResponseDeadlineTest {
     void highTicketIsOverdueOneSecondAfterTheResponseDeadline() {
         Clock clock = Clock.fixed(at("2027-01-04T11:00:01"), ISTANBUL);
 
-        assertTrue(SlaRules.isResponseOverdue(Priority.HIGH, SUBMITTED, clock.instant()));
+        assertEquals(SlaState.OVERDUE, responseStateAt(clock));
+    }
+
+    private static SlaState responseStateAt(Clock clock) {
+        return SlaRules.responseState(Priority.HIGH, false, SUBMITTED, null, clock.instant(),
+                new BusinessCalendar(Set.of()));
     }
 
     private static Instant at(String istanbulTime) {

@@ -10,18 +10,7 @@ import java.util.Optional;
  */
 final class SlaRules {
 
-    /** Response target of a High ticket (FS-02 section 2). */
-    private static final Duration HIGH_RESPONSE_TARGET = Duration.ofHours(1);
-
     private SlaRules() {
-    }
-
-    /**
-     * True if the response deadline of a ticket has passed at {@code now} (FS-02 section 4).
-     * Exactly at the deadline the ticket is not overdue (A-16).
-     */
-    static boolean isResponseOverdue(Priority priority, Instant submittedAt, Instant now) {
-        return priority == Priority.HIGH && now.isAfter(highResponseDeadline(submittedAt));
     }
 
     /** Response deadline of a ticket; empty while the priority is Unset (FS-02 R-02, R-03, R-06). */
@@ -32,7 +21,7 @@ final class SlaRules {
     }
 
     /**
-     * State of the response deadline (FS-02 section 4).
+     * State of the response deadline (FS-02 section 4). Exactly at the deadline the ticket is not overdue (A-16).
      *
      * @param respondedAt first start of work (T-02) or the time the ticket was finished; null while open
      */
@@ -83,7 +72,7 @@ final class SlaRules {
     private static Optional<Duration> responseTarget(Priority priority) {
         return switch (priority) {
             case CRITICAL -> Optional.of(Duration.ofMinutes(15));
-            case HIGH -> Optional.of(HIGH_RESPONSE_TARGET);
+            case HIGH -> Optional.of(Duration.ofHours(1));
             case MEDIUM -> Optional.of(Duration.ofHours(4));
             case LOW -> Optional.of(Duration.ofHours(9));
             case UNSET -> Optional.empty();
@@ -99,10 +88,5 @@ final class SlaRules {
             case LOW -> Optional.of(Duration.ofHours(45));
             case UNSET -> Optional.empty();
         };
-    }
-
-    /** Deadline = clock start + target (FS-02 R-03). */
-    private static Instant highResponseDeadline(Instant submittedAt) {
-        return submittedAt.plus(HIGH_RESPONSE_TARGET);
     }
 }
