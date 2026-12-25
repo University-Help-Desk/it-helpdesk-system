@@ -17,7 +17,8 @@ Two calendars are used. **Project weeks** are counted from the start on 8 Dec (w
 - **Working increment:** a user can sign in and submit a ticket, which is stored in PostgreSQL. Assignment and status changes work as tested domain rules, but no page uses them yet.
 - **Quality:** 267 automated tests pass on `main`; line coverage of the business logic is 99.5 %. Three of the five required TDD cycles are recorded.
 - **Main problem: time.** 34 issues on the board are done and 37 are open. At the pace measured so far, about 13 to 25 more can be finished by 1 Jan (section 7).
-- **Not yet reached for this checkpoint:** no requirement change has been approved after the baseline, and there is no released version (section 8).
+- **Requirement change:** the client approved the first change after the baseline, CHG-01, on 25 Dec (#115). It is not implemented yet.
+- **Not yet reached:** there is no released version and no test deployment (section 8).
 
 ## 2. Feasibility update
 
@@ -44,7 +45,7 @@ The first assessment is in [scope.md §6](requirements/scope.md#6-feasibility).
 | Seven-day windows are calendar days, and reopening is possible until 23:59 on day 7 (REV-01-01, REV-01-02) | Fixed boundary for TDD-05 (#29) |
 | Cancellation uses a fixed list of reasons (REV-01-08) | `SR-12` changed; input for #28 |
 
-These corrections were made **before** the baseline was approved, so they do not count as post-baseline changes. #112 lists the specification texts that still have to be aligned.
+These corrections were made **before** the baseline was approved, so they do not count as post-baseline changes. The first change after the baseline is **CHG-01** (#115): overdue tickets are escalated by one priority level, which changes `SR-14` from version 1.0 to 1.1. #112 lists the specification texts that still have to be aligned.
 
 ## 4. Design
 
@@ -84,7 +85,7 @@ These corrections were made **before** the baseline was approved, so they do not
 
 **CI:** since 10 Dec, CI has built the project and run the tests on every branch push and pull request. The coverage check (at least 80 %) was added on 22 Dec, the container image build and the script tests on 23 Dec. The image is built only if the tests and the coverage check pass. On 25 Dec GitHub shows 262 runs, of which 2 failed.
 
-**The failed pipeline was a genuine failure:** both runs belong to commit [`2130ac4`](https://github.com/University-Help-Desk/it-helpdesk-system/actions/runs/51384905364) of PR #107. Three tests that start the application without a web server could not load it. The new controller needed `TicketVisibilityPolicy`, which was created only in web mode. Ahmet fixed it in `1a34d6b` by making the policy a normal component. The record in [ci-failures.md](operations/ci-failures.md) is still to be written (#48).
+**The failed pipeline was a genuine failure:** both runs belong to commit [`2130ac4`](https://github.com/University-Help-Desk/it-helpdesk-system/actions/runs/51384905364) of PR #107. Three tests that start the application without a web server could not load it. The new controller needed `TicketVisibilityPolicy`, which was created only in web mode. Ahmet fixed it in `1a34d6b` by making the policy a normal component. The full record is in [ci-failures.md](operations/ci-failures.md) (#48, PR #114, merged on 25 Dec 12:23).
 
 **Initial checks of the non-functional requirements:**
 
@@ -132,11 +133,12 @@ If time runs out, we propose to defer the load check of `NFR-01` first, because 
 
 ## 8. Open points of this checkpoint
 
+The figures in this report are from 25 Dec 12:01. Two later events of the same day are included: #48 was completed at 12:23, and CHG-01 was opened as #115.
+
 | Missing evidence | Consequence | Next step | Owner |
 |---|---|---|---|
-| No approved requirement change after the baseline (`DEC-009` is open) | #32 and #42 cannot start | Agree the priority-based escalation with the client or the instructor and record it as CHG-01 in the [change log](requirements/change-log.md) | Ahmet |
+| CHG-01 is approved, but not yet in the [change log](requirements/change-log.md) and not implemented | The course asks for a change to a rule that is already implemented, and the overdue rule is not implemented yet | Update the change log, `SR-14`, `DT-01` and `DEC-009` (#115); then implement the rule in version 1.0 (#31) and change it (#32, #42) | Ahmet (#115, #32, #42), Turhan (#31) |
 | NFR results are not in [nfr-checks.md](testing/nfr-checks.md) | Checks cannot be compared later | Record the first results (#43) | Rıdvan |
-| CI failure not documented | Required course evidence is missing | Write the record for PR #107 (#48) | Cem |
 | No release and no test deployment | Rollback and independent setup cannot be tested | Release workflow (#47) | Cem |
 | Defect log is empty | At least three defects must be analysed | Record the defects found so far (#63) | Turhan |
 | Traceability matrix has one row (`SR-05`) | Requirement-to-test trace is incomplete | Each author adds the row of the merged requirement | All |
