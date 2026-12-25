@@ -133,7 +133,7 @@ If time runs out, we propose to defer the load check of `NFR-01` first, because 
 
 ## 8. Open points of this checkpoint
 
-The figures in this report are from 25 Dec 12:01. Two later events of the same day are included: #48 was completed at 12:23, and CHG-01 was opened as #115.
+The figures in this report are from 25 Dec 12:01. Three later events of the same day are included: #48 was completed at 12:23 (PR #114), CHG-01 was opened as #115 at 12:23, and the priority and category rules of #24 were merged at 12:33 (PR #113).
 
 | Missing evidence | Consequence | Next step | Owner |
 |---|---|---|---|
