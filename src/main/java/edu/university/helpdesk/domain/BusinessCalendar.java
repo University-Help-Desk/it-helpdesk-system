@@ -1,6 +1,12 @@
 package edu.university.helpdesk.domain;
 
+import java.time.DayOfWeek;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.Set;
 
 /**
@@ -8,4 +14,34 @@ import java.util.Set;
  * (FS-02 R-01, A-08, A-13).
  */
 record BusinessCalendar(Set<LocalDate> publicHolidays) {
+
+    private static final ZoneId ZONE = ZoneId.of("Europe/Istanbul");
+    private static final LocalTime OPENING = LocalTime.of(8, 30);
+    private static final LocalTime CLOSING = LocalTime.of(17, 30);
+
+    /** The moment at which {@code amount} of business time has passed since {@code start} (FS-02 R-02, R-03). */
+    Instant plusBusinessTime(Instant start, Duration amount) {
+        ZonedDateTime from = start.atZone(ZONE);
+        LocalDate day = from.toLocalDate();
+        LocalTime time = from.toLocalTime().isBefore(OPENING) ? OPENING : from.toLocalTime();
+        Duration remaining = amount;
+        while (true) {
+            if (isBusinessDay(day) && time.isBefore(CLOSING)) {
+                Duration untilClosing = Duration.between(time, CLOSING);
+                if (remaining.compareTo(untilClosing) <= 0) {
+                    return day.atTime(time).atZone(ZONE).toInstant().plus(remaining);
+                }
+                remaining = remaining.minus(untilClosing);
+            }
+            day = day.plusDays(1);
+            time = OPENING;
+        }
+    }
+
+    private boolean isBusinessDay(LocalDate day) {
+        if (publicHolidays.contains(day)) {
+            return false;
+        }
+        return day.getDayOfWeek() != DayOfWeek.SATURDAY && day.getDayOfWeek() != DayOfWeek.SUNDAY;
+    }
 }

@@ -27,7 +27,20 @@ final class SlaRules {
     /** Response deadline of a ticket; empty while the priority is Unset (FS-02 R-02, R-03, R-06). */
     static Optional<Instant> responseDeadline(
             Priority priority, boolean campusWideOutage, Instant submittedAt, BusinessCalendar calendar) {
-        return Optional.of(highResponseDeadline(submittedAt));
+        return responseTarget(priority).map(target -> priority == Priority.CRITICAL && campusWideOutage
+                ? submittedAt.plus(target)
+                : calendar.plusBusinessTime(submittedAt, target));
+    }
+
+    /** Response targets (FS-02 section 2); one business day is 9 hours (A-07). */
+    private static Optional<Duration> responseTarget(Priority priority) {
+        return switch (priority) {
+            case CRITICAL -> Optional.of(Duration.ofMinutes(15));
+            case HIGH -> Optional.of(HIGH_RESPONSE_TARGET);
+            case MEDIUM -> Optional.of(Duration.ofHours(4));
+            case LOW -> Optional.of(Duration.ofHours(9));
+            case UNSET -> Optional.empty();
+        };
     }
 
     /** Deadline = clock start + target (FS-02 R-03). */
