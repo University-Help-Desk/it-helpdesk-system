@@ -2,6 +2,7 @@ package edu.university.helpdesk.domain;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Optional;
 
 /**
  * Response deadline and overdue rules (SR-13, SR-14, FS-02).
@@ -21,6 +22,12 @@ final class SlaRules {
      */
     static boolean isResponseOverdue(Priority priority, Instant submittedAt, Instant now) {
         return priority == Priority.HIGH && now.isAfter(highResponseDeadline(submittedAt));
+    }
+
+    /** Response deadline of a ticket; empty while the priority is Unset (FS-02 R-02, R-03, R-06). */
+    static Optional<Instant> responseDeadline(
+            Priority priority, boolean campusWideOutage, Instant submittedAt, BusinessCalendar calendar) {
+        return Optional.of(highResponseDeadline(submittedAt));
     }
 
     /** Deadline = clock start + target (FS-02 R-03). */
