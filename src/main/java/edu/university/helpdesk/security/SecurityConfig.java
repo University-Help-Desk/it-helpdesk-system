@@ -1,6 +1,5 @@
 package edu.university.helpdesk.security;
 
-import edu.university.helpdesk.application.TicketVisibilityPolicy;
 import edu.university.helpdesk.application.UserDirectory;
 import edu.university.helpdesk.domain.Role;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
@@ -52,10 +51,5 @@ class SecurityConfig {
                 .authorities(AuthorityRoleMapping.authorityOf(account.role()))
                 .build())
             .orElseThrow(() -> new UsernameNotFoundException("Unknown user"));
-    }
-
-    @Bean
-    TicketVisibilityPolicy ticketVisibilityPolicy() {
-        return new TicketVisibilityPolicy();
     }
 }
