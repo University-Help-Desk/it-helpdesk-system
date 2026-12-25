@@ -16,6 +16,8 @@ public class Ticket {
     private boolean blocksWorkflow;
     private Priority priority = Priority.UNSET;
     private boolean campusWideOutage;
+    private UUID campusWideOutageSetById;
+    private Instant campusWideOutageSetAt;
     private UUID prioritySetById;
     private Instant prioritySetAt;
     private Status status = Status.OPEN;
@@ -141,6 +143,14 @@ public class Ticket {
         return campusWideOutage;
     }
 
+    public UUID getCampusWideOutageSetById() {
+        return campusWideOutageSetById;
+    }
+
+    public Instant getCampusWideOutageSetAt() {
+        return campusWideOutageSetAt;
+    }
+
     public UUID getPrioritySetById() {
         return prioritySetById;
     }
@@ -174,8 +184,10 @@ public class Ticket {
             throw new InvalidTransitionException("E-01", "priority cannot be changed in status " + status);
         }
 
-        if (priority == Priority.CRITICAL && newPriority != Priority.CRITICAL) {
+        if (priority == Priority.CRITICAL && newPriority != Priority.CRITICAL && campusWideOutage) {
             campusWideOutage = false;
+            campusWideOutageSetById = actor.id();
+            campusWideOutageSetAt = at;
         }
         priority = newPriority;
         prioritySetById = actor.id();
@@ -207,11 +219,13 @@ public class Ticket {
             return;
         }
         campusWideOutage = outage;
+        campusWideOutageSetById = actor.id();
+        campusWideOutageSetAt = at;
     }
 
     /**
-     * Updates ticket classification (category and request type) during IT triage (UR-02, #24).
-     * Only active IT Technicians and IT Managers may reclassify a non-finished ticket.
+     * Updates ticket classification (category and request type) during IT triage (UR-02, DT-01 A-20, #24).
+     * Only active IT Technicians and IT Managers may reclassify a non-finished ticket (E-02 / E-01).
      * On failure the ticket is left unchanged.
      */
     public void reclassify(Category newCategory, RequestType newRequestType, UserAccount actor) {

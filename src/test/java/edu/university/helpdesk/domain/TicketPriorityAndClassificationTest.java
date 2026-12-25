@@ -13,7 +13,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 /**
- * BL-24 (#24) / SR-04 / UR-02 / DT-01 R7–R15, E-07..E-09, A-17..A-19.
+ * BL-24 (#24) / SR-04 / UR-02 / DT-01 R7–R15, E-07..E-09, A-17..A-20.
  * Verifies classification, priority assignment/updates, campus-wide outage rules,
  * role authorization, finished-ticket locking, and full state preservation on failure.
  */
@@ -71,12 +71,15 @@ class TicketPriorityAndClassificationTest {
             RequestType requestType,
             Priority priority,
             boolean campusWideOutage,
+            UUID campusWideOutageSetById,
+            Instant campusWideOutageSetAt,
             UUID prioritySetById,
             Instant prioritySetAt,
             Status status) {
         static Snapshot of(Ticket t) {
             return new Snapshot(t.getCategory(), t.getRequestType(), t.getPriority(),
-                    t.isCampusWideOutage(), t.getPrioritySetById(), t.getPrioritySetAt(), t.getStatus());
+                    t.isCampusWideOutage(), t.getCampusWideOutageSetById(), t.getCampusWideOutageSetAt(),
+                    t.getPrioritySetById(), t.getPrioritySetAt(), t.getStatus());
         }
     }
 
@@ -177,6 +180,18 @@ class TicketPriorityAndClassificationTest {
         assertEquals(before, Snapshot.of(ticket));
     }
 
+    @Test
+    void requesterGetsE02EvenOnFinishedTicketBecauseActorCheckRunsFirst() {
+        Ticket ticket = ticketIn(Status.CLOSED);
+        Snapshot before = Snapshot.of(ticket);
+
+        InvalidTransitionException ex = assertThrows(InvalidTransitionException.class,
+                () -> ticket.changePriority(Priority.HIGH, REQUESTER, UPDATED_AT));
+
+        assertEquals("E-02", ex.getCode());
+        assertEquals(before, Snapshot.of(ticket));
+    }
+
     // ---- DT-01 R9 (A-18): finished tickets reject priority changes ----
 
     @ParameterizedTest
@@ -216,6 +231,8 @@ class TicketPriorityAndClassificationTest {
 
         assertEquals(Priority.HIGH, ticket.getPriority());
         assertFalse(ticket.isCampusWideOutage());
+        assertEquals(TECH.id(), ticket.getCampusWideOutageSetById());
+        assertEquals(UPDATED_AT, ticket.getCampusWideOutageSetAt());
     }
 
     @Test
@@ -237,9 +254,13 @@ class TicketPriorityAndClassificationTest {
 
         ticket.setCampusWideOutage(true, TECH, TRIAGED_AT);
         assertTrue(ticket.isCampusWideOutage());
+        assertEquals(TECH.id(), ticket.getCampusWideOutageSetById());
+        assertEquals(TRIAGED_AT, ticket.getCampusWideOutageSetAt());
 
         ticket.setCampusWideOutage(false, MANAGER, UPDATED_AT);
         assertFalse(ticket.isCampusWideOutage());
+        assertEquals(MANAGER.id(), ticket.getCampusWideOutageSetById());
+        assertEquals(UPDATED_AT, ticket.getCampusWideOutageSetAt());
     }
 
     @ParameterizedTest
@@ -270,15 +291,35 @@ class TicketPriorityAndClassificationTest {
     }
 
     @Test
-    void requesterCannotChangeCampusWideOutageAndGetsE08() {
+    void requesterCannotSetOrClearCampusWideOutageAndGetsE08() {
+        Ticket ticket = openTicket();
+        ticket.changePriority(Priority.CRITICAL, MANAGER, TRIAGED_AT);
+        ticket.setCampusWideOutage(true, MANAGER, TRIAGED_AT);
+        Snapshot before = Snapshot.of(ticket);
+
+        InvalidTransitionException setEx = assertThrows(InvalidTransitionException.class,
+                () -> ticket.setCampusWideOutage(true, REQUESTER, UPDATED_AT));
+        InvalidTransitionException clearEx = assertThrows(InvalidTransitionException.class,
+                () -> ticket.setCampusWideOutage(false, REQUESTER, UPDATED_AT));
+
+        assertEquals("E-08", setEx.getCode());
+        assertEquals("E-08", clearEx.getCode());
+        assertEquals(before, Snapshot.of(ticket));
+    }
+
+    @Test
+    void inactiveTechnicianCannotChangeCampusWideOutageAndGetsE08() {
         Ticket ticket = openTicket();
         ticket.changePriority(Priority.CRITICAL, MANAGER, TRIAGED_AT);
         Snapshot before = Snapshot.of(ticket);
 
-        InvalidTransitionException ex = assertThrows(InvalidTransitionException.class,
-                () -> ticket.setCampusWideOutage(true, REQUESTER, UPDATED_AT));
+        InvalidTransitionException setEx = assertThrows(InvalidTransitionException.class,
+                () -> ticket.setCampusWideOutage(true, INACTIVE_TECH, UPDATED_AT));
+        InvalidTransitionException clearEx = assertThrows(InvalidTransitionException.class,
+                () -> ticket.setCampusWideOutage(false, INACTIVE_TECH, UPDATED_AT));
 
-        assertEquals("E-08", ex.getCode());
+        assertEquals("E-08", setEx.getCode());
+        assertEquals("E-08", clearEx.getCode());
         assertEquals(before, Snapshot.of(ticket));
     }
 
@@ -295,7 +336,7 @@ class TicketPriorityAndClassificationTest {
         assertEquals(before, Snapshot.of(ticket));
     }
 
-    // ---- UR-02 / #24: classification (category & requestType) ----
+    // ---- UR-02 / DT-01 A-20 / #24: classification (category & requestType) ----
 
     @Test
     void technicianOrManagerCanReclassifyActiveTicket() {

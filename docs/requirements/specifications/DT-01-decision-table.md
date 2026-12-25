@@ -56,13 +56,13 @@ or R6 applies depending on the deadline state. Each combination therefore matche
 | Rule | Action requested | C1 Priority (before the change) | C3 Ticket status | C4 Actor | Action | Source | Planned test |
 |---|---|---|---|---|---|---|---|
 | R7 | Set or change priority (except the case in R10) | any | running or paused | authorised | Accept and recalculate; the SLA state follows the new deadline (can go from `Overdue` back to `On track`). While paused, the new target is evaluated using only the active time accrued before the pause, and the ticket stays paused *(A-19)* | FS-02 R-04, R-06, R-07; SR-04 | `TicketPriorityAndClassificationTest` (#24); TC-DT-17 (#31) for SLA recalculation |
-| R8 | Set or change priority | any | any | not authorised | Reject (HTTP 403); ticket unchanged | SR-04, C-05 | `TicketPriorityAndClassificationTest` (#24); web auth (#25) |
-| R9 | Set or change priority | any | finished | authorised | Reject; ticket unchanged *(A-18)* | A-18 | `TicketPriorityAndClassificationTest` (#24) |
+| R8 | Set or change priority | any | any | not authorised | Reject (`E-02` in domain / HTTP 403 in web); ticket unchanged | SR-04, C-05 | `TicketPriorityAndClassificationTest` (#24); web auth (#25) |
+| R9 | Set or change priority | any | finished | authorised | Reject (`E-01`); ticket unchanged *(A-18)* | A-18 | `TicketPriorityAndClassificationTest` (#24) |
 | R10 | Lower priority from `Critical` to another value | `Critical` with `campusWideOutage` | running or paused | authorised | Accept; `campusWideOutage` is cleared automatically, then recalculate *(A-17)* | A-17; PR #84 review note | `TicketPriorityAndClassificationTest` (#24); TC-DT-12 (#31) for SLA recalculation |
 | R11 | Set or clear `campusWideOutage` | `Critical` | running or paused | authorised | Accept and recalculate | FS-02 R-08 | `TicketPriorityAndClassificationTest` (#24); TC-DT-13 (#31) for SLA recalculation |
 | R12 | Set `campusWideOutage` | not `Critical` | running or paused | authorised | Reject, E-07 | FS-02 E-07 | `TicketPriorityAndClassificationTest` (#24) |
 | R13 | Clear `campusWideOutage` | not `Critical` (the flag is already off, see A-17) | running or paused | authorised | Accept; nothing changes (no recalculation, no audit entry) | A-17 | `TicketPriorityAndClassificationTest` (#24) |
-| R14 | Set or clear `campusWideOutage` | any | finished | authorised | Reject; ticket unchanged *(A-18)* | A-18 | `TicketPriorityAndClassificationTest` (#24) |
+| R14 | Set or clear `campusWideOutage` | any | finished | authorised | Reject (`E-01`); ticket unchanged *(A-18)* | A-18 | `TicketPriorityAndClassificationTest` (#24) |
 | R15 | Set or clear `campusWideOutage` | any | any | not authorised | Reject, E-08 | FS-02 E-08 | `TicketPriorityAndClassificationTest` (#24) |
 
 A priority value outside `Low` / `Medium` / `High` / `Critical` (including setting it back to `Unset`) is rejected
@@ -76,6 +76,7 @@ is a normal priority change or reassignment (R7, #25); the system never escalate
 | A-17 | When a `Critical` ticket with `campusWideOutage` is lowered to another priority, the flag is cleared automatically, because 24/7 counting applies only to Critical tickets. | Ahmet's review note on PR #84; not stated in ELI-01. Question for the client (validation review #11) |
 | A-18 | Priority and `campusWideOutage` cannot be changed on a finished ticket (`Resolved`, `Closed`, `Cancelled`); a reopened ticket (T-08) can be changed again. | Not stated in ELI-01; keeps `Met`/`Breached` results stable |
 | A-19 | An authorised actor may change the priority while the ticket is `Waiting for Requester`. The ticket stays paused; the new target is evaluated with the active time accrued before the pause, and the paused time is still not counted. | Not stated; follows FS-02 R-04 and R-07 |
+| A-20 | Reclassifying a ticket's `category` or `requestType` (`UR-02`) follows the same actor and status rules as priority changes: only active `IT Technician` and `IT Manager` actors may reclassify (`E-02` otherwise), and finished tickets (`Resolved`, `Closed`, `Cancelled`) are locked (`E-01`). | Not stated in ELI-01; mirrors SR-04 / A-18. Open assumption to confirm with the client |
 
 ## 5. Traceability
 
