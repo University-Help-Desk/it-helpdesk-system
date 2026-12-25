@@ -1,12 +1,23 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-	<meta charset="UTF-8">
-	<title>IT Help Desk</title>
-</head>
+<head th:replace="~{fragments/layout :: head('IT Help Desk')}"></head>
 <body>
-	<h1>IT Help Desk</h1>
-	<p>University IT service request workflow.</p>
-	<p><a th:href="@{/tickets/new}">Submit ticket</a></p>
+<header th:replace="~{fragments/layout :: header('home')}"></header>
+
+<main class="container">
+	<section class="card">
+		<div class="page-header">
+			<h1>IT Help Desk</h1>
+		</div>
+		<p class="muted">University IT service request workflow. Report an IT incident or service request, track status updates, and manage your open requests in one place.</p>
+		<div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-top:1.25rem;">
+			<a th:href="@{/tickets/new}" class="btn btn-primary">Submit ticket</a>
+			<a th:href="@{/tickets}" class="btn btn-secondary">My tickets</a>
+			<a th:href="@{/login}" class="btn btn-secondary">Sign in</a>
+		</div>
+	</section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

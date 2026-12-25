@@ -57,6 +57,7 @@ class TicketSubmissionController {
             Authentication authentication,
             @RequestParam(name = "created", required = false) UUID createdId,
             Model model) {
+        addCurrentUser(authentication, model);
         populateReferenceData(model);
         model.addAttribute("form", new SubmitTicketForm());
         if (createdId != null && canViewCreatedTicket(authentication, createdId)) {
@@ -89,11 +90,18 @@ class TicketSubmissionController {
             return "redirect:/tickets/new?created=" + created.getId();
         } catch (InvalidTicketException ex) {
             response.setStatus(HttpStatus.BAD_REQUEST.value());
+            addCurrentUser(authentication, model);
             populateReferenceData(model);
             model.addAttribute("errorField", ex.getField());
             model.addAttribute("errorMessage", ex.getMessage());
             return "tickets/new";
         }
+    }
+
+    private static void addCurrentUser(Authentication authentication, Model model) {
+        CurrentUser user = AuthorityRoleMapping.toCurrentUser(authentication);
+        model.addAttribute("username", user.username());
+        model.addAttribute("role", user.role());
     }
 
     private boolean canViewCreatedTicket(Authentication authentication, UUID ticketId) {
