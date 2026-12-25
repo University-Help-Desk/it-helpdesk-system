@@ -5,7 +5,7 @@
 | ID | DT-01 |
 | Work item | #9 (BL-09) · course ID CC-15 |
 | Author | Turhan Gündüzoğlu |
-| Version / status | 1.1 – Approved (`CHG-01` #115 updates `R6` / automatic escalation for `SR-14` v1.1) |
+| Version / status | 0.1 – Draft; not approved until the requirements baseline (#7) and the validation review (#11) |
 | Sources | FS-02 (deadline and overdue, #8), FS-01 (transitions T-01 … T-09, #8), ELI-01 F-04, F-05, F-06, F-13; requirements catalog SR-04, SR-13, SR-14 (#7) |
 
 FS-02 defines how deadlines are calculated. DT-01 defines **what happens** for every combination of priority,
@@ -26,10 +26,10 @@ Assumptions continue the numbering of FS-01 and FS-02 (A-17 onwards).
 |---|---|
 | No action | Nothing changes; the state is shown as it is |
 | Show warning | SLA state `Warning`; in-app warning to the assignee, or to the IT Manager if there is no assignee (FS-02 A-15) |
-| Mark overdue | SLA state `Overdue`; red on the manager dashboard, counted as overdue, in-app alert to the IT Manager; assignee and status unchanged (F-13) |
+| Mark overdue | SLA state `Overdue`; red on the manager dashboard, counted as overdue, in-app alert to the IT Manager; priority, assignee and status unchanged (F-13) |
 | Accept and recalculate | The change is saved; each unmet deadline is recalculated from its original clock start. A deadline that is already met keeps its recorded result (FS-02 R-05, R-07, R-08) |
 | Reject | Nothing is saved; an error with one reason code is returned |
-| Apply escalation | **Active from `SR-14` v1.1 (`CHG-01`, #115 / #32):** on SLA breach of a running ticket (`Open`, `Assigned`, `In Progress`), raise priority by 1 level (`Low → Medium`, `Medium → High`, `High → Critical`; `Critical` stays `Critical`) at most once per breach and record an audit entry (`SR-09`). `High → Critical` **does not** enable `campusWideOutage` (client safeguard). Finished (`R1`) and paused (`R2`) tickets never escalate |
+| Apply escalation | **Not used in v1.0.** Automatic escalation is reserved for the course change request (#32, DEC-009, AS-05); no rule below applies it |
 
 ## 2. Part A – system evaluation of a deadline (C4 = system)
 
@@ -42,7 +42,7 @@ Rules are listed so that each combination matches exactly one rule.
 | R3 | `Unset` | – (no deadline yet) | running | No action; state `Not started`, shown as untriaged | FS-02 R-06, F-05 | TC-DT-03 (#31) |
 | R4 | `Low` / `Medium` / `High` / `Critical` | before 80 % | running | No action; state `On track` | FS-02 §4 | TC-DT-04 (#31) |
 | R5 | `Low` / `Medium` / `High` / `Critical` | from 80 % up to and including the deadline | running | Show warning | FS-02 §4, A-15, A-16 | TC-DT-05, TC-DT-06 (#31) |
-| R6 | `Low` / `Medium` / `High` / `Critical` | after the deadline | running | Mark overdue + Apply escalation (`CHG-01` #115: +1 priority level at most once per breach, audit entry recorded, `campusWideOutage` stays `false` on `High → Critical`; `Critical` unchanged) | FS-02 §4, F-13; CHG-01 (#115) | TC-DT-07 (#31 → replaced in #32/#42), AT-03 (#39) |
+| R6 | `Low` / `Medium` / `High` / `Critical` | after the deadline | running | Mark overdue | FS-02 §4, F-13 | TC-DT-07 (#31), AT-03 (#39) |
 
 Priority does not change the action in part A; it only changes the target and therefore the deadline (FS-02 §2).
 A `Critical` ticket with `campusWideOutage` follows the same rules, with the deadline counted in calendar time.
