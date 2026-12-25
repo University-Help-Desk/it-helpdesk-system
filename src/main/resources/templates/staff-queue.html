@@ -1,12 +1,19 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-	<meta charset="UTF-8">
-	<title>Staff queue - IT Help Desk</title>
-</head>
+<head th:replace="~{fragments/layout :: head('Staff queue - IT Help Desk')}"></head>
 <body>
-	<h1>Staff queue</h1>
-	<p>Signed in as <span th:text="${username}">user</span> (<span th:text="${role}">ROLE</span>).</p>
-	<form th:action="@{/logout}" method="post"><button type="submit">Sign out</button></form>
+<header th:replace="~{fragments/layout :: header('staff')}"></header>
+
+<main class="container">
+	<section class="card">
+		<div class="page-header">
+			<h1>Staff queue</h1>
+		</div>
+		<p class="muted">Signed in as <strong th:text="${username}">user</strong> (<span th:text="${role}">ROLE</span>).</p>
+		<p>Technician queue actions and manager dashboard views are implemented in #36.</p>
+	</section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

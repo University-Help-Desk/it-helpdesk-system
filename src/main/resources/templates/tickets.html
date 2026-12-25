@@ -1,13 +1,57 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-	<meta charset="UTF-8">
-	<title>My tickets - IT Help Desk</title>
-</head>
+<head th:replace="~{fragments/layout :: head('My tickets - IT Help Desk')}"></head>
 <body>
-	<h1>Tickets</h1>
-	<p>Signed in as <span th:text="${username}">user</span> (<span th:text="${role}">ROLE</span>).</p>
-	<p th:if="${role.name() == 'REQUESTER'}">Your own tickets will be listed here once ticket persistence is available.</p>
-	<form th:action="@{/logout}" method="post"><button type="submit">Sign out</button></form>
+<header th:replace="~{fragments/layout :: header('tickets')}"></header>
+
+<main class="container">
+	<section class="card">
+		<div class="page-header">
+			<div>
+				<h1>My tickets</h1>
+				<p class="muted" style="margin:0.25rem 0 0;">
+					Signed in as <strong th:text="${username}">user</strong> (<span th:text="${role}">ROLE</span>).
+				</p>
+			</div>
+			<a th:href="@{/tickets/new}" class="btn btn-primary">Submit ticket</a>
+		</div>
+
+		<div th:if="${#lists.isEmpty(tickets)}" class="empty-state">
+			<p>You have not submitted any tickets yet.</p>
+			<p><a th:href="@{/tickets/new}" class="btn btn-primary">Submit your first ticket</a></p>
+		</div>
+
+		<div th:if="${!#lists.isEmpty(tickets)}" class="table-wrap">
+			<table class="ticket-table" aria-label="My submitted tickets">
+				<thead>
+				<tr>
+					<th>ID</th>
+					<th>Title</th>
+					<th>Category</th>
+					<th>Type</th>
+					<th>Location</th>
+					<th>Priority</th>
+					<th>Status</th>
+					<th>Created (UTC)</th>
+				</tr>
+				</thead>
+				<tbody>
+				<tr th:each="ticket : ${tickets}">
+					<td><code th:text="${ticket.id}">id</code></td>
+					<td th:text="${ticket.title}">Title</td>
+					<td th:text="${ticket.category}">CATEGORY</td>
+					<td th:text="${ticket.requestType}">TYPE</td>
+					<td th:text="${ticket.location}">Location</td>
+					<td><span class="badge" th:text="${ticket.priority}">UNSET</span></td>
+					<td><span class="badge badge-open" th:text="${ticket.status}">OPEN</span></td>
+					<td th:text="${ticket.createdAt}">2027-01-04T07:00:00Z</td>
+				</tr>
+				</tbody>
+			</table>
+		</div>
+	</section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>
