@@ -57,6 +57,10 @@ TDD-03 REFACTOR SR-05 (#27): extract transition table
 - One work item per PR where practical; keep PRs small.
 - Title: `#<issue> <REQ-ID>: <summary>`.
 - Fill every section of the PR template (behavior change, requirements, tests, limitations).
+- Before pushing a change that touches Spring wiring (beans, `@Configuration` classes, conditions,
+  constructor dependencies of controllers or services), run the full `./mvnw verify` with Docker
+  running, not only the unit tests. Context-load errors appear only in the `@SpringBootTest` classes
+  (lesson from the failed run of PR #107, see [CI failure diagnosis](docs/operations/ci-failures.md)).
 - Merge strategy: **merge commit only** (squash and rebase are disabled so TDD history stays in `main`).
   Head branches are deleted automatically after merge.
 
