@@ -19,6 +19,7 @@ public class Ticket {
     private Instant createdAt;
     private Instant statusChangedAt;
     private int reopenCount;
+    private UUID requesterId;
     private UUID assigneeId;
     private UUID assignedById;
     private Instant assignedAt;
@@ -66,6 +67,24 @@ public class Ticket {
         ticket.createdAt = createdAt;
         ticket.statusChangedAt = createdAt;
         ticket.reopenCount = 0;
+        return ticket;
+    }
+
+    /** Creates a validated new ticket that belongs to the given requester (FS-01: "own ticket"). */
+    public static Ticket create(
+            String title,
+            String description,
+            Category category,
+            RequestType requestType,
+            String location,
+            boolean blocksWorkflow,
+            Instant createdAt,
+            UUID requesterId) {
+        if (requesterId == null) {
+            throw new InvalidTicketException("requesterId", "requesterId must not be null");
+        }
+        Ticket ticket = create(title, description, category, requestType, location, blocksWorkflow, createdAt);
+        ticket.requesterId = requesterId;
         return ticket;
     }
 
@@ -133,9 +152,43 @@ public class Ticket {
 
     public void changeStatus(Status target, Role actorRole) {
         if (!TransitionRules.isAllowed(status, target)) {
-            throw new InvalidTransitionException();
+            throw new InvalidTransitionException("E-01", "transition from " + status + " to " + target + " is not allowed");
+        }
+        if (!TransitionRules.mayPerform(status, target, actorRole)) {
+            throw new InvalidTransitionException("E-02",
+                    "role " + actorRole + " may not change " + status + " to " + target);
         }
         status = target;
+    }
+
+    /**
+     * Status change by a known user (SR-05, FS-01 section 2): the role must be permitted, a technician must be
+     * the assignee and a requester must own the ticket. On failure the ticket is left unchanged.
+     * Open to Assigned needs an assignee, so it goes through {@link #assign}.
+     */
+    public void changeStatus(Status target, UserAccount actor) {
+        if (actor == null) {
+            throw new InvalidTicketException("actor", "actor must not be null");
+        }
+        if (status == Status.OPEN && target == Status.ASSIGNED) {
+            throw new InvalidTicketException("assignee", "use assign() to assign an open ticket");
+        }
+        if (TransitionRules.isAllowed(status, target) && !(actor.active() && isInvolved(actor))) {
+            throw new InvalidTransitionException("E-02", "actor is not the assignee or requester of this ticket");
+        }
+        changeStatus(target, actor.role());
+    }
+
+    private boolean isInvolved(UserAccount actor) {
+        return switch (actor.role()) {
+            case MANAGER -> true;
+            case TECHNICIAN -> actor.id().equals(assigneeId);
+            case REQUESTER -> actor.id().equals(requesterId);
+        };
+    }
+
+    public UUID getRequesterId() {
+        return requesterId;
     }
 
     public UUID getAssigneeId() {
@@ -172,10 +225,10 @@ public class Ticket {
             throw new InvalidTicketException("assignedAt", "assignedAt must not be null");
         }
         if (!AssignmentRules.allowsAssignmentIn(status)) {
-            throw new InvalidTransitionException("assignment not allowed in status " + status);
+            throw new InvalidTransitionException("E-01", "assignment not allowed in status " + status);
         }
         if (!AssignmentRules.mayAssign(actor, assignee, status, assigneeId)) {
-            throw new InvalidTransitionException("actor is not allowed to assign this ticket");
+            throw new InvalidTransitionException("E-02", "actor is not allowed to assign this ticket");
         }
         if (!AssignmentRules.isEligibleAssignee(assignee)) {
             throw new InvalidTicketException("assignee", "assignee must be an active technician");
