@@ -20,6 +20,11 @@ final class SlaRules {
      * Exactly at the deadline the ticket is not overdue (A-16).
      */
     static boolean isResponseOverdue(Priority priority, Instant submittedAt, Instant now) {
-        return priority == Priority.HIGH && now.isAfter(submittedAt.plus(HIGH_RESPONSE_TARGET));
+        return priority == Priority.HIGH && now.isAfter(highResponseDeadline(submittedAt));
+    }
+
+    /** Deadline = clock start + target (FS-02 R-03). */
+    private static Instant highResponseDeadline(Instant submittedAt) {
+        return submittedAt.plus(HIGH_RESPONSE_TARGET);
     }
 }
