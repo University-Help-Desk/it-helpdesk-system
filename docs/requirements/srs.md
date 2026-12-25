@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Version | 1.2 |
-| Date | 2026-12-23 |
+| Version | 1.3 |
+| Date | 2026-12-25 |
 | Work item | #13 (BL-13) · course ID CC-20 |
 | Authors | Rıdvan Şevki Karslı (structure and chapters 1, 2, 3, 6, 7, 9); content from the requirements baseline of Ahmet Murat Akarsu (#7) |
-| Status | Version 1.0 describes baseline v1.0. All `UR`, `SR` and `NFR` rows stay `Proposed` until they are validated in #11 (REV-01 with the simulated client, REV-02 with the independent reviewer); the organizational requirements `ODR-01` … `ODR-04` are already `Approved`. |
+| Status | Baseline v1.0 is **Approved** as of 2026-12-23 following validation in #11 ([REV-01](reviews/REV-01.md) with the simulated client, [REV-02](reviews/REV-02.md) with the independent reviewer): `UR-01` … `UR-07`, `SR-01` … `SR-16`, `NFR-01` … `NFR-05` and `ODR-01` … `ODR-04` are `Approved`; `SR-17` is `Deferred (v2)`. |
 
 This SRS follows the course Chapter 4 structure. It **links** to the detailed files instead of copying
 them; the linked file is the single source of truth for its content. Every later change to this document
@@ -214,6 +214,7 @@ Seven unresolved questions `UQ-01` … `UQ-07` (reopen window basis, calendar or
 | 1.0 | 2026-12-21 | All chapters filled; requirements, scenarios and models linked | #13 |
 | 1.1 | 2026-12-23 | §9.2: the instructor accepted a compressed schedule for Kanban teams (`DEC-001`); no requirement changed | #1 |
 | 1.2 | 2026-12-23 | Chapter 2 links the new scope document (deferred features, feasibility, open scope points) | #6 |
+| 1.3 | 2026-12-25 | Status row updated to Baseline v1.0 Approved (`SR-17` Deferred to v2) after validation reviews `REV-01` and `REV-02` | #11 |
 
 Requirement changes after baseline v1.0 are recorded in the [requirements change log](change-log.md), with
 old and new versions of the affected requirements. The [traceability matrix](traceability-matrix.md) links requirements to issues, pull requests and tests.
