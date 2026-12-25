@@ -17,7 +17,7 @@ Two calendars are used. **Project weeks** are counted from the start on 8 Dec (w
 - **Working increment:** a user can sign in and submit a ticket, which is stored in PostgreSQL. Assignment and status changes work as tested domain rules, but no page uses them yet.
 - **Quality:** 267 automated tests pass on `main`; line coverage of the business logic is 99.5 %. Three of the five required TDD cycles are recorded.
 - **Main problem: time.** 34 issues on the board are done and 37 are open. At the pace measured so far, about 13 to 25 more can be finished by 1 Jan (section 7).
-- **Requirement change:** the client approved the first change after the baseline, CHG-01, on 25 Dec (#115). It is not implemented yet.
+- **Requirement change:** the client approved the first change after the baseline, CHG-01, on 25 Dec ([session record CF-01](requirements/client-feedback/CF-01-2026-12-25.md)). It is not implemented yet.
 - **Not yet reached:** there is no released version and no test deployment (section 8).
 
 ## 2. Feasibility update
@@ -45,7 +45,9 @@ The first assessment is in [scope.md §6](requirements/scope.md#6-feasibility).
 | Seven-day windows are calendar days, and reopening is possible until 23:59 on day 7 (REV-01-01, REV-01-02) | Fixed boundary for TDD-05 (#29) |
 | Cancellation uses a fixed list of reasons (REV-01-08) | `SR-12` changed; input for #28 |
 
-These corrections were made **before** the baseline was approved, so they do not count as post-baseline changes. The first change after the baseline is **CHG-01** (#115): overdue tickets are escalated by one priority level, which changes `SR-14` from version 1.0 to 1.1. #112 lists the specification texts that still have to be aligned.
+These corrections were made **before** the baseline was approved, so they do not count as post-baseline changes. #112 lists the specification texts that still have to be aligned with the two reviews.
+
+**First change after the baseline: CHG-01** (#115, [change log](requirements/change-log.md), [client record](requirements/client-feedback/CF-01-2026-12-25.md)). An overdue ticket is escalated automatically by one priority level, at most once per ticket. `SR-14` stays at version 1.0 until that version is implemented (#31); #32 then changes it to 1.1. The affected texts are listed in the change log.
 
 ## 4. Design
 
@@ -122,7 +124,7 @@ This is a rough forecast: items differ in size, the period includes holidays, an
 
 1. **Complete one ticket from submission to closing:** #24, #28, #30, #21, #108, #35, #34, #36.
 2. **Rules the course asks for:** #31 (TDD-04), #29 (TDD-05), #32 (requirement change), #33 (dashboard counts).
-3. **Evidence that needs the product:** #38, #39, #41, #42, #43, #45, #47, #48, #51, #52, #53, #54.
+3. **Evidence that needs the product:** #38, #39, #41, #42, #43, #45, #47, #48 (done at 12:23), #51, #52, #53, #54.
 4. **Process and final documents:** #37, #56, #58, #59, #60, #61, #62, #63, #64, #112, #50, #66.
 
 The list covers the other 36 open issues; #57 is this report.
@@ -133,13 +135,13 @@ If time runs out, we propose to defer the load check of `NFR-01` first, because 
 
 ## 8. Open points of this checkpoint
 
-The figures in this report are from 25 Dec 12:01. Three later events of the same day are included: #48 was completed at 12:23 (PR #114), CHG-01 was opened as #115 at 12:23, and the priority and category rules of #24 were merged at 12:33 (PR #113).
+The figures in this report are from 25 Dec 12:01. Later events of the same day are included only here and where they are named: #48 done at 12:23 (PR #114), #24 at 12:34 (PR #113), #35 at 13:04 (PR #119) and CHG-01 (#115) at 13:10 (PR #117).
 
 | Missing evidence | Consequence | Next step | Owner |
 |---|---|---|---|
-| CHG-01 is approved, but not yet in the [change log](requirements/change-log.md) and not implemented | The course asks for a change to a rule that is already implemented, and the overdue rule is not implemented yet | Update the change log, `SR-14`, `DT-01` and `DEC-009` (#115); then implement the rule in version 1.0 (#31) and change it (#32, #42) | Ahmet (#115, #32, #42), Turhan (#31) |
+| CHG-01 is approved and recorded, but not implemented | The course asks for a change to a rule that is already implemented, and the overdue rule is not implemented yet | Implement `SR-14` version 1.0 (#31), then change it to 1.1 with revised tests (#32, #42) | Turhan (#31), Ahmet (#32, #42) |
 | NFR results are not in [nfr-checks.md](testing/nfr-checks.md) | Checks cannot be compared later | Record the first results (#43) | Rıdvan |
-| No release and no test deployment | Rollback and independent setup cannot be tested | Release workflow (#47) | Cem |
+| No release and no test deployment | Rollback and independent setup cannot be tested | CI v2 (#45), then the release workflow (#47), after the ticket workflow items | Cem |
 | Defect log is empty | At least three defects must be analysed | Record the defects found so far (#63) | Turhan |
 | Traceability matrix has one row (`SR-05`) | Requirement-to-test trace is incomplete | Each author adds the row of the merged requirement | All |
 
