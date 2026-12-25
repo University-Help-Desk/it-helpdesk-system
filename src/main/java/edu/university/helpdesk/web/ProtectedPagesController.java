@@ -23,22 +23,14 @@ class ProtectedPagesController {
 
 	@GetMapping("/tickets")
 	String tickets(Authentication authentication, Model model) {
-		CurrentUser user = addCurrentUser(authentication, model);
+		CurrentUser user = AuthorityRoleMapping.toCurrentUser(authentication);
 		model.addAttribute("tickets", ticketQueryService.listOwnTickets(user));
 		return "tickets";
 	}
 
 	@GetMapping("/staff/queue")
-	String staffQueue(Authentication authentication, Model model) {
-		addCurrentUser(authentication, model);
+	String staffQueue() {
 		return "staff-queue";
-	}
-
-	private static CurrentUser addCurrentUser(Authentication authentication, Model model) {
-		CurrentUser user = AuthorityRoleMapping.toCurrentUser(authentication);
-		model.addAttribute("username", user.username());
-		model.addAttribute("role", user.role());
-		return user;
 	}
 
 }

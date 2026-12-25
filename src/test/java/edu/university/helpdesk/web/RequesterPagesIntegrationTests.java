@@ -101,9 +101,28 @@ class RequesterPagesIntegrationTests {
     }
 
     @Test
+    void homePageShowsSignOutForSignedInRequesterAndSignInForAnonymousVisitor() throws Exception {
+        mockMvc.perform(get("/").with(user("requester1").roles("REQUESTER")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Sign out")))
+                .andExpect(content().string(containsString("requester1")))
+                .andExpect(content().string(not(containsString("Sign in"))));
+
+        mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Sign in")))
+                .andExpect(content().string(not(containsString("Sign out"))));
+    }
+
+    @Test
     void staffNavigationLinkIsVisibleToTechniciansAndManagers() throws Exception {
         mockMvc.perform(get("/tickets").with(user("tech1").roles("TECHNICIAN")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Staff queue")));
+
+        mockMvc.perform(get("/").with(user("manager1").roles("MANAGER")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Staff queue")))
+                .andExpect(content().string(containsString("Sign out")));
     }
 }
