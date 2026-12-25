@@ -1,63 +1,99 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-	<meta charset="UTF-8">
-	<title>Submit Ticket – IT Help Desk</title>
-</head>
+<head th:replace="~{fragments/layout :: head('Submit Ticket – IT Help Desk')}"></head>
 <body>
-	<h1>Submit ticket</h1>
-	<p><a th:href="@{/}">Back to home</a></p>
+<header th:replace="~{fragments/layout :: header('new')}"></header>
 
-	<div th:if="${createdTicketId != null}" role="status">
-		<p>Ticket submitted successfully. ID: <strong th:text="${createdTicketId}">id</strong> (Status: OPEN, Priority: UNSET)</p>
-	</div>
-
-	<div th:if="${errorMessage != null}" role="alert">
-		<p>Validation error on <strong th:text="${errorField}">field</strong>: <span th:text="${errorMessage}">error</span></p>
-	</div>
-
-	<form th:action="@{/tickets}" th:object="${form}" method="post">
-		<div>
-			<label for="title">Title</label><br>
-			<input id="title" type="text" th:field="*{title}">
+<main class="container">
+	<section class="card">
+		<div class="page-header">
+			<h1>Submit ticket</h1>
+			<a th:href="@{/tickets}" class="btn btn-secondary">Back to my tickets</a>
 		</div>
 
-		<div>
-			<label for="category">Category</label><br>
-			<select id="category" th:field="*{category}">
-				<option value="">-- Select category --</option>
-				<option th:each="cat : ${categories}" th:value="${cat.name()}" th:text="${cat.name()}">CATEGORY</option>
-			</select>
+		<div th:if="${createdTicketId != null}" class="alert alert-success" role="status">
+			Ticket submitted successfully. ID: <strong th:text="${createdTicketId}">id</strong> (Status: OPEN, Priority: UNSET)
+			&mdash; <a th:href="@{/tickets}">View in My tickets</a>
 		</div>
 
-		<div>
-			<label for="requestType">Request type</label><br>
-			<select id="requestType" th:field="*{requestType}">
-				<option value="">-- Select request type --</option>
-				<option th:each="type : ${requestTypes}" th:value="${type.name()}" th:text="${type.name()}">TYPE</option>
-			</select>
+		<div th:if="${errorMessage != null}" class="alert alert-error" role="alert">
+			Validation error on <strong th:text="${errorField}">field</strong>: <span th:text="${errorMessage}">error</span>
 		</div>
 
-		<div>
-			<label for="location">Location (Building / Room, or <span th:text="${remoteLocation}">Remote / Online</span>)</label><br>
-			<input id="location" type="text" th:field="*{location}" placeholder="Remote / Online or Building B, Room 204">
-		</div>
+		<form th:action="@{/tickets}" th:object="${form}" method="post" novalidate>
+			<div class="form-group">
+				<label for="title">Title</label>
+				<input id="title" type="text" th:field="*{title}"
+				       class="form-control"
+				       th:classappend="${errorField == 'title'} ? 'is-invalid' : ''"
+				       th:attr="aria-invalid=${errorField == 'title'} ? 'true' : null"
+				       placeholder="Brief summary of the issue or request">
+				<p th:if="${errorField == 'title'}" class="field-error" th:text="${errorMessage}">Title error</p>
+			</div>
 
-		<div>
-			<label for="description">Description</label><br>
-			<textarea id="description" rows="4" cols="50" th:field="*{description}"></textarea>
-		</div>
+			<div class="form-group">
+				<label for="category">Category</label>
+				<select id="category" th:field="*{category}"
+				        class="form-control"
+				        th:classappend="${errorField == 'category'} ? 'is-invalid' : ''"
+				        th:attr="aria-invalid=${errorField == 'category'} ? 'true' : null">
+					<option value="">-- Select category --</option>
+					<option th:each="cat : ${categories}" th:value="${cat.name()}" th:text="${cat.name()}">CATEGORY</option>
+				</select>
+				<p th:if="${errorField == 'category'}" class="field-error" th:text="${errorMessage}">Category error</p>
+			</div>
 
-		<div>
-			<label>
-				<input type="checkbox" th:field="*{blocksWorkflow}">
-				Blocks a lecture or work process
-			</label>
-		</div>
+			<div class="form-group">
+				<label for="requestType">Request type</label>
+				<select id="requestType" th:field="*{requestType}"
+				        class="form-control"
+				        th:classappend="${errorField == 'requestType'} ? 'is-invalid' : ''"
+				        th:attr="aria-invalid=${errorField == 'requestType'} ? 'true' : null">
+					<option value="">-- Select request type --</option>
+					<option th:each="type : ${requestTypes}" th:value="${type.name()}" th:text="${type.name()}">TYPE</option>
+				</select>
+				<p th:if="${errorField == 'requestType'}" class="field-error" th:text="${errorMessage}">Request type error</p>
+			</div>
 
-		<div>
-			<button type="submit">Submit ticket</button>
-		</div>
-	</form>
+			<div class="form-group">
+				<label for="location">Location</label>
+				<input id="location" type="text" th:field="*{location}" list="location-suggestions"
+				       class="form-control"
+				       th:classappend="${errorField == 'location'} ? 'is-invalid' : ''"
+				       th:attr="aria-invalid=${errorField == 'location'} ? 'true' : null"
+				       placeholder="Remote / Online or Building B, Room 204">
+				<datalist id="location-suggestions">
+					<option th:value="${remoteLocation}">Remote / Online</option>
+				</datalist>
+				<p class="field-hint">Choose <strong th:text="${remoteLocation}">Remote / Online</strong> or enter building and room. Account/Password tickets default to Remote / Online if left blank.</p>
+				<p th:if="${errorField == 'location'}" class="field-error" th:text="${errorMessage}">Location error</p>
+			</div>
+
+			<div class="form-group">
+				<label for="description">Description</label>
+				<textarea id="description" rows="4" th:field="*{description}"
+				          class="form-control"
+				          th:classappend="${errorField == 'description'} ? 'is-invalid' : ''"
+				          th:attr="aria-invalid=${errorField == 'description'} ? 'true' : null"
+				          placeholder="Describe what happened or what you need"></textarea>
+				<p th:if="${errorField == 'description'}" class="field-error" th:text="${errorMessage}">Description error</p>
+			</div>
+
+			<div class="form-group">
+				<label class="checkbox-label">
+					<input type="checkbox" th:field="*{blocksWorkflow}">
+					Blocks a lecture or work process
+				</label>
+			</div>
+
+			<div style="display:flex; gap:0.75rem; align-items:center;">
+				<button type="submit" class="btn btn-primary">Submit ticket</button>
+				<a th:href="@{/tickets}" class="btn btn-secondary">Cancel</a>
+			</div>
+		</form>
+	</section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
 </body>
 </html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(pageTitle)">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title th:text="${pageTitle}">IT Help Desk</title>
+	<link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header th:fragment="header(activePage)" class="topbar">
+	<div class="topbar-inner">
+		<a class="brand" th:href="@{/}">IT Help Desk</a>
+		<nav class="nav-links" aria-label="Main navigation">
+			<a th:href="@{/tickets}" th:classappend="${activePage == 'tickets'} ? 'active' : ''">My tickets</a>
+			<a th:href="@{/tickets/new}" th:classappend="${activePage == 'new'} ? 'active' : ''">Submit ticket</a>
+			<a th:if="${role != null and (role.name() == 'TECHNICIAN' or role.name() == 'MANAGER')}"
+			   th:href="@{/staff/queue}"
+			   th:classappend="${activePage == 'staff'} ? 'active' : ''">Staff queue</a>
+		</nav>
+		<div class="user-bar">
+			<th:block th:if="${username != null}">
+				<span>Signed in as <strong th:text="${username}">user</strong></span>
+				<span class="role-pill" th:if="${role != null}" th:text="${role}">ROLE</span>
+				<form th:action="@{/logout}" method="post" style="margin:0;">
+					<button type="submit" class="btn btn-ghost">Sign out</button>
+				</form>
+			</th:block>
+			<a th:if="${username == null}" th:href="@{/login}" class="btn btn-ghost">Sign in</a>
+		</div>
+	</div>
+</header>
+
+<footer th:fragment="footer" class="footer">
+	<p>University IT Help Desk &middot; Internal service request workflow</p>
+</footer>
+</body>
+</html>
