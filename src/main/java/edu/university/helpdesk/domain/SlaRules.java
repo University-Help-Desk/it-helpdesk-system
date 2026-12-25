@@ -32,6 +32,26 @@ final class SlaRules {
                 : calendar.plusBusinessTime(submittedAt, target));
     }
 
+    /**
+     * State of the response deadline (FS-02 section 4).
+     *
+     * @param respondedAt first start of work (T-02) or the time the ticket was finished; null while open
+     */
+    static SlaState responseState(Priority priority, boolean campusWideOutage, Instant submittedAt,
+            Instant respondedAt, Instant now, BusinessCalendar calendar) {
+        return SlaState.ON_TRACK;
+    }
+
+    /**
+     * State of the resolution deadline (FS-02 section 4).
+     *
+     * @param resolvedAt time the ticket was resolved or finished; null while open
+     */
+    static SlaState resolutionState(Priority priority, boolean campusWideOutage, Instant submittedAt,
+            Instant resolvedAt, Instant now, BusinessCalendar calendar) {
+        return SlaState.ON_TRACK;
+    }
+
     /** Response targets (FS-02 section 2); one business day is 9 hours (A-07). */
     private static Optional<Duration> responseTarget(Priority priority) {
         return switch (priority) {
