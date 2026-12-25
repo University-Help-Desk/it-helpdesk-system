@@ -55,15 +55,15 @@ or R6 applies depending on the deadline state. Each combination therefore matche
 
 | Rule | Action requested | C1 Priority (before the change) | C3 Ticket status | C4 Actor | Action | Source | Planned test |
 |---|---|---|---|---|---|---|---|
-| R7 | Set or change priority (except the case in R10) | any | running or paused | authorised | Accept and recalculate; the SLA state follows the new deadline (can go from `Overdue` back to `On track`). While paused, the new target is evaluated using only the active time accrued before the pause, and the ticket stays paused *(A-19)* | FS-02 R-04, R-06, R-07; SR-04 | TC-DT-08, TC-DT-09 (#24); TC-DT-17 (#31) for the paused case |
-| R8 | Set or change priority | any | any | not authorised | Reject (HTTP 403); ticket unchanged | SR-04, C-05 | TC-DT-10 (#25) |
-| R9 | Set or change priority | any | finished | authorised | Reject; ticket unchanged *(A-18)* | A-18 | TC-DT-11 (#24) |
-| R10 | Lower priority from `Critical` to another value | `Critical` with `campusWideOutage` | running or paused | authorised | Accept; `campusWideOutage` is cleared automatically, then recalculate *(A-17)* | A-17; PR #84 review note | TC-DT-12 (#31) |
-| R11 | Set or clear `campusWideOutage` | `Critical` | running or paused | authorised | Accept and recalculate | FS-02 R-08 | TC-DT-13 (#31) |
-| R12 | Set `campusWideOutage` | not `Critical` | running or paused | authorised | Reject, E-07 | FS-02 E-07 | TC-DT-14 (#31) |
-| R13 | Clear `campusWideOutage` | not `Critical` (the flag is already off, see A-17) | running or paused | authorised | Accept; nothing changes (no recalculation, no audit entry) | A-17 | TC-DT-18 (#31) |
-| R14 | Set or clear `campusWideOutage` | any | finished | authorised | Reject; ticket unchanged *(A-18)* | A-18 | TC-DT-16 (#31) |
-| R15 | Set or clear `campusWideOutage` | any | any | not authorised | Reject, E-08 | FS-02 E-08 | TC-DT-15 (#31) |
+| R7 | Set or change priority (except the case in R10) | any | running or paused | authorised | Accept and recalculate; the SLA state follows the new deadline (can go from `Overdue` back to `On track`). While paused, the new target is evaluated using only the active time accrued before the pause, and the ticket stays paused *(A-19)* | FS-02 R-04, R-06, R-07; SR-04 | `TicketPriorityAndClassificationTest` (#24); TC-DT-17 (#31) for SLA recalculation |
+| R8 | Set or change priority | any | any | not authorised | Reject (HTTP 403); ticket unchanged | SR-04, C-05 | `TicketPriorityAndClassificationTest` (#24); web auth (#25) |
+| R9 | Set or change priority | any | finished | authorised | Reject; ticket unchanged *(A-18)* | A-18 | `TicketPriorityAndClassificationTest` (#24) |
+| R10 | Lower priority from `Critical` to another value | `Critical` with `campusWideOutage` | running or paused | authorised | Accept; `campusWideOutage` is cleared automatically, then recalculate *(A-17)* | A-17; PR #84 review note | `TicketPriorityAndClassificationTest` (#24); TC-DT-12 (#31) for SLA recalculation |
+| R11 | Set or clear `campusWideOutage` | `Critical` | running or paused | authorised | Accept and recalculate | FS-02 R-08 | `TicketPriorityAndClassificationTest` (#24); TC-DT-13 (#31) for SLA recalculation |
+| R12 | Set `campusWideOutage` | not `Critical` | running or paused | authorised | Reject, E-07 | FS-02 E-07 | `TicketPriorityAndClassificationTest` (#24) |
+| R13 | Clear `campusWideOutage` | not `Critical` (the flag is already off, see A-17) | running or paused | authorised | Accept; nothing changes (no recalculation, no audit entry) | A-17 | `TicketPriorityAndClassificationTest` (#24) |
+| R14 | Set or clear `campusWideOutage` | any | finished | authorised | Reject; ticket unchanged *(A-18)* | A-18 | `TicketPriorityAndClassificationTest` (#24) |
+| R15 | Set or clear `campusWideOutage` | any | any | not authorised | Reject, E-08 | FS-02 E-08 | `TicketPriorityAndClassificationTest` (#24) |
 
 A priority value outside `Low` / `Medium` / `High` / `Critical` (including setting it back to `Unset`) is rejected
 with E-09 before any rule in part B is applied (FS-02 E-09). Escalation by an IT Manager after a ticket is overdue

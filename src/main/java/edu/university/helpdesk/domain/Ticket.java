@@ -15,6 +15,9 @@ public class Ticket {
     private String location;
     private boolean blocksWorkflow;
     private Priority priority = Priority.UNSET;
+    private boolean campusWideOutage;
+    private UUID prioritySetById;
+    private Instant prioritySetAt;
     private Status status = Status.OPEN;
     private Instant createdAt;
     private Instant statusChangedAt;
@@ -132,6 +135,103 @@ public class Ticket {
 
     public Priority getPriority() {
         return priority;
+    }
+
+    public boolean isCampusWideOutage() {
+        return campusWideOutage;
+    }
+
+    public UUID getPrioritySetById() {
+        return prioritySetById;
+    }
+
+    public Instant getPrioritySetAt() {
+        return prioritySetAt;
+    }
+
+    /**
+     * Sets or changes ticket priority (SR-04, DT-01 R7–R10, E-09, A-17..A-19).
+     * On failure the ticket is left unchanged.
+     *
+     * @throws InvalidTicketException if actor or timestamp is missing
+     * @throws InvalidTransitionException with E-09 (invalid/Unset priority), E-02 (unauthorized actor),
+     *         or E-01 (finished ticket)
+     */
+    public void changePriority(Priority newPriority, UserAccount actor, Instant at) {
+        if (actor == null) {
+            throw new InvalidTicketException("actor", "actor must not be null");
+        }
+        if (at == null) {
+            throw new InvalidTicketException("at", "at must not be null");
+        }
+        if (!PriorityRules.isValidAssignablePriority(newPriority)) {
+            throw new InvalidTransitionException("E-09", "priority must be LOW, MEDIUM, HIGH, or CRITICAL");
+        }
+        if (!PriorityRules.isAuthorizedActor(actor)) {
+            throw new InvalidTransitionException("E-02", "actor is not allowed to change ticket priority");
+        }
+        if (!PriorityRules.allowsModificationIn(status)) {
+            throw new InvalidTransitionException("E-01", "priority cannot be changed in status " + status);
+        }
+
+        if (priority == Priority.CRITICAL && newPriority != Priority.CRITICAL) {
+            campusWideOutage = false;
+        }
+        priority = newPriority;
+        prioritySetById = actor.id();
+        prioritySetAt = at;
+    }
+
+    /**
+     * Sets or clears the 24/7 campus-wide outage flag (SR-13, DT-01 R11–R15, E-07, E-08, A-17, A-18).
+     * Clearing the flag when priority is not Critical is accepted as a no-op (R13).
+     * On failure the ticket is left unchanged.
+     */
+    public void setCampusWideOutage(boolean outage, UserAccount actor, Instant at) {
+        if (actor == null) {
+            throw new InvalidTicketException("actor", "actor must not be null");
+        }
+        if (at == null) {
+            throw new InvalidTicketException("at", "at must not be null");
+        }
+        if (!PriorityRules.isAuthorizedActor(actor)) {
+            throw new InvalidTransitionException("E-08", "actor is not allowed to change campusWideOutage");
+        }
+        if (!PriorityRules.allowsModificationIn(status)) {
+            throw new InvalidTransitionException("E-01", "campusWideOutage cannot be changed in status " + status);
+        }
+        if (outage && priority != Priority.CRITICAL) {
+            throw new InvalidTransitionException("E-07", "campusWideOutage requires CRITICAL priority");
+        }
+        if (!outage && priority != Priority.CRITICAL) {
+            return;
+        }
+        campusWideOutage = outage;
+    }
+
+    /**
+     * Updates ticket classification (category and request type) during IT triage (UR-02, #24).
+     * Only active IT Technicians and IT Managers may reclassify a non-finished ticket.
+     * On failure the ticket is left unchanged.
+     */
+    public void reclassify(Category newCategory, RequestType newRequestType, UserAccount actor) {
+        if (actor == null) {
+            throw new InvalidTicketException("actor", "actor must not be null");
+        }
+        if (newCategory == null) {
+            throw new InvalidTicketException("category", "category must not be null");
+        }
+        if (newRequestType == null) {
+            throw new InvalidTicketException("requestType", "requestType must not be null");
+        }
+        if (!PriorityRules.isAuthorizedActor(actor)) {
+            throw new InvalidTransitionException("E-02", "actor is not allowed to reclassify ticket");
+        }
+        if (!PriorityRules.allowsModificationIn(status)) {
+            throw new InvalidTransitionException("E-01", "classification cannot be changed in status " + status);
+        }
+        category = newCategory;
+        requestType = newRequestType;
     }
 
     public Status getStatus() {
