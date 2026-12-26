@@ -107,7 +107,7 @@ Mon–Fri `08:30–17:30`, `2027-01-01` public holiday).
 1. **`10:47:59` – Before 80% threshold:** `evaluateSla(T-3001, now)` returns `responseSla = On track` (47m 59s < 48m).
 2. **`10:48:00` – Exact 80% threshold (`SR-14`, `FS-02 §4`):** `evaluateSla` returns `responseSla = Warning` and surfaces an in-app warning to `tech1`.
 3. **`11:00:00` – Exact response deadline (`FS-02 A-16`):** Work has still not started. At `now == responseDeadline`, `responseSla` is still **`Warning`** (NOT `Overdue`; overdue is strictly after the deadline). Manager dashboard overdue count = `0`.
-4. **`11:00:01` – One second past deadline (`SR-14`, `FS-02 §4`):** `evaluateSla` transitions `responseSla` to **`Overdue`**. `T-3001` is highlighted in red on `manager1`'s dashboard (`overdueCount = 1`). Ticket `priority` remains `High` and `assignee` remains `tech1` (no automatic escalation in baseline v1.0).
+4. **`11:00:01` – One second past deadline (`SR-14` v1.1, `CHG-01` #115 / #32, `FS-02 §4`):** `evaluateSla` transitions `responseSla` to **`Overdue`**. `T-3001` is highlighted in red on `manager1`'s dashboard (`overdueCount = 1`). Per `CHG-01` (`SR-14` v1.1), `SYSTEM` automatically escalates `T-3001` once from `High` to **`Critical`** (recording a `SYSTEM` audit entry; `campusWideOutage` stays `false` per `CF-01` safeguard; `assignee` remains `tech1`).
 5. **`11:10:00` – Late response (`FS-02 R-05`):** `tech1` starts work (`Assigned → In Progress`). Response SLA is finalized as **`Breached`** (no longer actively `Overdue`); resolution SLA remains `On track` until `13:12:00` (`Warning`) and `14:00:00` (deadline).
 
 ### Concurrent Activities (`NFR-02`, `FS-01` Concurrent Transition, `ADR-003`)
@@ -124,5 +124,5 @@ Mon–Fri `08:30–17:30`, `2027-01-01` public holiday).
 - **E3 (Clock before submission):** If `evaluateSla` is invoked with `now < submittedAt`, system returns `E-10` without modifying state.
 
 ### Final State
-- `T-3001` has `status = Resolved`, `priority = High` (unchanged), `responseSla = Breached`, `resolutionSla = Breached`, non-empty `resolutionNote`, and a consistent audit trail with **0** duplicate or corrupt transitions.
+- `T-3001` has `status = Resolved`, `priority = Critical` (auto-escalated once from `High` at `11:00:01` per `CHG-01` / `SR-14` v1.1, with `campusWideOutage = false`), `responseSla = Breached`, `resolutionSla = Breached`, non-empty `resolutionNote`, and a consistent audit trail with **0** duplicate or corrupt transitions.
 - Manager dashboard shows `overdueCount = 0` for `T-3001` and includes `T-3001` in daily `Resolved` count.
