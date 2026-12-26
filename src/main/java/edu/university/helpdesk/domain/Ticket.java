@@ -112,6 +112,34 @@ public class Ticket {
         record(createdAt, AuditAction.CREATED, newRequesterId, null, null, null, null);
     }
 
+    /**
+     * Restores a stored ticket (#126). Adds no history entry and checks no rules, because the ticket was
+     * valid when it was saved. Who assigned the ticket or set the priority, and when, is only in the history.
+     */
+    public static Ticket restore(TicketState state, List<AuditEntry> history) {
+        Ticket ticket = new Ticket();
+        ticket.id = state.id();
+        ticket.title = state.title();
+        ticket.description = state.description();
+        ticket.category = state.category();
+        ticket.requestType = state.requestType();
+        ticket.location = state.location();
+        ticket.blocksWorkflow = state.blocksWorkflow();
+        ticket.priority = state.priority();
+        ticket.campusWideOutage = state.campusWideOutage();
+        ticket.status = state.status();
+        ticket.requesterId = state.requesterId();
+        ticket.assigneeId = state.assigneeId();
+        ticket.createdAt = state.createdAt();
+        ticket.statusChangedAt = state.statusChangedAt();
+        ticket.resolvedAt = state.resolvedAt();
+        ticket.reopenCount = state.reopenCount();
+        ticket.resolutionNote = state.resolutionNote();
+        ticket.cancellationReason = state.cancellationReason();
+        ticket.history.addAll(history);
+        return ticket;
+    }
+
     private static String resolveLocation(Category category, String location) {
         if (category == Category.ACCOUNT_PASSWORD && (location == null || location.isBlank())) {
             return REMOTE_LOCATION;

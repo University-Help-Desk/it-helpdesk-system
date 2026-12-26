@@ -81,6 +81,7 @@ classDiagram
         requestType
         category
         priority
+        campusWideOutage
         status
         createdAt
         statusChangedAt
