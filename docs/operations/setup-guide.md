@@ -1,7 +1,7 @@
 # Setup Guide
 
-Status: walking skeleton (BL-22, #22) with PostgreSQL and Flyway schema V1 (BL-20, #20), and Docker image and
-Compose (BL-47, #46). Seed data is added by a later item (#21) and documented here when it exists.
+Status: application with PostgreSQL and Flyway migrations (BL-20, #20), Docker image and Compose (BL-47, #46),
+and synthetic demo data with one reset command (BL-21, #21).
 
 ## Prerequisites
 
@@ -38,7 +38,7 @@ set -a; source .env; set +a        # export the variables into the current shell
 ```
 
 On start, Flyway migrates the empty database to the latest version (log line
-`Successfully applied 1 migration ... now at version v1`). Later sessions: `docker start helpdesk-db`
+`Successfully applied 3 migrations ... now at version v3`; the numbers grow with new migrations). Later sessions: `docker start helpdesk-db`
 before running, `docker stop helpdesk-db` afterwards.
 
 - Home page: <http://localhost:8080/>
@@ -62,6 +62,43 @@ seed file stays the source for now, and a database-backed directory is a follow-
 
 A signed-in user without the needed role receives HTTP 403; an anonymous user is redirected to
 `/login`. No new environment variable is needed.
+
+## Demo data and reset (BL-21, #21)
+
+One command deletes all data of the local database and loads the same synthetic users and tickets again:
+
+```bash
+scripts/reset-demo-data.sh
+```
+
+**All tickets, users and history entries in that database are deleted.** Use it only for the local demo database.
+
+- Before the first use, start the database and the application once, so that Flyway creates the tables. The
+  application may keep running during the reset; reload the page afterwards.
+- The script finds the running Compose database or the container `helpdesk-db`. If both are running, it stops
+  and asks for the name, for example `scripts/reset-demo-data.sh helpdesk-db`.
+- Windows: run it in Git Bash.
+- If the load fails, the old data stays, because everything runs in one transaction.
+
+The data is in [`scripts/demo-data.sql`](../../scripts/demo-data.sql): the five sign-in users of the table above and
+12 tickets with their history. Names, places and problems are invented. Times are relative to the moment of
+loading, so the tickets always have the same age.
+
+| Status | Tickets | Useful for |
+|---|---|---|
+| `OPEN` | 2 | One new ticket without priority; one unassigned `HIGH` ticket, 8 days old |
+| `ASSIGNED` | 2 | One new `LOW` ticket; one ticket that was reopened once |
+| `IN_PROGRESS` | 2 | `MEDIUM`, 9 days old, and `CRITICAL`, 7 days old: both past their deadlines |
+| `WAITING_FOR_REQUESTER` | 1 | Question to the requester, open for one day |
+| `RESOLVED` | 1 | Waiting for the confirmation of `requester2` |
+| `CLOSED` | 3 | Closed by the requester, reopened twice (limit reached), closed by the system |
+| `CANCELLED` | 1 | Cancelled by the requester with a reason |
+
+`requester1` and `requester2` own six tickets each. The campus-wide outage flag is not part of the data, because
+the `tickets` table has no column for it yet.
+
+`DemoDataIntegrationTests` loads the file into PostgreSQL in every CI run, so a new migration that breaks the
+demo data is found there.
 
 ## Run with Docker Compose (BL-47, #46)
 

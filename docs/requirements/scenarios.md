@@ -108,7 +108,7 @@ Mon–Fri `08:30–17:30`, `2027-01-01` public holiday).
 2. **`10:48:00` – Exact 80% threshold (`SR-14`, `FS-02 §4`):** `evaluateSla` returns `responseSla = Warning` and surfaces an in-app warning to `tech1`.
 3. **`11:00:00` – Exact response deadline (`FS-02 A-16`):** Work has still not started. At `now == responseDeadline`, `responseSla` is still **`Warning`** (NOT `Overdue`; overdue is strictly after the deadline). Manager dashboard overdue count = `0`.
 4. **`11:00:01` – One second past deadline (`SR-14` v1.1, `CHG-01` #115 / #32, `FS-02 §4`):** `evaluateSla` transitions `responseSla` to **`Overdue`**. `T-3001` is highlighted in red on `manager1`'s dashboard (`overdueCount = 1`). Per `CHG-01` (`SR-14` v1.1), `SYSTEM` automatically escalates `T-3001` once from `High` to **`Critical`** (recording a `SYSTEM` audit entry; `campusWideOutage` stays `false` per `CF-01` safeguard; `assignee` remains `tech1`).
-5. **`11:10:00` – Late response (`FS-02 R-05`):** `tech1` starts work (`Assigned → In Progress`). Response SLA is finalized as **`Breached`** (no longer actively `Overdue`); resolution SLA remains `On track` until `13:12:00` (`Warning`) and `14:00:00` (deadline).
+5. **`11:10:00` – Late response (`FS-02 R-05`, `R-07`):** `tech1` starts work (`Assigned → In Progress`). Response SLA is finalized as **`Breached`** (no longer actively `Overdue`). Because step 4 escalated `T-3001` to `Critical` (with `campusWideOutage = false`), `FS-02 R-07` recalculates the unmet resolution deadline from `10:00:00` with the 2 h target → `resolutionDeadline = 12:00:00` (`On track` until `11:36:00` `Warning`, then `Overdue` after `12:00:00`; no second automatic escalation occurs).
 
 ### Concurrent Activities (`NFR-02`, `FS-01` Concurrent Transition, `ADR-003`)
 6. **`14:00:01` – Concurrent Duplicate Resolve (Write–Write Conflict):**
@@ -116,7 +116,7 @@ Mon–Fri `08:30–17:30`, `2027-01-01` public holiday).
    - **Thread B (`tech1` duplicate click / parallel request):** Submits `In Progress → Resolved` on `T-3001` (with the same stale `@Version = v`) at the exact same timestamp `14:00:01`.
    - **Expected concurrency outcome (`NFR-02`, `ADR-003`):**
      - Optimistic locking (`@Version`) ensures **exactly 1** transition commits (`version = v + 1`), and the second concurrent request is rejected with `E-01` (stale version conflict) with zero corrupt state or duplicate audit entries.
-     - Because `14:00:01 > 14:00:00`, the committed resolution records `status = Resolved` and `resolutionSla = Breached` (late by 1 second). Subsequent SLA/dashboard evaluation (read-only per `FS-02`) no longer counts `T-3001` as actively `Overdue` (`overdueCount = 0`, daily `Resolved` count incremented by 1).
+     - Because `14:00:01 > 12:00:00` (the recalculated `Critical` resolution deadline), the committed resolution records `status = Resolved` and `resolutionSla = Breached` (late by 2 hours and 1 second). Subsequent SLA/dashboard evaluation (read-only per `FS-02`) no longer counts `T-3001` as actively `Overdue` (`overdueCount = 0`, daily `Resolved` count incremented by 1).
 
 ### Exceptions (What Can Go Wrong)
 - **E1 (After-hours / holiday submission):** If a `Medium` ticket is submitted on **Thursday, 2026-12-31 16:00:00** (with `2027-01-01` as a public holiday and Jan 2–3 weekend), the response deadline rolls over to **Monday, 2027-01-04 11:00:00** (1.5 h Thu + 2.5 h Mon).

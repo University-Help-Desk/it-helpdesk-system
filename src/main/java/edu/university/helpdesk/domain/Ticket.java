@@ -28,7 +28,6 @@ public class Ticket {
     private Instant campusWideOutageSetAt;
     private UUID prioritySetById;
     private Instant prioritySetAt;
-    private boolean autoEscalated;
     private Status status = Status.OPEN;
     private Instant createdAt;
     private Instant statusChangedAt;
@@ -233,15 +232,17 @@ public class Ticket {
     }
 
     public boolean isAutoEscalated() {
-        return autoEscalated;
+        return history.stream()
+                .anyMatch(entry -> entry.action() == AuditAction.PRIORITY_CHANGED && entry.isBySystem());
     }
 
     /**
      * Evaluates priority-based automatic escalation on SLA breach (CHG-01 #115, SR-14 v1.1, DT-01 R6 v1.1, #32).
      * Running tickets ({@code OPEN}, {@code ASSIGNED}, {@code IN_PROGRESS}) that are overdue on response or
      * resolution SLA escalate by one priority level ({@code LOW -> MEDIUM -> HIGH -> CRITICAL}), at most once
-     * per ticket. Recalculated deadlines under FS-02 R-07 do not trigger a second automatic escalation.
-     * Escalating {@code HIGH -> CRITICAL} keeps {@code campusWideOutage = false} (client safeguard, CF-01).
+     * per ticket (derived from history so it survives {@link #restore}). Recalculated deadlines under FS-02 R-07
+     * do not trigger a second automatic escalation. Escalating {@code HIGH -> CRITICAL} keeps
+     * {@code campusWideOutage = false} (client safeguard, CF-01).
      * Paused ({@code WAITING_FOR_REQUESTER}) and finished ({@code RESOLVED}, {@code CLOSED}, {@code CANCELLED})
      * tickets never escalate.
      *
@@ -259,10 +260,10 @@ public class Ticket {
         if (createdAt == null) {
             throw new InvalidTicketException("createdAt", "createdAt must not be null");
         }
-        if (!EscalationRules.isRunning(status) || autoEscalated) {
+        if (!EscalationRules.isRunning(status) || isAutoEscalated()) {
             return false;
         }
-        Instant respondedAt = firstInProgressAt();
+        Instant respondedAt = getWorkStartedAt();
         SlaState response = SlaRules.responseState(priority, campusWideOutage, createdAt, respondedAt, now, calendar);
         SlaState resolution = SlaRules.resolutionState(priority, campusWideOutage, createdAt, resolvedAt, now, calendar);
         if (response != SlaState.OVERDUE && resolution != SlaState.OVERDUE) {
@@ -277,18 +278,8 @@ public class Ticket {
         priority = escalated;
         prioritySetById = null;
         prioritySetAt = now;
-        autoEscalated = true;
         record(now, AuditAction.PRIORITY_CHANGED, null, status, previous, escalated, AUTO_ESCALATION_NOTE);
         return true;
-    }
-
-    private Instant firstInProgressAt() {
-        for (AuditEntry entry : history) {
-            if (entry.toStatus() == Status.IN_PROGRESS) {
-                return entry.occurredAt();
-            }
-        }
-        return null;
     }
 
     /**

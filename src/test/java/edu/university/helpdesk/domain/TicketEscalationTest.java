@@ -94,6 +94,28 @@ class TicketEscalationTest {
         assertEquals(historyBefore + 1, ticket.getHistory().size());
     }
 
+    /** PR #128 review: the max-1-per-ticket cap survives persistence round-trip via Ticket.restore. */
+    @Test
+    void restoredTicketRemembersPreviousAutoEscalationAndDoesNotEscalateAgain() {
+        Ticket ticket = openTicketWithPriority(Priority.LOW, "2027-01-04T09:00:00");
+        assertTrue(ticket.escalateIfOverdue(clockAt("2027-01-05T09:01:00").instant(), CALENDAR));
+        assertEquals(Priority.MEDIUM, ticket.getPriority());
+
+        TicketState savedState = new TicketState(
+                ticket.getId(), ticket.getTitle(), ticket.getDescription(), ticket.getCategory(),
+                ticket.getRequestType(), ticket.getLocation(), ticket.isBlocksWorkflow(), ticket.getPriority(),
+                ticket.isCampusWideOutage(), ticket.getStatus(), ticket.getRequesterId(), ticket.getAssigneeId(),
+                ticket.getCreatedAt(), ticket.getStatusChangedAt(), ticket.getResolvedAt(), ticket.getReopenCount(),
+                ticket.getResolutionNote(), ticket.getCancellationReason());
+        Ticket restored = Ticket.restore(savedState, ticket.getHistory());
+
+        assertTrue(restored.isAutoEscalated());
+        int historySize = restored.getHistory().size();
+        assertFalse(restored.escalateIfOverdue(clockAt("2027-01-05T09:02:00").instant(), CALENDAR));
+        assertEquals(Priority.MEDIUM, restored.getPriority());
+        assertEquals(historySize, restored.getHistory().size());
+    }
+
     @Test
     void mediumOverdueOnResolutionWhileInProgressEscalatesToHigh() {
         Instant submitted = at("2027-01-04T10:00:00");

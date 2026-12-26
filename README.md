@@ -45,6 +45,7 @@ docs/
   testing/          test strategy, TDD evidence, fault injection, NFR checks
   operations/       setup, deployment, rollback, independent setup, CI failures
   evidence-index.md single index of course evidence
+scripts/            local helper scripts (reset of the demo data)
 src/                application code (added with the walking skeleton)
 ```
 
@@ -63,6 +64,12 @@ With Docker instead (application + PostgreSQL, no JDK needed):
 ```bash
 cp -n .env.example .env && docker compose up --build -d   # -n keeps an existing .env
 docker compose down -v   # stop and reset: deletes the database data
+```
+
+Load synthetic demo tickets into the running local database (deletes its current data):
+
+```bash
+scripts/reset-demo-data.sh
 ```
 
 Full instructions: [docs/operations/setup-guide.md](docs/operations/setup-guide.md).
