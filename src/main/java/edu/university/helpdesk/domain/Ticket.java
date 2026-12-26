@@ -366,6 +366,14 @@ public class Ticket {
     }
 
     /**
+     * Reopens a resolved or closed ticket back to {@code ASSIGNED} (SR-11, FS-01 T-08, TDD-05).
+     * RED stub: limit and time-window guards are added in the GREEN / REFACTOR steps.
+     */
+    public void reopen(UserAccount actor, Instant at) {
+        changeStatus(Status.ASSIGNED, actor, at);
+    }
+
+    /**
      * Marks the ticket as resolved (SR-07, FS-01 T-06). Only the assignee, and only with a resolution note.
      *
      * @throws InvalidTransitionException E-01, E-02, or E-03 if the note is missing or blank
