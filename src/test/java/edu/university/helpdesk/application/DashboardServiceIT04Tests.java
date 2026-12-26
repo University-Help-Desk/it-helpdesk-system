@@ -28,6 +28,8 @@ import edu.university.helpdesk.domain.DashboardCounts;
 import edu.university.helpdesk.domain.Role;
 import edu.university.helpdesk.persistence.TicketAuditRepository;
 import edu.university.helpdesk.persistence.TicketRepository;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 
 /**
  * IT-04 (#33) / SR-15: the dashboard counts are calculated from tickets stored in PostgreSQL and only a
@@ -53,6 +55,9 @@ class DashboardServiceIT04Tests {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    @PersistenceContext
+    private EntityManager entityManager;
 
     private DashboardService service;
     private UUID user;
@@ -89,6 +94,21 @@ class DashboardServiceIT04Tests {
         startOfWork(started, "2027-01-06T08:00:00Z");
 
         assertThat(service.countsFor(MANAGER).overdue()).isZero();
+    }
+
+    /** Submitted on Tuesday 20:00 and read at 22:00: only the outage counts outside business hours. */
+    @Test
+    void outageFlagIsReadFromTheTicket() {
+        UUID id = ticket("ASSIGNED", "CRITICAL", true, null);
+        jdbc.update("UPDATE tickets SET created_at = ? WHERE id = ?", time("2027-01-05T17:00:00Z"), id);
+        DashboardService evening = new DashboardService(tickets, audit, calendar,
+                Clock.fixed(Instant.parse("2027-01-05T19:00:00Z"), ZoneOffset.UTC));
+        assertThat(evening.countsFor(MANAGER).overdue()).isZero();
+
+        jdbc.update("UPDATE tickets SET campus_wide_outage = TRUE WHERE id = ?", id);
+        entityManager.clear();
+
+        assertThat(evening.countsFor(MANAGER).overdue()).isEqualTo(1);
     }
 
     @Test

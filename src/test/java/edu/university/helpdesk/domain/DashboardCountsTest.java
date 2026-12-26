@@ -79,6 +79,20 @@ class DashboardCountsTest {
         assertEquals(1, count(List.of(pausedTooLate), WEDNESDAY_NOON).overdue());
     }
 
+    /** FS-02 R-08: a campus-wide outage counts 24/7. Saturday 03:00 in Istanbul, resolution until 05:00. */
+    @Test
+    void campusWideOutageIsOverdueAlsoAtTheWeekend() {
+        Instant saturday = Instant.parse("2027-01-02T00:00:00Z");
+        TicketFacts outage = new TicketFacts(Status.IN_PROGRESS, Priority.CRITICAL, true, TECH, saturday,
+                saturday.plusSeconds(600), saturday.plusSeconds(600), null);
+        TicketFacts sameWithoutFlag = new TicketFacts(Status.IN_PROGRESS, Priority.CRITICAL, false, TECH, saturday,
+                saturday.plusSeconds(600), saturday.plusSeconds(600), null);
+
+        assertEquals(0, count(List.of(outage), Instant.parse("2027-01-02T02:00:00Z")).overdue());
+        assertEquals(1, count(List.of(outage), Instant.parse("2027-01-02T02:00:01Z")).overdue());
+        assertEquals(0, count(List.of(sameWithoutFlag), Instant.parse("2027-01-02T02:00:01Z")).overdue());
+    }
+
     @Test
     void resolvedTodayStartsAtMidnightInIstanbul() {
         List<TicketFacts> tickets = List.of(
@@ -131,6 +145,6 @@ class DashboardCountsTest {
 
     private static TicketFacts ticket(Status status, Priority priority, UUID assignee, Instant statusChangedAt,
             Instant workStartedAt, Instant resolvedAt) {
-        return new TicketFacts(status, priority, assignee, SUBMITTED, statusChangedAt, workStartedAt, resolvedAt);
+        return new TicketFacts(status, priority, false, assignee, SUBMITTED, statusChangedAt, workStartedAt, resolvedAt);
     }
 }

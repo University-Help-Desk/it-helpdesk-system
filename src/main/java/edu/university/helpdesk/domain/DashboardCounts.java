@@ -52,11 +52,10 @@ public record DashboardCounts(
         if (at.isBefore(ticket.submittedAt())) {
             return false;
         }
-        // The campus-wide outage flag is not stored yet, so business time applies to every ticket.
-        SlaState response = SlaRules.responseState(ticket.priority(), false, ticket.submittedAt(),
-                ticket.workStartedAt(), at, calendar);
-        SlaState resolution = SlaRules.resolutionState(ticket.priority(), false, ticket.submittedAt(),
-                null, at, calendar);
+        SlaState response = SlaRules.responseState(ticket.priority(), ticket.campusWideOutage(),
+                ticket.submittedAt(), ticket.workStartedAt(), at, calendar);
+        SlaState resolution = SlaRules.resolutionState(ticket.priority(), ticket.campusWideOutage(),
+                ticket.submittedAt(), null, at, calendar);
         return response == SlaState.OVERDUE || resolution == SlaState.OVERDUE;
     }
 }

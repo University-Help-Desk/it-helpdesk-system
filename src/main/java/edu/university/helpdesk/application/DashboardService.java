@@ -54,9 +54,9 @@ public class DashboardService {
                 DashboardCounts.OPEN_STATUSES, calendar.startOfWeek(now));
         Map<UUID, Instant> workStarted = firstStartOfWork(rows.stream().map(TicketEntity::getId).toList());
         List<TicketFacts> facts = rows.stream()
-                .map(row -> new TicketFacts(row.getStatus(), row.getPriority(), row.getAssigneeId(),
-                        row.getCreatedAt(), row.getStatusChangedAt(), workStarted.get(row.getId()),
-                        row.getResolvedAt()))
+                .map(row -> new TicketFacts(row.getStatus(), row.getPriority(), row.isCampusWideOutage(),
+                        row.getAssigneeId(), row.getCreatedAt(), row.getStatusChangedAt(),
+                        workStarted.get(row.getId()), row.getResolvedAt()))
                 .toList();
         return DashboardCounts.of(facts, now, calendar);
     }

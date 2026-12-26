@@ -14,6 +14,7 @@ import java.util.UUID;
 public record TicketFacts(
         Status status,
         Priority priority,
+        boolean campusWideOutage,
         UUID assigneeId,
         Instant submittedAt,
         Instant statusChangedAt,

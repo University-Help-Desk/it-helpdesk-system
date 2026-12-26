@@ -63,6 +63,7 @@ class DemoDataIntegrationTests {
         assertThat(all).extracting(TicketEntity::getPriority).contains(Priority.values());
         assertThat(all).extracting(TicketEntity::getCategory).contains(Category.values());
         assertThat(all).extracting(TicketEntity::getRequestType).contains(RequestType.values());
+        assertThat(all).anyMatch(TicketEntity::isCampusWideOutage);
     }
 
     @Test
