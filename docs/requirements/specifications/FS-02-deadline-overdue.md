@@ -125,9 +125,10 @@ Dates are in January 2027; 1 Jan 2027 (Friday) is a public holiday. All cases us
 | Rule | Interview finding | Candidate (ELI-01) | Planned tests |
 |---|---|---|---|
 | Section 2, R-01 … R-03 | F-06, F-07 | C-12 | TDD-04 (#31) |
-| R-04 | F-08 | C-12 | TDD-04 (#31) |
-| R-05, R-09 | F-08, F-10 | C-12 | to be planned |
-| R-06, R-07 | F-05 | C-04, C-05 | to be planned |
+| R-04 | F-08 | C-12 | #122 |
+| R-05 | F-08, F-10 | C-12 | `SlaStateTest` (#31) for met and breached |
+| R-09 | F-08, F-10 | C-12 | #122 |
+| R-06, R-07 | F-05 | C-04, C-05 | `BusinessTimeDeadlineTest`, `SlaStateTest` (#31); priority change while paused: #122 |
 | R-08 | F-06 (UQ-06) | C-12 | TDD-04 (#31) |
 | Section 4 | F-13 | C-13 | TDD-04 (#31); decision table DT-01 (#9) |
 | Section 5 | – | C-05, C-12 | TDD-04 (#31) |
