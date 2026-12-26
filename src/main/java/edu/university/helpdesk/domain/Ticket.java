@@ -293,6 +293,11 @@ public class Ticket {
         changeStatus(target, actor.role());
     }
 
+    /** Marks the ticket as resolved (SR-07, FS-01 T-06). */
+    public void resolve(String note, UserAccount actor, Instant at) {
+        changeStatus(Status.RESOLVED, actor);
+    }
+
     private boolean isInvolved(UserAccount actor) {
         return switch (actor.role()) {
             case MANAGER -> true;
