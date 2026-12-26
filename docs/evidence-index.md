@@ -19,7 +19,7 @@ and exact source revision.
 | Client feedback and elicitation | [requirements/client-feedback/](requirements/client-feedback/), [requirements/elicitation/](requirements/elicitation/) |
 | SRS and requirements | [requirements/srs.md](requirements/srs.md), [requirements/scope.md](requirements/scope.md), [requirements/requirements-catalog.md](requirements/requirements-catalog.md) |
 | Specifications, decision table, scenarios | [requirements/specifications/](requirements/specifications/), [requirements/scenarios.md](requirements/scenarios.md) |
-| Requirement changes | [requirements/change-log.md](requirements/change-log.md) |
+| Requirement changes | [requirements/change-log.md](requirements/change-log.md), [testing/requirement-change-evidence.md](testing/requirement-change-evidence.md) |
 | Traceability | [requirements/traceability-matrix.md](requirements/traceability-matrix.md) |
 | UML and architecture decisions | [architecture/](architecture/) |
 | Toolchain integration (tools, diagram, evidence per tool) | [architecture/toolchain.md](architecture/toolchain.md) |
