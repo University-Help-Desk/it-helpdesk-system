@@ -18,6 +18,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 
+import edu.university.helpdesk.domain.AuditAction;
+import edu.university.helpdesk.domain.AuditEntry;
 import edu.university.helpdesk.domain.Category;
 import edu.university.helpdesk.domain.InvalidTicketException;
 import edu.university.helpdesk.domain.Priority;
@@ -25,6 +27,8 @@ import edu.university.helpdesk.domain.RequestType;
 import edu.university.helpdesk.domain.Role;
 import edu.university.helpdesk.domain.Status;
 import edu.university.helpdesk.domain.Ticket;
+import edu.university.helpdesk.persistence.TicketAuditEntity;
+import edu.university.helpdesk.persistence.TicketAuditRepository;
 import edu.university.helpdesk.persistence.TicketEntity;
 import edu.university.helpdesk.persistence.TicketRepository;
 import edu.university.helpdesk.persistence.UserEntity;
@@ -41,13 +45,15 @@ class TicketCreationServiceTest {
 
     private TicketRepository ticketRepository;
     private UserRepository userRepository;
+    private TicketAuditRepository auditRepository;
     private TicketCreationService service;
 
     @BeforeEach
     void setUp() {
         ticketRepository = mock(TicketRepository.class);
         userRepository = mock(UserRepository.class);
-        service = new TicketCreationService(ticketRepository, userRepository, FIXED_CLOCK);
+        auditRepository = mock(TicketAuditRepository.class);
+        service = new TicketCreationService(ticketRepository, userRepository, auditRepository, FIXED_CLOCK);
     }
 
     @Test
@@ -76,6 +82,12 @@ class TicketCreationServiceTest {
         assertThat(captor.getValue().getId()).isEqualTo(created.getId());
         assertThat(captor.getValue().getRequesterId()).isEqualTo(existing.getId());
         assertThat(captor.getValue().getCreatedAt()).isEqualTo(FIXED_TIME);
+
+        ArgumentCaptor<TicketAuditEntity> history = ArgumentCaptor.forClass(TicketAuditEntity.class);
+        verify(auditRepository).save(history.capture());
+        assertThat(history.getValue().getTicketId()).isEqualTo(created.getId());
+        assertThat(history.getValue().toEntry()).isEqualTo(new AuditEntry(
+                FIXED_TIME, AuditAction.CREATED, existing.getId(), null, Status.OPEN, null, null, null));
     }
 
     @Test
@@ -121,7 +133,7 @@ class TicketCreationServiceTest {
                 actor));
 
         assertThat(ex.getField()).isEqualTo("title");
-        verifyNoInteractions(userRepository, ticketRepository);
+        verifyNoInteractions(userRepository, ticketRepository, auditRepository);
     }
 
     @Test
@@ -130,7 +142,7 @@ class TicketCreationServiceTest {
                 () -> service.createTicketFor(null, new CurrentUser("requester1", Role.REQUESTER)));
 
         assertThat(ex.getField()).isEqualTo("ticket");
-        verifyNoInteractions(userRepository, ticketRepository);
+        verifyNoInteractions(userRepository, ticketRepository, auditRepository);
     }
 
     @Test
@@ -146,6 +158,6 @@ class TicketCreationServiceTest {
                 null));
 
         assertThat(ex.getField()).isEqualTo("requester");
-        verifyNoInteractions(userRepository, ticketRepository);
+        verifyNoInteractions(userRepository, ticketRepository, auditRepository);
     }
 }

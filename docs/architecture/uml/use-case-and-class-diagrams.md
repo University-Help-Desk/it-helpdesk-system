@@ -100,6 +100,8 @@ classDiagram
         action
         fromStatus
         toStatus
+        oldValue
+        newValue
         note
     }
     class SlaPolicy {
@@ -139,7 +141,7 @@ classDiagram
     User "1" <-- "0..*" Ticket : requester
     User "0..1" <-- "0..*" Ticket : assignee
     Ticket "1" *-- "0..*" AuditEntry : history
-    AuditEntry "0..*" --> "1" User : actor
+    AuditEntry "0..*" --> "0..1" User : actor (none for the system timer)
     SlaPolicy "1" <-- "0..*" Ticket : priority decides targets
     Ticket --> Status
     Ticket --> Priority

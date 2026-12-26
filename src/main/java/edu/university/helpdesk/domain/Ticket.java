@@ -2,6 +2,7 @@ package edu.university.helpdesk.domain;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -37,6 +38,7 @@ public class Ticket {
     private UUID assignedById;
     private Instant assignedAt;
     private String assignmentReason;
+    private final List<AuditEntry> history = new ArrayList<>();
 
     public static Ticket open() {
         return new Ticket();
@@ -93,12 +95,21 @@ public class Ticket {
             boolean blocksWorkflow,
             Instant createdAt,
             UUID requesterId) {
-        if (requesterId == null) {
+        Ticket ticket = create(title, description, category, requestType, location, blocksWorkflow, createdAt);
+        ticket.submitFor(requesterId);
+        return ticket;
+    }
+
+    /** Links a new ticket to its requester and starts its history (SR-09). Possible only once. */
+    public void submitFor(UUID newRequesterId) {
+        if (newRequesterId == null) {
             throw new InvalidTicketException("requesterId", "requesterId must not be null");
         }
-        Ticket ticket = create(title, description, category, requestType, location, blocksWorkflow, createdAt);
-        ticket.requesterId = requesterId;
-        return ticket;
+        if (requesterId != null) {
+            throw new InvalidTicketException("requesterId", "the ticket already has a requester");
+        }
+        requesterId = newRequesterId;
+        record(createdAt, AuditAction.CREATED, newRequesterId, null, null, null, null);
     }
 
     private static String resolveLocation(Category category, String location) {
@@ -117,7 +128,25 @@ public class Ticket {
 
     /** History of the ticket, oldest entry first (SR-09). */
     public List<AuditEntry> getHistory() {
-        return List.of();
+        return List.copyOf(history);
+    }
+
+    /** Time of the first start of work (FS-01 T-02), which ends the response time, or null if work has not started. */
+    public Instant getWorkStartedAt() {
+        return history.stream()
+                .filter(e -> e.fromStatus() == Status.ASSIGNED && e.toStatus() == Status.IN_PROGRESS)
+                .map(AuditEntry::occurredAt)
+                .findFirst()
+                .orElse(null);
+    }
+
+    private void record(Instant at, AuditAction action, UUID actorId, Status from, Object oldValue, Object newValue,
+            String note) {
+        history.add(new AuditEntry(at, action, actorId, from, status, text(oldValue), text(newValue), note));
+    }
+
+    private static String text(Object value) {
+        return value == null ? null : value.toString();
     }
 
     public UUID getId() {
@@ -198,9 +227,10 @@ public class Ticket {
         }
 
         if (priority == Priority.CRITICAL && newPriority != Priority.CRITICAL && campusWideOutage) {
-            campusWideOutage = false;
-            campusWideOutageSetById = actor.id();
-            campusWideOutageSetAt = at;
+            changeOutageFlag(false, actor, at);
+        }
+        if (priority != newPriority) {
+            record(at, AuditAction.PRIORITY_CHANGED, actor.id(), status, priority, newPriority, null);
         }
         priority = newPriority;
         prioritySetById = actor.id();
@@ -230,6 +260,13 @@ public class Ticket {
         }
         if (!outage && priority != Priority.CRITICAL) {
             return;
+        }
+        changeOutageFlag(outage, actor, at);
+    }
+
+    private void changeOutageFlag(boolean outage, UserAccount actor, Instant at) {
+        if (campusWideOutage != outage) {
+            record(at, AuditAction.CAMPUS_WIDE_OUTAGE_CHANGED, actor.id(), status, campusWideOutage, outage, null);
         }
         campusWideOutage = outage;
         campusWideOutageSetById = actor.id();
@@ -297,7 +334,7 @@ public class Ticket {
         if (target == Status.RESOLVED || target == Status.CANCELLED) {
             throw new InvalidTransitionException("E-03", target + " needs a note or reason");
         }
-        moveTo(target, at);
+        moveTo(target, actor.id(), null, at);
     }
 
     /**
@@ -313,7 +350,7 @@ public class Ticket {
         }
         resolutionNote = note.trim();
         resolvedAt = at;
-        moveTo(Status.RESOLVED, at);
+        moveTo(Status.RESOLVED, actor.id(), resolutionNote, at);
     }
 
     /**
@@ -329,7 +366,7 @@ public class Ticket {
         if (status != Status.RESOLVED || now.isBefore(resolvedAt.plus(CONFIRMATION_PERIOD))) {
             return false;
         }
-        moveTo(Status.CLOSED, now);
+        moveTo(Status.CLOSED, null, "Closed automatically after 7 days without confirmation", now);
         return true;
     }
 
@@ -351,7 +388,7 @@ public class Ticket {
         cancellationReason = reason == CancellationReason.OTHER
                 ? reason.getLabel() + ": " + explanation.trim()
                 : reason.getLabel();
-        moveTo(Status.CANCELLED, at);
+        moveTo(Status.CANCELLED, actor.id(), cancellationReason, at);
     }
 
     private static void requireActorAndTime(UserAccount actor, Instant at) {
@@ -380,9 +417,11 @@ public class Ticket {
         }
     }
 
-    private void moveTo(Status target, Instant at) {
+    private void moveTo(Status target, UUID actorId, String note, Instant at) {
+        Status from = status;
         status = target;
         statusChangedAt = at;
+        record(at, AuditAction.STATUS_CHANGED, actorId, from, null, null, note);
     }
 
     private boolean isInvolved(UserAccount actor) {
@@ -461,10 +500,13 @@ public class Ticket {
             throw new InvalidTicketException("reason", "a technician must give a reason to reassign");
         }
 
+        Status from = status;
         if (!reassignment) {
             status = Status.ASSIGNED;
             statusChangedAt = at;
         }
+        record(at, reassignment ? AuditAction.REASSIGNED : AuditAction.ASSIGNED, actor.id(), from,
+                assigneeId, assignee.id(), note);
         assigneeId = assignee.id();
         assignedById = actor.id();
         assignedAt = at;

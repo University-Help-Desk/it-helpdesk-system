@@ -9,6 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import edu.university.helpdesk.domain.InvalidTicketException;
 import edu.university.helpdesk.domain.Ticket;
+import edu.university.helpdesk.persistence.TicketAuditEntity;
+import edu.university.helpdesk.persistence.TicketAuditRepository;
 import edu.university.helpdesk.persistence.TicketEntity;
 import edu.university.helpdesk.persistence.TicketRepository;
 import edu.university.helpdesk.persistence.UserEntity;
@@ -25,14 +27,17 @@ public class TicketCreationService {
 
     private final TicketRepository ticketRepository;
     private final UserRepository userRepository;
+    private final TicketAuditRepository auditRepository;
     private final Clock clock;
 
     public TicketCreationService(
             TicketRepository ticketRepository,
             UserRepository userRepository,
+            TicketAuditRepository auditRepository,
             Clock clock) {
         this.ticketRepository = ticketRepository;
         this.userRepository = userRepository;
+        this.auditRepository = auditRepository;
         this.clock = clock;
     }
 
@@ -64,7 +69,9 @@ public class TicketCreationService {
                 .orElseGet(() -> userRepository.save(
                         new UserEntity(UUID.randomUUID(), actor.username(), actor.role())));
 
+        ticket.submitFor(requester.getId());
         ticketRepository.save(TicketEntity.newTicket(ticket, requester.getId()));
+        ticket.getHistory().forEach(entry -> auditRepository.save(TicketAuditEntity.of(ticket.getId(), entry)));
         return ticket;
     }
 }
