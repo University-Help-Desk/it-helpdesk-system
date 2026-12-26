@@ -6,5 +6,8 @@ Chain: elicitation/feedback → UR → SR/NFR → specification → issue → PR
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | SR-04 | 1.0 | ELI-01 F-04, F-05; ELI-02 F-05; DEC-013 | UR-02 | DT-01 R7–R9; FS-02 R-06, R-07 | #24 | #113 | `TicketPriorityAndClassificationTest` | – | – | – | – | Domain rule implemented; no service or page uses it yet |
 | SR-05 | 1.0 | ELI-01 F-08..F-11; ELI-02 F-09 | UR-04, UR-05 | FS-01 | #27 | #86, #105, #109 | TDD-03; `TicketLifecycleTest`, `TransitionTableTest`, `TicketOwnershipTest` | – | AT-02 (planned, #39) | – | – | Domain rules implemented; no service or page uses them yet |
+| SR-07 | 1.0 | ELI-01 F-14; REV-01-10 | UR-04 | FS-01 T-06 | #28 | #121 | `TicketResolutionTest` | – | – | – | – | Domain rule implemented; no service or page uses it yet |
+| SR-10 | 1.0 | ELI-01 F-09; REV-01-01 | UR-05 | FS-01 T-07 | #28 | #121 | `TicketResolutionTest` | – | – | – | – | Domain rule implemented; no service or page uses it yet |
+| SR-12 | 1.0 | ELI-01 F-11; REV-01-08 | UR-05 | FS-01 T-09 | #28 | #121 | `TicketResolutionTest` | – | – | – | – | Domain rule implemented; no service or page uses it yet |
 | SR-13 | 1.0 | ELI-01 F-06, F-07; ELI-02 F-06, F-07; DEC-014 | UR-06 | FS-02 R-01–R-03, R-06–R-08 | #31 | #120 | TDD-04b; `BusinessTimeDeadlineTest`, `SlaStateTest` | – | AT-03 (planned, #39) | – | – | Domain rule implemented; pause (R-04) and reopen (R-09) follow in #122; no service or page uses it yet |
 | SR-14 | 1.0 | ELI-01 F-13; ELI-02 F-17 | UR-06 | FS-02 §4; DT-01 R1, R3–R6 | #31 | #120 | TDD-04, TDD-04c; `ResponseDeadlineTest`, `SlaStateTest` | – | AT-03 (planned, #39) | – | – | Domain rule v1.0 implemented; changes to v1.1 with CHG-01 (#32); no service or page uses it yet |

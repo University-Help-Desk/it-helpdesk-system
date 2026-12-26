@@ -30,7 +30,7 @@ class TicketOwnershipTest {
     void assigneeMayResolve() {
         Ticket ticket = inProgressByTechA();
 
-        ticket.changeStatus(Status.RESOLVED, TECH_A);
+        ticket.resolve("Access point replaced", TECH_A, NOW);
 
         assertEquals(Status.RESOLVED, ticket.getStatus());
     }
@@ -41,7 +41,7 @@ class TicketOwnershipTest {
         ticket.assign(MANAGER, TECH_B, null, NOW);
 
         assertRejected("E-02", ticket, Status.RESOLVED, TECH_A);
-        ticket.changeStatus(Status.RESOLVED, TECH_B);
+        ticket.resolve("Access point replaced", TECH_B, NOW);
         assertEquals(Status.RESOLVED, ticket.getStatus());
     }
 
@@ -50,17 +50,17 @@ class TicketOwnershipTest {
         Ticket ticket = openTicket();
 
         assertRejected("E-02", ticket, Status.CANCELLED, OTHER_REQUESTER);
-        ticket.changeStatus(Status.CANCELLED, OWNER);
+        ticket.cancel(CancellationReason.NO_LONGER_NEEDED, null, OWNER, NOW);
         assertEquals(Status.CANCELLED, ticket.getStatus());
     }
 
     @Test
     void onlyTheOwnerMayConfirmAResolvedTicket() {
         Ticket ticket = inProgressByTechA();
-        ticket.changeStatus(Status.RESOLVED, TECH_A);
+        ticket.resolve("Access point replaced", TECH_A, NOW);
 
         assertRejected("E-02", ticket, Status.CLOSED, OTHER_REQUESTER);
-        ticket.changeStatus(Status.CLOSED, OWNER);
+        ticket.changeStatus(Status.CLOSED, OWNER, NOW);
         assertEquals(Status.CLOSED, ticket.getStatus());
     }
 
@@ -68,9 +68,9 @@ class TicketOwnershipTest {
     void ownerAndManagerMayReopenButNotAnotherRequester() {
         for (UserAccount permitted : new UserAccount[] {OWNER, MANAGER}) {
             Ticket ticket = inProgressByTechA();
-            ticket.changeStatus(Status.RESOLVED, TECH_A);
+            ticket.resolve("Access point replaced", TECH_A, NOW);
             assertRejected("E-02", ticket, Status.ASSIGNED, OTHER_REQUESTER);
-            ticket.changeStatus(Status.ASSIGNED, permitted);
+            ticket.changeStatus(Status.ASSIGNED, permitted, NOW);
             assertEquals(Status.ASSIGNED, ticket.getStatus());
         }
     }
@@ -97,7 +97,7 @@ class TicketOwnershipTest {
     void openTicketIsAssignedOnlyThroughAssign() {
         Ticket ticket = openTicket();
 
-        assertThrows(InvalidTicketException.class, () -> ticket.changeStatus(Status.ASSIGNED, MANAGER));
+        assertThrows(InvalidTicketException.class, () -> ticket.changeStatus(Status.ASSIGNED, MANAGER, NOW));
         assertEquals(Status.OPEN, ticket.getStatus());
     }
 
@@ -105,7 +105,7 @@ class TicketOwnershipTest {
     void missingActorOrRequesterIsRejected() {
         Ticket ticket = openTicket();
 
-        assertThrows(InvalidTicketException.class, () -> ticket.changeStatus(Status.CANCELLED, (UserAccount) null));
+        assertThrows(InvalidTicketException.class, () -> ticket.changeStatus(Status.CANCELLED, null, NOW));
         assertEquals(Status.OPEN, ticket.getStatus());
         assertThrows(InvalidTicketException.class, () -> Ticket.create("No Wi-Fi", "No connection",
                 Category.NETWORK_WIFI, RequestType.INCIDENT, "Library", false, NOW, null));
@@ -114,7 +114,7 @@ class TicketOwnershipTest {
     private static void assertRejected(String code, Ticket ticket, Status target, UserAccount actor) {
         Status before = ticket.getStatus();
         InvalidTransitionException ex = assertThrows(InvalidTransitionException.class,
-                () -> ticket.changeStatus(target, actor));
+                () -> ticket.changeStatus(target, actor, NOW));
         assertEquals(code, ex.getCode());
         assertEquals(before, ticket.getStatus());
     }
@@ -127,7 +127,7 @@ class TicketOwnershipTest {
     private static Ticket inProgressByTechA() {
         Ticket ticket = openTicket();
         ticket.assign(MANAGER, TECH_A, null, NOW);
-        ticket.changeStatus(Status.IN_PROGRESS, TECH_A);
+        ticket.changeStatus(Status.IN_PROGRESS, TECH_A, NOW);
         return ticket;
     }
 }

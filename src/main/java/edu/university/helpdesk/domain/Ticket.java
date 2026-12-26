@@ -1,11 +1,15 @@
 package edu.university.helpdesk.domain;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
 
 public class Ticket {
 
     public static final String REMOTE_LOCATION = "Remote / Online";
+
+    /** SR-10: 7 calendar days. Turkey has no clock changes, so this equals 7 x 24 hours. */
+    private static final Duration CONFIRMATION_PERIOD = Duration.ofDays(7);
 
     private UUID id;
     private String title;
@@ -24,6 +28,9 @@ public class Ticket {
     private Instant createdAt;
     private Instant statusChangedAt;
     private int reopenCount;
+    private Instant resolvedAt;
+    private String resolutionNote;
+    private String cancellationReason;
     private UUID requesterId;
     private UUID assigneeId;
     private UUID assignedById;
@@ -264,7 +271,93 @@ public class Ticket {
         return reopenCount;
     }
 
-    public void changeStatus(Status target, Role actorRole) {
+    /** Table and role check only, without ownership or time. Package-private: used by the methods below and tests. */
+    void changeStatus(Status target, Role actorRole) {
+        requirePermitted(target, actorRole);
+        status = target;
+    }
+
+    /**
+     * Status change by a known user (SR-05, FS-01 section 2): the role must be permitted, a technician must be
+     * the assignee and a requester must own the ticket. On failure the ticket is left unchanged.
+     * Transitions that need more data have their own method: {@link #assign}, {@link #resolve}, {@link #cancel}.
+     */
+    public void changeStatus(Status target, UserAccount actor, Instant at) {
+        requireActorAndTime(actor, at);
+        if (status == Status.OPEN && target == Status.ASSIGNED) {
+            throw new InvalidTicketException("assignee", "use assign() to assign an open ticket");
+        }
+        requirePermitted(target, actor);
+        if (target == Status.RESOLVED || target == Status.CANCELLED) {
+            throw new InvalidTransitionException("E-03", target + " needs a note or reason");
+        }
+        moveTo(target, at);
+    }
+
+    /**
+     * Marks the ticket as resolved (SR-07, FS-01 T-06). Only the assignee, and only with a resolution note.
+     *
+     * @throws InvalidTransitionException E-01, E-02, or E-03 if the note is missing or blank
+     */
+    public void resolve(String note, UserAccount actor, Instant at) {
+        requireActorAndTime(actor, at);
+        requirePermitted(Status.RESOLVED, actor);
+        if (note == null || note.isBlank()) {
+            throw new InvalidTransitionException("E-03", "a resolution note is required");
+        }
+        resolutionNote = note.trim();
+        resolvedAt = at;
+        moveTo(Status.RESOLVED, at);
+    }
+
+    /**
+     * Closes a resolved ticket that its requester has not confirmed for 7 calendar days (SR-10, FS-01 T-07).
+     * Called by the system timer, so there is no actor.
+     *
+     * @return true if the ticket was closed, false if it is not due
+     */
+    public boolean closeIfUnconfirmed(Instant now) {
+        if (now == null) {
+            throw new InvalidTicketException("at", "at must not be null");
+        }
+        if (status != Status.RESOLVED || now.isBefore(resolvedAt.plus(CONFIRMATION_PERIOD))) {
+            return false;
+        }
+        moveTo(Status.CLOSED, now);
+        return true;
+    }
+
+    /**
+     * Cancels the ticket on behalf of its requester (SR-12, FS-01 T-09).
+     *
+     * @param explanation required for {@link CancellationReason#OTHER}, ignored for the other reasons
+     * @throws InvalidTransitionException E-01, E-02, or E-03 if the reason or the explanation is missing
+     */
+    public void cancel(CancellationReason reason, String explanation, UserAccount actor, Instant at) {
+        requireActorAndTime(actor, at);
+        requirePermitted(Status.CANCELLED, actor);
+        if (reason == null) {
+            throw new InvalidTransitionException("E-03", "a cancellation reason is required");
+        }
+        if (reason == CancellationReason.OTHER && (explanation == null || explanation.isBlank())) {
+            throw new InvalidTransitionException("E-03", "the reason \"Other\" needs an explanation");
+        }
+        cancellationReason = reason == CancellationReason.OTHER
+                ? reason.getLabel() + ": " + explanation.trim()
+                : reason.getLabel();
+        moveTo(Status.CANCELLED, at);
+    }
+
+    private static void requireActorAndTime(UserAccount actor, Instant at) {
+        if (actor == null) {
+            throw new InvalidTicketException("actor", "actor must not be null");
+        }
+        if (at == null) {
+            throw new InvalidTicketException("at", "at must not be null");
+        }
+    }
+
+    private void requirePermitted(Status target, Role actorRole) {
         if (!TransitionRules.isAllowed(status, target)) {
             throw new InvalidTransitionException("E-01", "transition from " + status + " to " + target + " is not allowed");
         }
@@ -272,25 +365,18 @@ public class Ticket {
             throw new InvalidTransitionException("E-02",
                     "role " + actorRole + " may not change " + status + " to " + target);
         }
-        status = target;
     }
 
-    /**
-     * Status change by a known user (SR-05, FS-01 section 2): the role must be permitted, a technician must be
-     * the assignee and a requester must own the ticket. On failure the ticket is left unchanged.
-     * Open to Assigned needs an assignee, so it goes through {@link #assign}.
-     */
-    public void changeStatus(Status target, UserAccount actor) {
-        if (actor == null) {
-            throw new InvalidTicketException("actor", "actor must not be null");
-        }
-        if (status == Status.OPEN && target == Status.ASSIGNED) {
-            throw new InvalidTicketException("assignee", "use assign() to assign an open ticket");
-        }
-        if (TransitionRules.isAllowed(status, target) && !(actor.active() && isInvolved(actor))) {
+    private void requirePermitted(Status target, UserAccount actor) {
+        requirePermitted(target, actor.role());
+        if (!actor.active() || !isInvolved(actor)) {
             throw new InvalidTransitionException("E-02", "actor is not the assignee or requester of this ticket");
         }
-        changeStatus(target, actor.role());
+    }
+
+    private void moveTo(Status target, Instant at) {
+        status = target;
+        statusChangedAt = at;
     }
 
     private boolean isInvolved(UserAccount actor) {
@@ -299,6 +385,19 @@ public class Ticket {
             case TECHNICIAN -> actor.id().equals(assigneeId);
             case REQUESTER -> actor.id().equals(requesterId);
         };
+    }
+
+    /** Time of the last resolution, or null if the ticket was never resolved. */
+    public Instant getResolvedAt() {
+        return resolvedAt;
+    }
+
+    public String getResolutionNote() {
+        return resolutionNote;
+    }
+
+    public String getCancellationReason() {
+        return cancellationReason;
     }
 
     public UUID getRequesterId() {

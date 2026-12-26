@@ -210,7 +210,7 @@ class TicketPriorityAndClassificationTest {
     @Test
     void reopenedTicketAllowsPriorityChangeAgain() {
         Ticket ticket = ticketIn(Status.RESOLVED);
-        ticket.changeStatus(Status.ASSIGNED, MANAGER);
+        ticket.changeStatus(Status.ASSIGNED, MANAGER, UPDATED_AT);
 
         ticket.changePriority(Priority.HIGH, MANAGER, UPDATED_AT);
 
