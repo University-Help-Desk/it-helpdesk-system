@@ -100,6 +100,32 @@ the `tickets` table has no column for it yet.
 `DemoDataIntegrationTests` loads the file into PostgreSQL in every CI run, so a new migration that breaks the
 demo data is found there.
 
+## Health check, smoke test and logs (BL-51, #51)
+
+`GET /actuator/health` includes the database connection. It returns HTTP 200 with `UP`, or HTTP 503 with `DOWN`
+within about 5 seconds when the database is not reachable. Only the status is shown, not the details.
+
+The smoke test checks a running application: health, sign-in and the creation of one ticket.
+
+```bash
+scripts/smoke-test.sh                          # http://localhost:8080
+scripts/smoke-test.sh http://test-host:8080    # another environment
+```
+
+It needs `bash` and `curl` (Windows: Git Bash), signs in as the seed user `requester1` (`SMOKE_USER` and
+`SMOKE_PASSWORD` replace it) and creates one ticket with the title `Smoke test <UTC time>` on each run. It ends
+with exit code 0, or with 1 and the request ID to search for in the log.
+
+Every request has a request ID. It is returned in the `X-Request-Id` header and written in square brackets in
+each log line of the request. A ticket creation also logs the ticket ID:
+
+```bash
+docker compose logs app | grep <request-id or ticket-id>
+```
+
+The log lines of the application contain IDs, method, path, status, duration, the name of a rejected field and
+the error type. They do not contain passwords, tokens, user names, query strings or the text of a ticket.
+
 ## Run with Docker Compose (BL-47, #46)
 
 Alternative to the `docker run` path above: Compose starts the database and the application together; no host PostgreSQL or JDK is needed. Requires Docker with the Compose plugin (`docker compose version`). JDK and Maven are not needed:
