@@ -47,8 +47,8 @@ Dependencies point inwards: `web → application → domain ← persistence`; `s
 
 ## 4. Runtime view (short)
 
-*Change status:* page → `web` checks format → `TicketService.changeStatus(ticketId, actor, target, data)` →
-loads ticket → domain rule checks role, guard and time (FS-01) → on success the ticket and an audit entry are
+*Change status:* page → `web` checks format → `TicketService` with the ticket id and the version the user saw →
+loads ticket, rejects an older version (ADR-003) → domain rule checks role, guard and time (FS-01) → on success the ticket and an audit entry are
 saved in one transaction; on failure nothing is saved and an error code is returned to the page.
 
 Sequence diagrams for create ticket (SD-1) and a failure path (SD-2) are in #17.
