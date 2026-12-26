@@ -13,6 +13,9 @@ public class Ticket {
     /** SR-10: 7 calendar days. Turkey has no clock changes, so this equals 7 x 24 hours. */
     private static final Duration CONFIRMATION_PERIOD = Duration.ofDays(7);
 
+    /** SR-11: a ticket can be reopened at most twice. */
+    private static final int MAX_REOPENS = 2;
+
     private UUID id;
     private String title;
     private String description;
@@ -367,10 +370,18 @@ public class Ticket {
 
     /**
      * Reopens a resolved or closed ticket back to {@code ASSIGNED} (SR-11, FS-01 T-08, TDD-05).
-     * RED stub: limit and time-window guards are added in the GREEN / REFACTOR steps.
+     * At most {@link #MAX_REOPENS} times. The time window (E-04) follows in the next step.
+     *
+     * @throws InvalidTransitionException E-01, E-02, or E-05 if the reopen limit is reached
      */
     public void reopen(UserAccount actor, Instant at) {
+        requireActorAndTime(actor, at);
+        requirePermitted(Status.ASSIGNED, actor);
+        if (reopenCount >= MAX_REOPENS) {
+            throw new InvalidTransitionException("E-05", "the ticket was already reopened " + MAX_REOPENS + " times");
+        }
         changeStatus(Status.ASSIGNED, actor, at);
+        reopenCount++;
     }
 
     /**
