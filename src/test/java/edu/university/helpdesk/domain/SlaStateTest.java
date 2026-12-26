@@ -71,6 +71,30 @@ class SlaStateTest {
                 clockAt("2027-01-09T05:00:01").instant(), CALENDAR));
     }
 
+    /** FS-02 R-07, A-11: the state follows the new deadline, so a lower priority can clear Overdue. */
+    @Test
+    void loweringThePriorityCanClearOverdue() {
+        Instant submitted = at("2027-01-04T10:00");
+        Instant now = clockAt("2027-01-04T11:05:00").instant();
+
+        assertEquals(SlaState.OVERDUE,
+                SlaRules.responseState(Priority.HIGH, false, submitted, null, now, CALENDAR));
+        assertEquals(SlaState.ON_TRACK,
+                SlaRules.responseState(Priority.LOW, false, submitted, null, now, CALENDAR));
+    }
+
+    /** FS-02 R-08: clearing the outage flag counts business time again. */
+    @Test
+    void clearingTheOutageFlagCanClearOverdue() {
+        Instant submitted = at("2027-01-09T03:00");
+        Instant now = clockAt("2027-01-09T05:00:01").instant();
+
+        assertEquals(SlaState.OVERDUE,
+                SlaRules.resolutionState(Priority.CRITICAL, true, submitted, null, now, CALENDAR));
+        assertEquals(SlaState.ON_TRACK,
+                SlaRules.resolutionState(Priority.CRITICAL, false, submitted, null, now, CALENDAR));
+    }
+
     /** FS-02 E-10: a current time before the submission is a data error. */
     @Test
     void currentTimeBeforeSubmissionIsRejected() {
