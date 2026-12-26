@@ -39,11 +39,6 @@ class SecurityConfig {
     }
 
     @Bean
-    UserDirectory userDirectory() {
-        return SeedUserDirectory.fromClasspath();
-    }
-
-    @Bean
     UserDetailsService userDetailsService(UserDirectory directory) {
         return username -> directory.findByUsername(username)
             .map(account -> User.withUsername(account.username())
