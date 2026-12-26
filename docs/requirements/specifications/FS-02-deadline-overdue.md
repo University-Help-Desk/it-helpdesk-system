@@ -26,7 +26,7 @@ FS-01 says which transitions pause, resume or stop the SLA clock. FS-02 says how
 | Pre-condition | The ticket exists. For deadlines to be calculated, its priority is not `Unset`. |
 | Post-condition (success) | Deadlines and states are returned; the ticket's status and priority are not changed. When a state changes (e.g. `On track` → `Warning` → `Overdue`), one audit entry is written. |
 | Post-condition (failure) | Nothing is changed; an error with one reason code is returned. |
-| Side effects | `Warning`: in-app warning to the assignee. `Overdue`: ticket highlighted in red on the manager dashboard, counted as overdue, in-app alert to the IT Manager. Priority and assignee are **never** changed automatically (F-13). |
+| Side effects | `Warning`: in-app warning to the assignee. `Overdue`: ticket highlighted in red on the manager dashboard, counted as overdue, in-app alert to the IT Manager; from `SR-14` v1.1 (`CHG-01`, #115 / #32), running overdue tickets also auto-escalate priority by +1 level at most once per ticket (`High → Critical` keeps `campusWideOutage = false`, `SYSTEM` audit entry). Assignee is never changed automatically (F-13). |
 
 ## 2. SLA targets
 
@@ -61,7 +61,7 @@ Source: ELI-01 Q-04 / F-06.
 |---|---|---|
 | `On track` | used business time < 80 % of the target | – |
 | `Warning` | used business time ≥ 80 % of the target and `now` ≤ deadline | In-app warning to the assignee; if the ticket has no assignee, to the IT Manager *(A-15)* |
-| `Overdue` | `now` > deadline (strictly after; at the deadline itself the ticket is **not** overdue) *(A-16)* | Red highlight and overdue count on the manager dashboard; in-app alert to the IT Manager (AS-03); no automatic change of priority, assignee or status (F-13, AS-05) |
+| `Overdue` | `now` > deadline (strictly after; at the deadline itself the ticket is **not** overdue) *(A-16)* | Red highlight and overdue count on the manager dashboard; in-app alert to the IT Manager (AS-03); from `SR-14` v1.1 (`CHG-01` #115 / #32), running tickets auto-escalate priority +1 level at most once per ticket (`campusWideOutage` stays `false` on `High → Critical`, `SYSTEM` audit entry); assignee and status unchanged |
 
 The 80 % warning applies to both the response and the resolution deadline *(A-15)*. A ticket is "overdue" on the dashboard if at least one of its two deadlines is `Overdue`.
 
