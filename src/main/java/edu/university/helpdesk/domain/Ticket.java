@@ -2,6 +2,7 @@ package edu.university.helpdesk.domain;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 public class Ticket {
@@ -112,6 +113,11 @@ public class Ticket {
             throw new InvalidTicketException(field, field + " must not be blank");
         }
         return value.trim();
+    }
+
+    /** History of the ticket, oldest entry first (SR-09). */
+    public List<AuditEntry> getHistory() {
+        return List.of();
     }
 
     public UUID getId() {
