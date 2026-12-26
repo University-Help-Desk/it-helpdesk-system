@@ -9,3 +9,4 @@ Chain: elicitation/feedback → UR → SR/NFR → specification → issue → PR
 | SR-07 | 1.0 | ELI-01 F-14; REV-01-10 | UR-04 | FS-01 T-06 | #28 | #121 | `TicketResolutionTest` | – | – | – | – | Domain rule implemented; no service or page uses it yet |
 | SR-10 | 1.0 | ELI-01 F-09; REV-01-01 | UR-05 | FS-01 T-07 | #28 | #121 | `TicketResolutionTest` | – | – | – | – | Domain rule implemented; no service or page uses it yet |
 | SR-12 | 1.0 | ELI-01 F-11; REV-01-08 | UR-05 | FS-01 T-09 | #28 | #121 | `TicketResolutionTest` | – | – | – | – | Domain rule implemented; no service or page uses it yet |
+| SR-09 | 1.0 | ELI-02 F-05, F-13, C-11 | UR-01 | FS-01 (outputs); DT-01 R10, R11, R13 | #30 | #123 | `TicketHistoryTest`, `TicketCreationServiceTest` | `TicketAuditIntegrationTests` | – | – | – | Domain rule and storage implemented; only ticket creation stores history so far |
