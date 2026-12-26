@@ -125,7 +125,7 @@ Dates are in January 2027; 1 Jan 2027 (Friday) is a public holiday. All cases us
 | Rule | Interview finding | Candidate (ELI-01) | Planned tests |
 |---|---|---|---|
 | Section 2, R-01 … R-03 | F-06, F-07 | C-12 | TDD-04 (#31) |
-| R-04 | F-08 | C-12 | TDD-04 (#31) |
+| R-04 | F-08 | C-12 | follow-up of #31 (needs the status times of #30) |
 | R-05, R-09 | F-08, F-10 | C-12 | to be planned |
 | R-06, R-07 | F-05 | C-04, C-05 | to be planned |
 | R-08 | F-06 (UQ-06) | C-12 | TDD-04 (#31) |
