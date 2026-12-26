@@ -1,13 +1,16 @@
 package edu.university.helpdesk.persistence;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
+import edu.university.helpdesk.domain.AuditEntry;
 import edu.university.helpdesk.domain.Category;
 import edu.university.helpdesk.domain.Priority;
 import edu.university.helpdesk.domain.RequestType;
 import edu.university.helpdesk.domain.Status;
 import edu.university.helpdesk.domain.Ticket;
+import edu.university.helpdesk.domain.TicketState;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -52,6 +55,9 @@ public class TicketEntity {
     @Column(nullable = false, length = 10)
     private Priority priority;
 
+    @Column(name = "campus_wide_outage", nullable = false)
+    private boolean campusWideOutage;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)
     private Status status;
@@ -95,17 +101,34 @@ public class TicketEntity {
         entity.id = ticket.getId();
         entity.title = ticket.getTitle();
         entity.description = ticket.getDescription();
-        entity.category = ticket.getCategory();
-        entity.requestType = ticket.getRequestType();
         entity.location = ticket.getLocation();
         entity.blocksWorkflow = ticket.isBlocksWorkflow();
-        entity.priority = ticket.getPriority();
-        entity.status = ticket.getStatus();
         entity.requesterId = requesterId;
         entity.createdAt = ticket.getCreatedAt();
-        entity.statusChangedAt = ticket.getStatusChangedAt();
-        entity.reopenCount = ticket.getReopenCount();
+        entity.update(ticket);
         return entity;
+    }
+
+    /** Copies the values that an action can change (#126). Hibernate raises {@code version} when it saves them. */
+    public void update(Ticket ticket) {
+        category = ticket.getCategory();
+        requestType = ticket.getRequestType();
+        priority = ticket.getPriority();
+        campusWideOutage = ticket.isCampusWideOutage();
+        status = ticket.getStatus();
+        assigneeId = ticket.getAssigneeId();
+        statusChangedAt = ticket.getStatusChangedAt();
+        resolvedAt = ticket.getResolvedAt();
+        reopenCount = ticket.getReopenCount();
+        resolutionNote = ticket.getResolutionNote();
+        cancellationReason = ticket.getCancellationReason();
+    }
+
+    /** Restores the domain ticket with the given history, oldest entry first (#126). */
+    public Ticket toTicket(List<AuditEntry> history) {
+        return Ticket.restore(new TicketState(id, title, description, category, requestType, location, blocksWorkflow,
+                priority, campusWideOutage, status, requesterId, assigneeId, createdAt, statusChangedAt, resolvedAt,
+                reopenCount, resolutionNote, cancellationReason), history);
     }
 
     public UUID getId() {
@@ -138,6 +161,10 @@ public class TicketEntity {
 
     public Priority getPriority() {
         return priority;
+    }
+
+    public boolean isCampusWideOutage() {
+        return campusWideOutage;
     }
 
     public Status getStatus() {
