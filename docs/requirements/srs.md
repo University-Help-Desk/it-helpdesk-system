@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Version | 1.3 |
-| Date | 2026-12-25 |
+| Version | 1.4 |
+| Date | 2026-12-26 |
 | Work item | #13 (BL-13) · course ID CC-20 |
 | Authors | Rıdvan Şevki Karslı (structure and chapters 1, 2, 3, 6, 7, 9); content from the requirements baseline of Ahmet Murat Akarsu (#7) |
 | Status | Baseline v1.0 is **Approved** as of 2026-12-23 following validation in #11 ([REV-01](reviews/REV-01.md) with the simulated client, [REV-02](reviews/REV-02.md) with the independent reviewer): `UR-01` … `UR-07`, `SR-01` … `SR-16`, `NFR-01` … `NFR-05` and `ODR-01` … `ODR-04` are `Approved`; `SR-17` is `Deferred (v2)`. |
@@ -78,9 +78,7 @@ Taken from [proposal §5–6](proposal.md):
 ### 2.3 Out of scope
 Listed in [proposal §7](proposal.md): automatic diagnosis or AI classification, asset management, real
 notification services, enterprise identity providers, multi-tenancy, paid hosting and complex reporting.
-Secondary dashboard analytics are lower priority (`SR-17`, `Should`). **Automatic priority escalation** is
-excluded from baseline v1.0 on purpose (`ELI-01 AS-05`, `F-13`; the decision `DEC-009` is still open) and reserved for the planned course
-change request (#32).
+Secondary dashboard analytics are lower priority (`SR-17`, `Deferred (v2)`). **Automatic priority escalation** was excluded from baseline v1.0 (`ELI-01 AS-05`, `F-13`) and subsequently approved via `CHG-01` (#115, `CF-01`, `DEC-009` Accepted) and implemented in `#32` (`SR-14` v1.1).
 
 ### 2.4 Feasibility
 - **Time and team:** four members, active window 8 Dec 2026 – 1 Jan 2027 with checkpoints CP1–CP6 (`DEC-001`, `RISK-01`). The scope is limited to the six capabilities above, and extras are deferred first ([risk register](../process/risk-register.md), `RISK-01`).
@@ -117,7 +115,7 @@ Efe, and is marked as such everywhere (`DEC-011`).
 | SLA clock | Measures time against the deadlines; paused while the ticket waits for the requester | `SR-08` |
 | Warning | Ticket has used at least 80 % of its response or resolution target | `SR-14` |
 | Overdue | The deadline has passed (`now` is strictly after the deadline); highlighted for the manager | `SR-14`, `FS-02 A-16` |
-| Escalation | Raising attention to an overdue ticket. In baseline v1.0 it is manual; automatic priority escalation is reserved for change request #32 | `ELI-01 AS-05`, `F-13` (`DEC-009` open) |
+| Escalation | Raising attention to an overdue ticket. Manual in baseline v1.0; from `SR-14` v1.1 (`CHG-01` #115 / #32, `CF-01`), running overdue tickets auto-escalate priority +1 level at most once per ticket (`campusWideOutage` stays `false`) with a `SYSTEM` audit entry | `CHG-01`, `DEC-009` (Accepted), `SR-14` v1.1 |
 | Audit entry | Unchangeable record of one assignment, status or priority change with actor, time and note | `SR-09` |
 | Clock | Injected time source (`java.time.Clock`) so that time rules are testable | [ADR-002](../architecture/adr/ADR-002-injectable-clock.md) |
 | Simulated client | A role-player (Efe) who stands in for the university IT manager; his statements are not evidence from a real organization | `DEC-011` |
@@ -215,6 +213,7 @@ Seven unresolved questions `UQ-01` … `UQ-07` (reopen window basis, calendar or
 | 1.1 | 2026-12-23 | §9.2: the instructor accepted a compressed schedule for Kanban teams (`DEC-001`); no requirement changed | #1 |
 | 1.2 | 2026-12-23 | Chapter 2 links the new scope document (deferred features, feasibility, open scope points) | #6 |
 | 1.3 | 2026-12-25 | Status row updated to Baseline v1.0 Approved (`SR-17` Deferred to v2) after validation reviews `REV-01` and `REV-02` | #11 |
+| 1.4 | 2026-12-26 | Updated §2.3 and §3.2 Glossary for approved and implemented `CHG-01` (`SR-14` v1.1 priority-based automatic escalation) | #115, #32 |
 
 Requirement changes after baseline v1.0 are recorded in the [requirements change log](change-log.md), with
 old and new versions of the affected requirements. The [traceability matrix](traceability-matrix.md) links requirements to issues, pull requests and tests.
