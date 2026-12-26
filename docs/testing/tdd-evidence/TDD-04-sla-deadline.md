@@ -52,7 +52,8 @@ Times in the output are UTC (Istanbul time minus 3 hours).
 
 - The refactoring of TDD-04c removed `isResponseOverdue` from the first cycle, because it did not know business time.
   The three tests of the first cycle keep their times and now check `responseState`.
-- Two tests were added after the cycles and passed at once: lowering the priority (R-07) and clearing the outage flag
-  (R-08) can clear `Overdue`. They need no extra code, because the state is always calculated from the current values.
+- Three tests were added after the cycles and passed at once: lowering the priority (R-07), clearing the outage flag
+  (R-08) and lowering a Critical outage ticket (DT-01 R10, added after the review of PR #120) can clear `Overdue`. They
+  need no extra code, because the state is always calculated from the current values.
 - Not implemented yet: the pause while a ticket is `Waiting for Requester` (SR-08, FS-02 R-04, DT-01 R2) and the
-  continued clock after a reopen (FS-02 R-09). Both need the times of the status changes, which are not stored yet (#30).
+  continued clock after a reopen (FS-02 R-09). Both need the times of the status changes, which are not stored yet (#30). This work is tracked in #122.

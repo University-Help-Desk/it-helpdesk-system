@@ -38,7 +38,7 @@ Rules are listed so that each combination matches exactly one rule.
 | Rule | C1 Priority | C2 Deadline state | C3 Ticket status | Action | Source | Planned test |
 |---|---|---|---|---|---|---|
 | R1 | any | any | finished | No action; the deadline keeps `Met` or `Breached` from the stop time. Finished work is never overdue | FS-02 R-05 | TC-DT-01: `SlaStateTest` (#31) |
-| R2 | any | any | paused | No action; state frozen while waiting for the requester. Only a manual change in part B (R7, R10, R11) can change the state during the pause | FS-02 R-04, F-08 | TC-DT-02 (follow-up of #31, needs the status times of #30) |
+| R2 | any | any | paused | No action; state frozen while waiting for the requester. Only a manual change in part B (R7, R10, R11) can change the state during the pause | FS-02 R-04, F-08 | TC-DT-02 (#122) |
 | R3 | `Unset` | – (no deadline yet) | running | No action; state `Not started`, shown as untriaged | FS-02 R-06, F-05 | TC-DT-03: `SlaStateTest` (#31) |
 | R4 | `Low` / `Medium` / `High` / `Critical` | before 80 % | running | No action; state `On track` | FS-02 §4 | TC-DT-04: `SlaStateTest` (#31) |
 | R5 | `Low` / `Medium` / `High` / `Critical` | from 80 % up to and including the deadline | running | Show warning | FS-02 §4, A-15, A-16 | TC-DT-05, TC-DT-06: `SlaStateTest` (#31) |
@@ -55,7 +55,7 @@ or R6 applies depending on the deadline state. Each combination therefore matche
 
 | Rule | Action requested | C1 Priority (before the change) | C3 Ticket status | C4 Actor | Action | Source | Planned test |
 |---|---|---|---|---|---|---|---|
-| R7 | Set or change priority (except the case in R10) | any | running or paused | authorised | Accept and recalculate; the SLA state follows the new deadline (can go from `Overdue` back to `On track`). While paused, the new target is evaluated using only the active time accrued before the pause, and the ticket stays paused *(A-19)* | FS-02 R-04, R-06, R-07; SR-04 | `TicketPriorityAndClassificationTest` (#24); TC-DT-17: `SlaStateTest` (#31) for SLA recalculation |
+| R7 | Set or change priority (except the case in R10) | any | running or paused | authorised | Accept and recalculate; the SLA state follows the new deadline (can go from `Overdue` back to `On track`). While paused, the new target is evaluated using only the active time accrued before the pause, and the ticket stays paused *(A-19)* | FS-02 R-04, R-06, R-07; SR-04 | `TicketPriorityAndClassificationTest` (#24); TC-DT-17: `SlaStateTest` (#31) for SLA recalculation of a running ticket; paused ticket: #122 |
 | R8 | Set or change priority | any | any | not authorised | Reject (`E-02` in domain / HTTP 403 in web); ticket unchanged | SR-04, C-05 | `TicketPriorityAndClassificationTest` (#24); web auth (#25) |
 | R9 | Set or change priority | any | finished | authorised | Reject (`E-01`); ticket unchanged *(A-18)* | A-18 | `TicketPriorityAndClassificationTest` (#24) |
 | R10 | Lower priority from `Critical` to another value | `Critical` with `campusWideOutage` | running or paused | authorised | Accept; `campusWideOutage` is cleared automatically, then recalculate *(A-17)* | A-17; PR #84 review note | `TicketPriorityAndClassificationTest` (#24); TC-DT-12: `SlaStateTest` (#31) for SLA recalculation |

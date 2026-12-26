@@ -9,6 +9,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Set;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -95,6 +96,24 @@ class SlaStateTest {
                 SlaRules.resolutionState(Priority.CRITICAL, false, submitted, null, now, CALENDAR));
     }
 
+    /** DT-01 R10 (TC-DT-12): lowering a Critical ticket clears the outage flag, so business time counts again. */
+    @Test
+    void loweringACriticalOutageTicketCanClearOverdue() {
+        Instant submitted = at("2027-01-09T03:00");
+        Instant now = clockAt("2027-01-09T05:00:01").instant();
+        UserAccount manager = new UserAccount(UUID.randomUUID(), Role.MANAGER, true);
+        Ticket ticket = Ticket.create("Campus network down", "No connection in any building",
+                Category.NETWORK_WIFI, RequestType.INCIDENT, "Main campus", true, submitted, UUID.randomUUID());
+        ticket.changePriority(Priority.CRITICAL, manager, submitted);
+        ticket.setCampusWideOutage(true, manager, submitted);
+
+        assertEquals(SlaState.OVERDUE, resolutionStateOf(ticket, now));
+
+        ticket.changePriority(Priority.HIGH, manager, now);
+
+        assertEquals(SlaState.ON_TRACK, resolutionStateOf(ticket, now));
+    }
+
     /** FS-02 E-10: a current time before the submission is a data error. */
     @Test
     void currentTimeBeforeSubmissionIsRejected() {
@@ -103,6 +122,11 @@ class SlaStateTest {
                         clockAt("2027-01-04T09:59:59").instant(), CALENDAR));
 
         assertEquals("now", ex.getField());
+    }
+
+    private static SlaState resolutionStateOf(Ticket ticket, Instant now) {
+        return SlaRules.resolutionState(ticket.getPriority(), ticket.isCampusWideOutage(), ticket.getCreatedAt(),
+                null, now, CALENDAR);
     }
 
     private static Clock clockAt(String istanbulTime) {
