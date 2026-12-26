@@ -45,9 +45,9 @@ INSERT INTO tickets (id, title, description, category, request_type, location, b
      '00000000-0000-4000-8000-0000000000a1', '00000000-0000-4000-8000-0000000000b1',
      now() - interval '9 days', now() - interval '8 days 20 hours', NULL,
      0, NULL, NULL),
-    ('00000000-0000-4000-8000-000000000006', 'No network in the computer lab',
-     'None of the lab computers has a connection.',
-     'NETWORK_WIFI', 'INCIDENT', 'Computer lab 3', TRUE, 'CRITICAL', 'IN_PROGRESS',
+    ('00000000-0000-4000-8000-000000000006', 'No network on the whole campus',
+     'No building has a connection.',
+     'NETWORK_WIFI', 'INCIDENT', 'Whole campus', TRUE, 'CRITICAL', 'IN_PROGRESS',
      '00000000-0000-4000-8000-0000000000a2', '00000000-0000-4000-8000-0000000000b2',
      now() - interval '7 days', now() - interval '6 days 23 hours 30 minutes', NULL,
      0, NULL, NULL),
@@ -88,6 +88,9 @@ INSERT INTO tickets (id, title, description, category, request_type, location, b
      now() - interval '3 days', now() - interval '2 days 23 hours', NULL,
      0, NULL, 'Opened by mistake');
 
+-- Ticket 6 is a campus-wide outage, so its deadlines count 24/7 (FS-02 R-08).
+UPDATE tickets SET campus_wide_outage = TRUE WHERE id = '00000000-0000-4000-8000-000000000006';
+
 -- One entry for every action, oldest first, in the form that the Ticket class writes (SR-09).
 INSERT INTO ticket_audit (ticket_id, occurred_at, action, from_status, to_status, old_value, new_value, note,
                           actor_type, actor_id) VALUES
@@ -109,6 +112,7 @@ INSERT INTO ticket_audit (ticket_id, occurred_at, action, from_status, to_status
     ('00000000-0000-4000-8000-000000000005', now() - interval '8 days 20 hours', 'STATUS_CHANGED', 'ASSIGNED', 'IN_PROGRESS', NULL, NULL, NULL, 'USER', '00000000-0000-4000-8000-0000000000b1'),
     ('00000000-0000-4000-8000-000000000006', now() - interval '7 days', 'CREATED', NULL, 'OPEN', NULL, NULL, NULL, 'USER', '00000000-0000-4000-8000-0000000000a2'),
     ('00000000-0000-4000-8000-000000000006', now() - interval '6 days 23 hours 55 minutes', 'PRIORITY_CHANGED', 'OPEN', 'OPEN', 'UNSET', 'CRITICAL', NULL, 'USER', '00000000-0000-4000-8000-0000000000c1'),
+    ('00000000-0000-4000-8000-000000000006', now() - interval '6 days 23 hours 54 minutes', 'CAMPUS_WIDE_OUTAGE_CHANGED', 'OPEN', 'OPEN', 'false', 'true', NULL, 'USER', '00000000-0000-4000-8000-0000000000c1'),
     ('00000000-0000-4000-8000-000000000006', now() - interval '6 days 23 hours 50 minutes', 'ASSIGNED', 'OPEN', 'ASSIGNED', NULL, '00000000-0000-4000-8000-0000000000b2', NULL, 'USER', '00000000-0000-4000-8000-0000000000c1'),
     ('00000000-0000-4000-8000-000000000006', now() - interval '6 days 23 hours 30 minutes', 'STATUS_CHANGED', 'ASSIGNED', 'IN_PROGRESS', NULL, NULL, NULL, 'USER', '00000000-0000-4000-8000-0000000000b2'),
     ('00000000-0000-4000-8000-000000000007', now() - interval '2 days', 'CREATED', NULL, 'OPEN', NULL, NULL, NULL, 'USER', '00000000-0000-4000-8000-0000000000a1'),

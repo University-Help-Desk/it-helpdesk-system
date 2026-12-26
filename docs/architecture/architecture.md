@@ -66,5 +66,5 @@ Related earlier decisions: DEC-006 (stack), DEC-007 (Thymeleaf instead of a sepa
 ## 6. Open points
 
 - Login users come from a seed file and are not yet linked to `users.id` in the database (#108); DEC-008 is still to be confirmed by the team.
-- Whether SLA targets and the business-hour calendar are configuration or database data (ELI-01 F-06).
+- Whether the SLA targets become configuration or database data (ELI-01 F-06); today they are in `SlaRules`. The public holidays are configuration (`helpdesk.public-holidays`, FS-02 A-13).
 - Escalation design depends on DEC-009 (course change challenge).
