@@ -405,6 +405,7 @@ public class Ticket {
      * Status change by a known user (SR-05, FS-01 section 2): the role must be permitted, a technician must be
      * the assignee and a requester must own the ticket. On failure the ticket is left unchanged.
      * Transitions that need more data have their own method: {@link #assign}, {@link #resolve}, {@link #cancel}.
+     * A change back to {@code ASSIGNED} is a {@link #reopen}, with its limit and time window.
      */
     public void changeStatus(Status target, UserAccount actor, Instant at) {
         requireActorAndTime(actor, at);
@@ -414,6 +415,10 @@ public class Ticket {
         requirePermitted(target, actor);
         if (target == Status.RESOLVED || target == Status.CANCELLED) {
             throw new InvalidTransitionException("E-03", target + " needs a note or reason");
+        }
+        if (target == Status.ASSIGNED) {
+            reopen(actor, at);
+            return;
         }
         moveTo(target, actor.id(), null, at);
     }
@@ -432,7 +437,7 @@ public class Ticket {
         }
         requirePermitted(Status.ASSIGNED, actor);
         ReopenRules.requireReopenable(reopenCount, status == Status.CLOSED ? statusChangedAt : null, at);
-        changeStatus(Status.ASSIGNED, actor, at);
+        moveTo(Status.ASSIGNED, actor.id(), null, at);
         reopenCount++;
     }
 
