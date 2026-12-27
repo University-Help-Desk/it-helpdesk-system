@@ -6,7 +6,7 @@ import java.util.UUID;
 
 import org.springframework.data.repository.Repository;
 
-import edu.university.helpdesk.domain.Status;
+import edu.university.helpdesk.domain.AuditAction;
 
 /**
  * BL-30 (#30) / SR-09: access to the {@code ticket_audit} table. Offers adding and reading only,
@@ -18,7 +18,6 @@ public interface TicketAuditRepository extends Repository<TicketAuditEntity, Lon
 
     List<TicketAuditEntity> findByTicketIdOrderByIdAsc(UUID ticketId);
 
-    /** BL-33 (#33): all entries of one status change for the given tickets, oldest first. */
-    List<TicketAuditEntity> findByTicketIdInAndFromStatusAndToStatusOrderByIdAsc(
-            Collection<UUID> ticketIds, Status fromStatus, Status toStatus);
+    /** #33, #122: all entries of one kind for the given tickets, oldest first. */
+    List<TicketAuditEntity> findByTicketIdInAndActionOrderByIdAsc(Collection<UUID> ticketIds, AuditAction action);
 }
