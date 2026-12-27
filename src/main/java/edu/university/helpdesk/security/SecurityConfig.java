@@ -26,6 +26,7 @@ class SecurityConfig {
                 .requestMatchers("/", "/login", "/error", "/actuator/**").permitAll()
                 .requestMatchers("/css/**", "/js/**", "/images/**", "/favicon.ico").permitAll()
                 .requestMatchers("/staff/**").hasAnyRole(Role.TECHNICIAN.name(), Role.MANAGER.name())
+                .requestMatchers("/manager/**").hasRole(Role.MANAGER.name())
                 .anyRequest().authenticated())
             .formLogin(form -> form.loginPage("/login").defaultSuccessUrl("/tickets", true).permitAll())
             .logout(logout -> logout.logoutSuccessUrl("/login?logout"));

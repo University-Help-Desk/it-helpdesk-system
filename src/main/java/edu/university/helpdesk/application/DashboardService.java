@@ -2,18 +2,21 @@ package edu.university.helpdesk.application;
 
 import java.time.Clock;
 import java.time.Instant;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import edu.university.helpdesk.domain.AuditAction;
+import edu.university.helpdesk.domain.AuditEntry;
 import edu.university.helpdesk.domain.BusinessCalendar;
 import edu.university.helpdesk.domain.DashboardCounts;
 import edu.university.helpdesk.domain.Role;
+import edu.university.helpdesk.domain.SlaStop;
 import edu.university.helpdesk.domain.Status;
 import edu.university.helpdesk.domain.TicketFacts;
 import edu.university.helpdesk.persistence.TicketAuditEntity;
@@ -52,22 +55,31 @@ public class DashboardService {
         Instant now = clock.instant();
         List<TicketEntity> rows = tickets.findByStatusInOrResolvedAtGreaterThanEqual(
                 DashboardCounts.OPEN_STATUSES, calendar.startOfWeek(now));
-        Map<UUID, Instant> workStarted = firstStartOfWork(rows.stream().map(TicketEntity::getId).toList());
+        Map<UUID, List<AuditEntry>> statusChanges = statusChanges(rows.stream().map(TicketEntity::getId).toList());
         List<TicketFacts> facts = rows.stream()
-                .map(row -> new TicketFacts(row.getStatus(), row.getPriority(), row.isCampusWideOutage(),
-                        row.getAssigneeId(), row.getCreatedAt(), row.getStatusChangedAt(),
-                        workStarted.get(row.getId()), row.getResolvedAt()))
+                .map(row -> facts(row, statusChanges.getOrDefault(row.getId(), List.of())))
                 .toList();
         return DashboardCounts.of(facts, now, calendar);
     }
 
-    /** First T-02 of every ticket (FS-02 R-05); later starts after a reopen do not count. */
-    private Map<UUID, Instant> firstStartOfWork(List<UUID> ticketIds) {
-        Map<UUID, Instant> first = new HashMap<>();
-        for (TicketAuditEntity row : audit.findByTicketIdInAndFromStatusAndToStatusOrderByIdAsc(
-                ticketIds, Status.ASSIGNED, Status.IN_PROGRESS)) {
-            first.putIfAbsent(row.getTicketId(), row.toEntry().occurredAt());
-        }
-        return first;
+    private static TicketFacts facts(TicketEntity row, List<AuditEntry> statusChanges) {
+        return new TicketFacts(row.getStatus(), row.getPriority(), row.isCampusWideOutage(), row.getAssigneeId(),
+                row.getCreatedAt(), firstStartOfWork(statusChanges), row.getResolvedAt(),
+                SlaStop.fromHistory(statusChanges));
+    }
+
+    private Map<UUID, List<AuditEntry>> statusChanges(List<UUID> ticketIds) {
+        return audit.findByTicketIdInAndActionOrderByIdAsc(ticketIds, AuditAction.STATUS_CHANGED).stream()
+                .collect(Collectors.groupingBy(TicketAuditEntity::getTicketId,
+                        Collectors.mapping(TicketAuditEntity::toEntry, Collectors.toList())));
+    }
+
+    /** First T-02 of the ticket (FS-02 R-05), null if there is none; later starts after a reopen do not count. */
+    private static Instant firstStartOfWork(List<AuditEntry> statusChanges) {
+        return statusChanges.stream()
+                .filter(entry -> entry.fromStatus() == Status.ASSIGNED && entry.toStatus() == Status.IN_PROGRESS)
+                .map(AuditEntry::occurredAt)
+                .findFirst()
+                .orElse(null);
     }
 }
