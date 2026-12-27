@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Manager dashboard - IT Help Desk')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('dashboard')}"></header>
+
+<main class="container">
+	<section class="card">
+		<div class="page-header">
+			<div>
+				<h1>Manager dashboard</h1>
+				<p class="muted" style="margin:0.25rem 0 0;">
+					Live service counts from the ticket database (SR-15).
+				</p>
+			</div>
+			<a th:href="@{/staff/queue}" class="btn btn-primary">Open staff queue</a>
+		</div>
+
+		<div class="kpi-grid" aria-label="Service dashboard counts">
+			<div class="kpi-card" data-metric="open">
+				<div class="kpi-value" th:text="${counts.open()}">0</div>
+				<div class="kpi-label">Open</div>
+			</div>
+			<div class="kpi-card" data-metric="unassigned">
+				<div class="kpi-value" th:text="${counts.unassigned()}">0</div>
+				<div class="kpi-label">Unassigned</div>
+			</div>
+			<div class="kpi-card" th:classappend="${counts.overdue() > 0} ? 'kpi-overdue' : ''" data-metric="overdue">
+				<div class="kpi-value" th:text="${counts.overdue()}">0</div>
+				<div class="kpi-label">Overdue</div>
+			</div>
+			<div class="kpi-card" data-metric="resolved-today">
+				<div class="kpi-value" th:text="${counts.resolvedToday()}">0</div>
+				<div class="kpi-label">Resolved today</div>
+			</div>
+			<div class="kpi-card" data-metric="resolved-week">
+				<div class="kpi-value" th:text="${counts.resolvedThisWeek()}">0</div>
+				<div class="kpi-label">Resolved this week</div>
+			</div>
+		</div>
+	</section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

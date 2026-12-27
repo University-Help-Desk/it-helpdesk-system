@@ -28,9 +28,4 @@ class ProtectedPagesController {
 		return "tickets";
 	}
 
-	@GetMapping("/staff/queue")
-	String staffQueue() {
-		return "staff-queue";
-	}
-
 }

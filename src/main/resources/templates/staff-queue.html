@@ -5,13 +5,217 @@
 <header th:replace="~{fragments/layout :: header('staff')}"></header>
 
 <main class="container">
-	<section class="card">
-		<div class="page-header">
-			<h1>Staff queue</h1>
-		</div>
-		<p class="muted">Signed in as <strong th:text="${username}">user</strong> (<span th:text="${role}">ROLE</span>).</p>
-		<p>Technician queue actions and manager dashboard views are implemented in #36.</p>
-	</section>
+	<div th:if="${actionSuccess != null}" class="alert alert-success" role="status" th:text="${actionSuccess}">Done</div>
+	<div th:if="${actionError != null}" class="alert alert-error" role="alert" th:text="${actionError}">Error</div>
+
+	<!-- TECHNICIAN VIEW -->
+	<th:block th:if="${role != null and role.name() == 'TECHNICIAN'}">
+		<section class="card" style="margin-bottom: 1.5rem;">
+			<div class="page-header">
+				<div>
+					<h1>My assigned tickets</h1>
+					<p class="muted" style="margin:0.25rem 0 0;">
+						Signed in as <strong th:text="${username}">tech1</strong> (<span th:text="${role}">TECHNICIAN</span>).
+						Only actions permitted in each ticket's current status are shown.
+					</p>
+				</div>
+			</div>
+
+			<div th:if="${#lists.isEmpty(assignedTickets)}" class="empty-state">
+				<p>No tickets are currently assigned to you.</p>
+			</div>
+
+			<div th:if="${!#lists.isEmpty(assignedTickets)}" class="table-wrap">
+				<table class="ticket-table" aria-label="My assigned tickets">
+					<thead>
+					<tr>
+						<th>Title</th>
+						<th>Category</th>
+						<th>Priority</th>
+						<th>Status</th>
+						<th>Permitted actions</th>
+					</tr>
+					</thead>
+					<tbody>
+					<tr th:each="ticket : ${assignedTickets}">
+						<td>
+							<strong th:text="${ticket.title}">Title</strong><br>
+							<small class="muted" th:text="${ticket.location}">Location</small>
+						</td>
+						<td th:text="${ticket.category}">CATEGORY</td>
+						<td><span class="badge" th:text="${ticket.priority}">UNSET</span></td>
+						<td><span class="badge badge-open" th:text="${ticket.status}">ASSIGNED</span></td>
+						<td>
+							<div class="action-stack">
+								<!-- ASSIGNED -> Start work (T-02) -->
+								<form th:if="${ticket.status.name() == 'ASSIGNED'}"
+								      th:action="@{/staff/tickets/{id}/status(id=${ticket.id})}" method="post" class="inline-form">
+									<input type="hidden" name="version" th:value="${ticket.version}">
+									<input type="hidden" name="target" value="IN_PROGRESS">
+									<button type="submit" class="btn btn-primary btn-sm">Start work</button>
+								</form>
+
+								<!-- IN_PROGRESS -> Ask requester (T-03) and Resolve with note (T-06) -->
+								<form th:if="${ticket.status.name() == 'IN_PROGRESS'}"
+								      th:action="@{/staff/tickets/{id}/status(id=${ticket.id})}" method="post" class="inline-form">
+									<input type="hidden" name="version" th:value="${ticket.version}">
+									<input type="hidden" name="target" value="WAITING_FOR_REQUESTER">
+									<button type="submit" class="btn btn-secondary btn-sm">Ask requester</button>
+								</form>
+								<form th:if="${ticket.status.name() == 'IN_PROGRESS'}"
+								      th:action="@{/staff/tickets/{id}/resolve(id=${ticket.id})}" method="post" class="inline-form">
+									<input type="hidden" name="version" th:value="${ticket.version}">
+									<input type="text" name="note" class="inline-input" placeholder="Resolution note" required>
+									<button type="submit" class="btn btn-primary btn-sm">Resolve</button>
+								</form>
+
+								<!-- WAITING_FOR_REQUESTER -> Resume work (T-04) -->
+								<form th:if="${ticket.status.name() == 'WAITING_FOR_REQUESTER'}"
+								      th:action="@{/staff/tickets/{id}/status(id=${ticket.id})}" method="post" class="inline-form">
+									<input type="hidden" name="version" th:value="${ticket.version}">
+									<input type="hidden" name="target" value="IN_PROGRESS">
+									<button type="submit" class="btn btn-primary btn-sm">Resume work</button>
+								</form>
+
+								<!-- Active (ASSIGNED, IN_PROGRESS, WAITING_FOR_REQUESTER): Priority & Reassign -->
+								<th:block th:if="${ticket.status.name() == 'ASSIGNED' or ticket.status.name() == 'IN_PROGRESS' or ticket.status.name() == 'WAITING_FOR_REQUESTER'}">
+									<form th:action="@{/staff/tickets/{id}/priority(id=${ticket.id})}" method="post" class="inline-form">
+										<input type="hidden" name="version" th:value="${ticket.version}">
+										<select name="priority" class="inline-input" aria-label="Priority">
+											<option th:each="p : ${assignablePriorities}" th:value="${p.name()}" th:text="${p.name()}"
+											        th:selected="${p == ticket.priority}">MEDIUM</option>
+										</select>
+										<button type="submit" class="btn btn-secondary btn-sm">Set priority</button>
+									</form>
+									<form th:action="@{/staff/tickets/{id}/assign(id=${ticket.id})}" method="post" class="inline-form">
+										<input type="hidden" name="version" th:value="${ticket.version}">
+										<select name="technician" class="inline-input" aria-label="Reassign technician">
+											<option th:each="tech : ${technicians}" th:value="${tech}" th:text="${tech}">tech2</option>
+										</select>
+										<input type="text" name="reason" class="inline-input" placeholder="Handover reason" required>
+										<button type="submit" class="btn btn-secondary btn-sm">Reassign</button>
+									</form>
+								</th:block>
+
+								<!-- Finished (RESOLVED, CLOSED, CANCELLED): no actions -->
+								<span th:if="${ticket.status.name() == 'RESOLVED' or ticket.status.name() == 'CLOSED' or ticket.status.name() == 'CANCELLED'}"
+								      class="muted">No actions available</span>
+							</div>
+						</td>
+					</tr>
+					</tbody>
+				</table>
+			</div>
+		</section>
+
+		<section class="card">
+			<div class="page-header">
+				<h2 style="margin:0; font-size:1.25rem;">Unassigned open tickets</h2>
+			</div>
+
+			<div th:if="${#lists.isEmpty(unassignedTickets)}" class="empty-state">
+				<p>There are no unassigned open tickets.</p>
+			</div>
+
+			<div th:if="${!#lists.isEmpty(unassignedTickets)}" class="table-wrap">
+				<table class="ticket-table" aria-label="Unassigned open tickets">
+					<thead>
+					<tr>
+						<th>Title</th>
+						<th>Category</th>
+						<th>Priority</th>
+						<th>Actions</th>
+					</tr>
+					</thead>
+					<tbody>
+					<tr th:each="ticket : ${unassignedTickets}">
+						<td>
+							<strong th:text="${ticket.title}">Title</strong><br>
+							<small class="muted" th:text="${ticket.location}">Location</small>
+						</td>
+						<td th:text="${ticket.category}">CATEGORY</td>
+						<td><span class="badge" th:text="${ticket.priority}">UNSET</span></td>
+						<td>
+							<div class="action-stack">
+								<form th:action="@{/staff/tickets/{id}/assign(id=${ticket.id})}" method="post" class="inline-form">
+									<input type="hidden" name="version" th:value="${ticket.version}">
+									<input type="hidden" name="technician" th:value="${username}">
+									<button type="submit" class="btn btn-primary btn-sm">Claim ticket</button>
+								</form>
+							</div>
+						</td>
+					</tr>
+					</tbody>
+				</table>
+			</div>
+		</section>
+	</th:block>
+
+	<!-- MANAGER VIEW -->
+	<th:block th:if="${role != null and role.name() == 'MANAGER'}">
+		<section class="card">
+			<div class="page-header">
+				<div>
+					<h1>Staff queue</h1>
+					<p class="muted" style="margin:0.25rem 0 0;">
+						Signed in as <strong th:text="${username}">manager1</strong> (<span th:text="${role}">MANAGER</span>).
+					</p>
+				</div>
+				<a th:href="@{/manager/dashboard}" class="btn btn-primary">Manager dashboard</a>
+			</div>
+
+			<div th:if="${#lists.isEmpty(allTickets)}" class="empty-state">
+				<p>No tickets have been submitted yet.</p>
+			</div>
+
+			<div th:if="${!#lists.isEmpty(allTickets)}" class="table-wrap">
+				<table class="ticket-table" aria-label="All tickets">
+					<thead>
+					<tr>
+						<th>Title</th>
+						<th>Category</th>
+						<th>Priority</th>
+						<th>Status</th>
+						<th>Manager actions</th>
+					</tr>
+					</thead>
+					<tbody>
+					<tr th:each="ticket : ${allTickets}">
+						<td>
+							<strong th:text="${ticket.title}">Title</strong><br>
+							<small class="muted" th:text="${ticket.location}">Location</small>
+						</td>
+						<td th:text="${ticket.category}">CATEGORY</td>
+						<td><span class="badge" th:text="${ticket.priority}">UNSET</span></td>
+						<td><span class="badge badge-open" th:text="${ticket.status}">OPEN</span></td>
+						<td>
+							<div class="action-stack"
+							     th:if="${ticket.status.name() == 'OPEN' or ticket.status.name() == 'ASSIGNED' or ticket.status.name() == 'IN_PROGRESS' or ticket.status.name() == 'WAITING_FOR_REQUESTER'}">
+								<form th:action="@{/staff/tickets/{id}/assign(id=${ticket.id})}" method="post" class="inline-form">
+									<input type="hidden" name="version" th:value="${ticket.version}">
+									<select name="technician" class="inline-input" aria-label="Assign technician">
+										<option th:each="tech : ${technicians}" th:value="${tech}" th:text="${tech}">tech1</option>
+									</select>
+									<button type="submit" class="btn btn-primary btn-sm">Assign</button>
+								</form>
+								<form th:action="@{/staff/tickets/{id}/priority(id=${ticket.id})}" method="post" class="inline-form">
+									<input type="hidden" name="version" th:value="${ticket.version}">
+									<select name="priority" class="inline-input" aria-label="Set priority">
+										<option th:each="p : ${assignablePriorities}" th:value="${p.name()}" th:text="${p.name()}"
+										        th:selected="${p == ticket.priority}">MEDIUM</option>
+									</select>
+									<button type="submit" class="btn btn-secondary btn-sm">Set priority</button>
+								</form>
+							</div>
+							<span th:if="${ticket.status.name() == 'RESOLVED' or ticket.status.name() == 'CLOSED' or ticket.status.name() == 'CANCELLED'}"
+							      class="muted">No actions available</span>
+						</td>
+					</tr>
+					</tbody>
+				</table>
+			</div>
+		</section>
+	</th:block>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
