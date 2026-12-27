@@ -4,6 +4,8 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +26,8 @@ import edu.university.helpdesk.persistence.UserRepository;
  */
 @Service
 public class TicketCreationService {
+
+    private static final Logger log = LoggerFactory.getLogger(TicketCreationService.class);
 
     private final TicketRepository ticketRepository;
     private final UserRepository userRepository;
@@ -72,6 +76,9 @@ public class TicketCreationService {
         ticket.submitFor(requester.getId());
         ticketRepository.save(TicketEntity.newTicket(ticket, requester.getId()));
         ticket.getHistory().forEach(entry -> auditRepository.save(TicketAuditEntity.of(ticket.getId(), entry)));
+        // Safe logging (#51): IDs and fixed values only; never the title, the description or the user name.
+        log.info("ticket created ticketId={} category={} requestType={}", ticket.getId(), command.category(),
+                command.requestType());
         return ticket;
     }
 }
