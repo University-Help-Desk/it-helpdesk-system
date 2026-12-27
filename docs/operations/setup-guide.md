@@ -18,8 +18,9 @@ cd it-helpdesk-system
 ./mvnw verify          # Windows: mvnw.cmd verify
 ```
 
-`verify` compiles the code and runs all automated tests. Test reports are written to
-`target/surefire-reports/`.
+`verify` compiles the code and runs all automated tests. Unit tests run first (reports in
+`target/surefire-reports/`), then the integration tests with Failsafe (`*IntegrationTests` and `*IT0?Tests`,
+reports in `target/failsafe-reports/`).
 
 Docker must be running: every Spring test starts its own PostgreSQL 17 container (Testcontainers)
 and Flyway applies the migrations in `src/main/resources/db/migration/` to it. The tests need no

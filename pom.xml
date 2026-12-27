@@ -112,6 +112,31 @@
 
 	<build>
 		<plugins>
+			<!--
+				BL-37 (#38) / CC-31: integration tests (*IntegrationTests, *IT0?Tests) run with Failsafe in the
+				integration-test phase of "mvnw verify"; all other tests stay with Surefire. Both use real PostgreSQL
+				through Testcontainers where they need a database.
+			-->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<excludes>
+						<exclude>**/*IntegrationTests.java</exclude>
+						<exclude>**/*IT0?Tests.java</exclude>
+					</excludes>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-failsafe-plugin</artifactId>
+				<configuration>
+					<includes>
+						<include>**/*IntegrationTests.java</include>
+						<include>**/*IT0?Tests.java</include>
+					</includes>
+				</configuration>
+			</plugin>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
