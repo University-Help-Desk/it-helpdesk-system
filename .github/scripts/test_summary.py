@@ -37,6 +37,9 @@ print(f"**{passed} passed**, {totals['failures']} failed, {totals['errors']} err
 print("| | Test class | Tests | Failures | Errors | Skipped |")
 print("|---|---|---|---|---|---|")
 print("\n".join(rows))
+for d in report_dirs:
+    if not glob.glob(os.path.join(d, "TEST-*.xml")):
+        print(f"\n⚠️ No reports in `{os.path.basename(os.path.normpath(d))}`: these tests did not run.")
 if failed:
     print("\n### Failing tests\n")
     print("\n".join(failed))
