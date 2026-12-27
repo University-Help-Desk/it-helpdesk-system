@@ -405,6 +405,7 @@ public class Ticket {
      * Status change by a known user (SR-05, FS-01 section 2): the role must be permitted, a technician must be
      * the assignee and a requester must own the ticket. On failure the ticket is left unchanged.
      * Transitions that need more data have their own method: {@link #assign}, {@link #resolve}, {@link #cancel}.
+     * A change back to {@code ASSIGNED} is a {@link #reopen}, with its limit and time window.
      */
     public void changeStatus(Status target, UserAccount actor, Instant at) {
         requireActorAndTime(actor, at);
@@ -415,7 +416,29 @@ public class Ticket {
         if (target == Status.RESOLVED || target == Status.CANCELLED) {
             throw new InvalidTransitionException("E-03", target + " needs a note or reason");
         }
+        if (target == Status.ASSIGNED) {
+            reopen(actor, at);
+            return;
+        }
         moveTo(target, actor.id(), null, at);
+    }
+
+    /**
+     * Reopens a resolved or closed ticket back to {@code ASSIGNED} (SR-11, FS-01 T-08, TDD-05).
+     * At most twice, and a closed ticket only until the end of the 7th calendar day after its closing
+     * ({@link ReopenRules}). The previous technician stays assigned.
+     *
+     * @throws InvalidTransitionException E-01, E-02, E-04 if the time is over, or E-05 if the limit is reached
+     */
+    public void reopen(UserAccount actor, Instant at) {
+        requireActorAndTime(actor, at);
+        if (status == Status.OPEN) {
+            throw new InvalidTransitionException("E-01", "an open ticket cannot be reopened");
+        }
+        requirePermitted(Status.ASSIGNED, actor);
+        ReopenRules.requireReopenable(reopenCount, status == Status.CLOSED ? statusChangedAt : null, at);
+        moveTo(Status.ASSIGNED, actor.id(), null, at);
+        reopenCount++;
     }
 
     /**
