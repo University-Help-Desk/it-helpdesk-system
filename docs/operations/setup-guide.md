@@ -49,10 +49,10 @@ To use another port: `SERVER_PORT=8081 ./mvnw spring-boot:run`.
 ## Sign-in and seeded users (BL-25, #25)
 
 Every page except the home page, `/login`, static resources and the Actuator endpoints (`/actuator/**`; only `health` and `info` are exposed) requires sign-in
-(form login). Users are synthetic and come from `src/main/resources/seed/users.csv` (BCrypt hashes,
-no plain-text passwords). All of them share the demo password `helpdesk-demo-only`, which is only
-valid for local development and tests. Login does not read the PostgreSQL `users` table yet: the
-seed file stays the source for now, and a database-backed directory is a follow-up.
+(form login). The accounts are rows of the PostgreSQL `users` table (login name in `name`, BCrypt hash
+in `password_hash`; no plain-text passwords). Flyway `V5__login_accounts.sql` creates the synthetic users
+below. All of them share the demo password `helpdesk-demo-only`, which is only valid for local
+development and tests. A row without a password hash cannot sign in.
 
 | User | Role | May open |
 |---|---|---|
@@ -98,6 +98,32 @@ loading, so the tickets always have the same age.
 
 `DemoDataIntegrationTests` loads the file into PostgreSQL in every CI run, so a new migration that breaks the
 demo data is found there.
+
+## Health check, smoke test and logs (BL-51, #51)
+
+`GET /actuator/health` includes the database connection. It returns HTTP 200 with `UP`, or HTTP 503 with `DOWN`
+within about 5 seconds when the database is not reachable. Only the status is shown, not the details.
+
+The smoke test checks a running application: health, sign-in and the creation of one ticket.
+
+```bash
+scripts/smoke-test.sh                          # http://localhost:8080
+scripts/smoke-test.sh http://test-host:8080    # another environment
+```
+
+It needs `bash` and `curl` (Windows: Git Bash), signs in as the seed user `requester1` (`SMOKE_USER` and
+`SMOKE_PASSWORD` replace it) and creates one ticket with the title `Smoke test <UTC time>` on each run. It ends
+with exit code 0, or with 1 and the request ID to search for in the log.
+
+Every request has a request ID. It is returned in the `X-Request-Id` header and written in square brackets in
+each log line of the request. A ticket creation also logs the ticket ID:
+
+```bash
+docker compose logs app | grep <request-id or ticket-id>
+```
+
+The log lines of the application contain IDs, method, path, status, duration, the name of a rejected field and
+the error type. They do not contain passwords, tokens, user names, query strings or the text of a ticket.
 
 ## Run with Docker Compose (BL-47, #46)
 

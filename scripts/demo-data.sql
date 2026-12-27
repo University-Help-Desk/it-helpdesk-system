@@ -1,16 +1,16 @@
 -- #21 (BL-21): synthetic demo data. Load it with scripts/reset-demo-data.sh (see docs/operations/setup-guide.md).
 -- WARNING: this file first deletes all users, tickets and history entries of the database it runs on.
--- No real people, e-mail addresses or devices. The user names are the sign-in names of seed/users.csv.
+-- No real people, e-mail addresses or devices. The user names are the sign-in accounts of V5__login_accounts.sql.
 -- Times are relative to the moment of loading, so the tickets keep the same age on every run.
 
 TRUNCATE TABLE ticket_audit, tickets, users RESTART IDENTITY;
 
-INSERT INTO users (id, name, role) VALUES
-    ('00000000-0000-4000-8000-0000000000a1', 'requester1', 'REQUESTER'),
-    ('00000000-0000-4000-8000-0000000000a2', 'requester2', 'REQUESTER'),
-    ('00000000-0000-4000-8000-0000000000b1', 'tech1', 'TECHNICIAN'),
-    ('00000000-0000-4000-8000-0000000000b2', 'tech2', 'TECHNICIAN'),
-    ('00000000-0000-4000-8000-0000000000c1', 'manager1', 'MANAGER');
+INSERT INTO users (id, name, role, password_hash) VALUES
+    ('00000000-0000-4000-8000-0000000000a1', 'requester1', 'REQUESTER', '$2y$10$5RrCAZzLmUPcYoHIodPnuuflqbQgTW/PevMlgu4golGab.vXb8VXK'),
+    ('00000000-0000-4000-8000-0000000000a2', 'requester2', 'REQUESTER', '$2y$10$qRw1tpQg9DQvVPFMu3MaE.44OvP9d1rEiBlOk4U9yvJR28VZsDo5S'),
+    ('00000000-0000-4000-8000-0000000000b1', 'tech1', 'TECHNICIAN', '$2y$10$0F2/3QpAEWUS7tFA8st11OcYzT7AFul.Me/bNK2U7joZWj.rOzKoa'),
+    ('00000000-0000-4000-8000-0000000000b2', 'tech2', 'TECHNICIAN', '$2y$10$C6wQ01Zqo8vtaOBaBJutkei4te/FDOgde8W/P65d/MGHMw56odDNO'),
+    ('00000000-0000-4000-8000-0000000000c1', 'manager1', 'MANAGER', '$2y$10$oxNr0hJx2MZXRk/qgeGidur3d/rkDRBLD4PQ4XM6Pr7eslqQNymQ6');
 
 INSERT INTO tickets (id, title, description, category, request_type, location, blocks_workflow, priority, status,
                      requester_id, assignee_id, created_at, status_changed_at, resolved_at,

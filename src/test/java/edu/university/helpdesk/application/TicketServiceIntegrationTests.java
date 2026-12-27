@@ -1,5 +1,6 @@
 package edu.university.helpdesk.application;
 
+import edu.university.helpdesk.TestUsers;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -38,10 +39,10 @@ import edu.university.helpdesk.persistence.TicketRepository;
 @Import(TestcontainersConfiguration.class)
 class TicketServiceIntegrationTests {
 
-    private static final CurrentUser OWNER = new CurrentUser("requester1", Role.REQUESTER);
-    private static final CurrentUser MANAGER = new CurrentUser("manager1", Role.MANAGER);
-    private static final CurrentUser TECH = new CurrentUser("tech1", Role.TECHNICIAN);
-    private static final CurrentUser OTHER_TECH = new CurrentUser("tech2", Role.TECHNICIAN);
+    private static final CurrentUser OWNER = TestUsers.current("requester1", Role.REQUESTER);
+    private static final CurrentUser MANAGER = TestUsers.current("manager1", Role.MANAGER);
+    private static final CurrentUser TECH = TestUsers.current("tech1", Role.TECHNICIAN);
+    private static final CurrentUser OTHER_TECH = TestUsers.current("tech2", Role.TECHNICIAN);
 
     @Autowired
     private TicketCreationService creation;
@@ -72,7 +73,6 @@ class TicketServiceIntegrationTests {
     void removeRows() {
         jdbc.update("DELETE FROM ticket_audit WHERE ticket_id = ?", id);
         jdbc.update("DELETE FROM tickets WHERE id = ?", id);
-        jdbc.update("DELETE FROM users WHERE name IN ('requester1', 'manager1', 'tech1', 'tech2')");
     }
 
     @Test

@@ -24,4 +24,5 @@ Closes #
 - [ ] Behavior matches the acceptance criteria and requirement statement
 - [ ] Tests assert meaningful outcomes (incl. invalid input, boundaries, authorization)
 - [ ] No secrets, real personal data or unrelated changes
+- [ ] New log lines contain IDs and error types only: no passwords, tokens, user names or typed text
 - [ ] CI is green

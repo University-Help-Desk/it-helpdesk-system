@@ -2,6 +2,7 @@ package edu.university.helpdesk.application;
 
 import edu.university.helpdesk.domain.Role;
 import java.util.List;
+import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 /**
@@ -12,15 +13,15 @@ import org.springframework.stereotype.Component;
 @Component
 public class TicketVisibilityPolicy {
 
-    public boolean canView(CurrentUser user, String ticketOwner) {
+    public boolean canView(CurrentUser user, UUID ticketOwnerId) {
         if (user.role() == Role.REQUESTER) {
-            return ticketOwner != null && ticketOwner.equals(user.username());
+            return ticketOwnerId != null && ticketOwnerId.equals(user.id());
         }
         return true;
     }
 
     /** Keeps only the owners (one entry per ticket) whose tickets the user may see. */
-    public List<String> visibleOwners(CurrentUser user, List<String> ticketOwners) {
-        return ticketOwners.stream().filter(owner -> canView(user, owner)).toList();
+    public List<UUID> visibleOwners(CurrentUser user, List<UUID> ticketOwnerIds) {
+        return ticketOwnerIds.stream().filter(owner -> canView(user, owner)).toList();
     }
 }
