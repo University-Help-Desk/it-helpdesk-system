@@ -2,7 +2,6 @@ package edu.university.helpdesk.domain;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -15,13 +14,6 @@ public class Ticket {
 
     /** SR-10: 7 calendar days. Turkey has no clock changes, so this equals 7 x 24 hours. */
     private static final Duration CONFIRMATION_PERIOD = Duration.ofDays(7);
-
-    /** SR-11: a ticket can be reopened at most twice. */
-    private static final int MAX_REOPENS = 2;
-
-    /** SR-11: calendar days after the closing day on which a closed ticket can still be reopened. */
-    private static final int REOPEN_DAYS = 7;
-    private static final ZoneId ISTANBUL = ZoneId.of("Europe/Istanbul");
 
     private UUID id;
     private String title;
@@ -428,8 +420,8 @@ public class Ticket {
 
     /**
      * Reopens a resolved or closed ticket back to {@code ASSIGNED} (SR-11, FS-01 T-08, TDD-05).
-     * At most {@link #MAX_REOPENS} times, and a closed ticket only until the end of the 7th calendar day after
-     * its closing. The previous technician stays assigned.
+     * At most twice, and a closed ticket only until the end of the 7th calendar day after its closing
+     * ({@link ReopenRules}). The previous technician stays assigned.
      *
      * @throws InvalidTransitionException E-01, E-02, E-04 if the time is over, or E-05 if the limit is reached
      */
@@ -439,13 +431,7 @@ public class Ticket {
             throw new InvalidTransitionException("E-01", "an open ticket cannot be reopened");
         }
         requirePermitted(Status.ASSIGNED, actor);
-        if (reopenCount >= MAX_REOPENS) {
-            throw new InvalidTransitionException("E-05", "the ticket was already reopened " + MAX_REOPENS + " times");
-        }
-        if (status == Status.CLOSED && at.atZone(ISTANBUL).toLocalDate()
-                .isAfter(statusChangedAt.atZone(ISTANBUL).toLocalDate().plusDays(REOPEN_DAYS))) {
-            throw new InvalidTransitionException("E-04", "the ticket was closed more than " + REOPEN_DAYS + " days ago");
-        }
+        ReopenRules.requireReopenable(reopenCount, status == Status.CLOSED ? statusChangedAt : null, at);
         changeStatus(Status.ASSIGNED, actor, at);
         reopenCount++;
     }
