@@ -28,6 +28,10 @@ public class UserEntity {
     @Column(nullable = false, length = 20)
     private Role role;
 
+    /** BCrypt hash; {@code null} for a row that cannot sign in. Written by Flyway and the demo data only. */
+    @Column(name = "password_hash", length = 100, insertable = false, updatable = false)
+    private String passwordHash;
+
     protected UserEntity() {
         // for JPA
     }
@@ -48,5 +52,9 @@ public class UserEntity {
 
     public Role getRole() {
         return role;
+    }
+
+    public String getPasswordHash() {
+        return passwordHash;
     }
 }

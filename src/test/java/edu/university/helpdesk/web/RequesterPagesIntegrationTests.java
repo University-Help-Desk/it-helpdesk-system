@@ -1,9 +1,9 @@
 package edu.university.helpdesk.web;
 
+import static edu.university.helpdesk.TestUsers.signedIn;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -43,7 +43,7 @@ class RequesterPagesIntegrationTests {
 
     @Test
     void myTicketsShowsEmptyStateBeforeRequesterSubmitsAnyTicket() throws Exception {
-        mockMvc.perform(get("/tickets").with(user("requester1").roles("REQUESTER")))
+        mockMvc.perform(get("/tickets").with(signedIn("requester1", "REQUESTER")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("tickets"))
                 .andExpect(content().string(containsString("You have not submitted any tickets yet.")))
@@ -53,7 +53,7 @@ class RequesterPagesIntegrationTests {
     @Test
     void myTicketsListsOnlyAuthenticatedRequestersOwnTickets() throws Exception {
         mockMvc.perform(post("/tickets")
-                        .with(user("requester1").roles("REQUESTER"))
+                        .with(signedIn("requester1", "REQUESTER"))
                         .with(csrf())
                         .param("title", "Requester1 printer jam")
                         .param("description", "Paper jam in Library printer.")
@@ -63,7 +63,7 @@ class RequesterPagesIntegrationTests {
                 .andExpect(status().is3xxRedirection());
 
         mockMvc.perform(post("/tickets")
-                        .with(user("requester2").roles("REQUESTER"))
+                        .with(signedIn("requester2", "REQUESTER"))
                         .with(csrf())
                         .param("title", "Requester2 VPN issue")
                         .param("description", "Cannot connect from home.")
@@ -72,12 +72,12 @@ class RequesterPagesIntegrationTests {
                         .param("location", "Remote / Online"))
                 .andExpect(status().is3xxRedirection());
 
-        mockMvc.perform(get("/tickets").with(user("requester1").roles("REQUESTER")))
+        mockMvc.perform(get("/tickets").with(signedIn("requester1", "REQUESTER")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Requester1 printer jam")))
                 .andExpect(content().string(not(containsString("Requester2 VPN issue"))));
 
-        mockMvc.perform(get("/tickets").with(user("requester2").roles("REQUESTER")))
+        mockMvc.perform(get("/tickets").with(signedIn("requester2", "REQUESTER")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Requester2 VPN issue")))
                 .andExpect(content().string(not(containsString("Requester1 printer jam"))));
@@ -86,7 +86,7 @@ class RequesterPagesIntegrationTests {
     @Test
     void invalidSubmissionShowsInlineFieldErrorNextToInvalidInput() throws Exception {
         mockMvc.perform(post("/tickets")
-                        .with(user("requester1").roles("REQUESTER"))
+                        .with(signedIn("requester1", "REQUESTER"))
                         .with(csrf())
                         .param("title", "   ")
                         .param("description", "Valid description")
@@ -102,7 +102,7 @@ class RequesterPagesIntegrationTests {
 
     @Test
     void homePageShowsSignOutForSignedInRequesterAndSignInForAnonymousVisitor() throws Exception {
-        mockMvc.perform(get("/").with(user("requester1").roles("REQUESTER")))
+        mockMvc.perform(get("/").with(signedIn("requester1", "REQUESTER")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Sign out")))
                 .andExpect(content().string(containsString("requester1")))
@@ -116,11 +116,11 @@ class RequesterPagesIntegrationTests {
 
     @Test
     void staffNavigationLinkIsVisibleToTechniciansAndManagers() throws Exception {
-        mockMvc.perform(get("/tickets").with(user("tech1").roles("TECHNICIAN")))
+        mockMvc.perform(get("/tickets").with(signedIn("tech1", "TECHNICIAN")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Staff queue")));
 
-        mockMvc.perform(get("/").with(user("manager1").roles("MANAGER")))
+        mockMvc.perform(get("/").with(signedIn("manager1", "MANAGER")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Staff queue")))
                 .andExpect(content().string(containsString("Sign out")));

@@ -1,5 +1,6 @@
 package edu.university.helpdesk.application;
 
+import edu.university.helpdesk.TestUsers;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -42,7 +43,7 @@ class DashboardServiceIT04Tests {
 
     private static final Instant NOW = Instant.parse("2027-01-06T09:00:00Z");
     private static final String MONDAY_10 = "2027-01-04T07:00:00Z";
-    private static final CurrentUser MANAGER = new CurrentUser("manager1", Role.MANAGER);
+    private static final CurrentUser MANAGER = TestUsers.current("manager1", Role.MANAGER);
 
     @Autowired
     private TicketRepository tickets;
@@ -119,7 +120,7 @@ class DashboardServiceIT04Tests {
     @ParameterizedTest
     @EnumSource(value = Role.class, names = "MANAGER", mode = EnumSource.Mode.EXCLUDE)
     void otherRolesAreRejected(Role role) {
-        assertThatThrownBy(() -> service.countsFor(new CurrentUser("other", role)))
+        assertThatThrownBy(() -> service.countsFor(TestUsers.current("other", role)))
                 .isInstanceOf(AccessDeniedException.class);
     }
 

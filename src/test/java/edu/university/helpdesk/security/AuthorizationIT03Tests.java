@@ -1,7 +1,7 @@
 package edu.university.helpdesk.security;
 
+import static edu.university.helpdesk.TestUsers.signedIn;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
@@ -45,26 +45,26 @@ class AuthorizationIT03Tests {
 
 	@Test
 	void requesterIsForbiddenFromStaffQueue() throws Exception {
-		mockMvc.perform(get("/staff/queue").with(user("requester1").roles("REQUESTER")))
+		mockMvc.perform(get("/staff/queue").with(signedIn("requester1", "REQUESTER")))
 			.andExpect(status().isForbidden());
 	}
 
 	@Test
 	void technicianMayOpenStaffQueue() throws Exception {
-		mockMvc.perform(get("/staff/queue").with(user("tech1").roles("TECHNICIAN")))
+		mockMvc.perform(get("/staff/queue").with(signedIn("tech1", "TECHNICIAN")))
 			.andExpect(status().isOk());
 	}
 
 	@Test
 	void managerMayOpenStaffQueue() throws Exception {
-		mockMvc.perform(get("/staff/queue").with(user("manager1").roles("MANAGER")))
+		mockMvc.perform(get("/staff/queue").with(signedIn("manager1", "MANAGER")))
 			.andExpect(status().isOk());
 	}
 
 	@Test
 	void everyRoleMayOpenOwnTicketsPage() throws Exception {
 		for (String role : new String[] {"REQUESTER", "TECHNICIAN", "MANAGER"}) {
-			mockMvc.perform(get("/tickets").with(user("someone").roles(role)))
+			mockMvc.perform(get("/tickets").with(signedIn("someone", role)))
 				.andExpect(status().isOk());
 		}
 	}

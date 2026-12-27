@@ -6,7 +6,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplicat
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -41,10 +40,7 @@ class SecurityConfig {
     @Bean
     UserDetailsService userDetailsService(UserDirectory directory) {
         return username -> directory.findByUsername(username)
-            .map(account -> User.withUsername(account.username())
-                .password(account.passwordHash())
-                .authorities(AuthorityRoleMapping.authorityOf(account.role()))
-                .build())
+            .map(LoginPrincipal::new)
             .orElseThrow(() -> new UsernameNotFoundException("Unknown user"));
     }
 }

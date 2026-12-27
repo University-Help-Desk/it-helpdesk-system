@@ -1,9 +1,9 @@
 package edu.university.helpdesk.web;
 
+import static edu.university.helpdesk.TestUsers.signedIn;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.security.test.web.servlet.response.SecurityMockMvcResultMatchers.authenticated;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -51,7 +51,7 @@ class SafeLoggingIntegrationTests {
                 .andExpect(authenticated().withUsername("requester1"));
 
         MvcResult created = mockMvc.perform(post("/tickets")
-                        .with(user("requester1").roles("REQUESTER"))
+                        .with(signedIn("requester1", "REQUESTER"))
                         .with(csrf())
                         .header(RequestIdFilter.HEADER, "create-req-0002")
                         .param("title", "Zebra-Printer-7731 does not print")
@@ -81,7 +81,7 @@ class SafeLoggingIntegrationTests {
     @Test
     void rejectedSubmissionLogsTheFieldNameButNotTheTypedText(CapturedOutput output) throws Exception {
         mockMvc.perform(post("/tickets")
-                        .with(user("requester1").roles("REQUESTER"))
+                        .with(signedIn("requester1", "REQUESTER"))
                         .with(csrf())
                         .header(RequestIdFilter.HEADER, "reject-req-0003")
                         .param("title", "Zebra-Printer-7731 does not print")

@@ -1,9 +1,0 @@
-# Synthetic seed users for local development and tests only (BL-25, DEC-008). No real people.
-# Format: username,bcrypt-hash,role. All five share the documented demo password
-# "helpdesk-demo-only" (see docs/operations/setup-guide.md). Replace with a database-backed
-# UserDirectory before any real use.
-requester1,$2y$10$5RrCAZzLmUPcYoHIodPnuuflqbQgTW/PevMlgu4golGab.vXb8VXK,REQUESTER
-requester2,$2y$10$qRw1tpQg9DQvVPFMu3MaE.44OvP9d1rEiBlOk4U9yvJR28VZsDo5S,REQUESTER
-tech1,$2y$10$0F2/3QpAEWUS7tFA8st11OcYzT7AFul.Me/bNK2U7joZWj.rOzKoa,TECHNICIAN
-tech2,$2y$10$C6wQ01Zqo8vtaOBaBJutkei4te/FDOgde8W/P65d/MGHMw56odDNO,TECHNICIAN
-manager1,$2y$10$oxNr0hJx2MZXRk/qgeGidur3d/rkDRBLD4PQ4XM6Pr7eslqQNymQ6,MANAGER
