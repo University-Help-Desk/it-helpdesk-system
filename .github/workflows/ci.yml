@@ -36,6 +36,11 @@ jobs:
       - name: Build and run tests
         run: ./mvnw -B -ntp verify
 
+      # BL-46 (#45): a failed test stops the build before the verify phase, so the coverage report is written here.
+      - name: Write coverage report after a failed build
+        if: failure()
+        run: ./mvnw -B -ntp jacoco:report
+
       - name: Publish test summary
         if: always()
         run: python3 .github/scripts/test_summary.py target/surefire-reports target/failsafe-reports >> "$GITHUB_STEP_SUMMARY"

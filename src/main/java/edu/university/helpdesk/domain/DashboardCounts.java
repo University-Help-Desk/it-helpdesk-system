@@ -47,15 +47,13 @@ public record DashboardCounts(
     }
 
     private static boolean isOverdue(TicketFacts ticket, Instant now, BusinessCalendar calendar) {
-        // While the ticket waits for the requester, its state stays as it was before the pause (FS-02 R-04).
-        Instant at = ticket.status() == Status.WAITING_FOR_REQUESTER ? ticket.statusChangedAt() : now;
-        if (at.isBefore(ticket.submittedAt())) {
+        if (now.isBefore(ticket.submittedAt())) {
             return false;
         }
         SlaState response = SlaRules.responseState(ticket.priority(), ticket.campusWideOutage(),
-                ticket.submittedAt(), ticket.workStartedAt(), at, calendar);
+                ticket.submittedAt(), ticket.workStartedAt(), now, calendar);
         SlaState resolution = SlaRules.resolutionState(ticket.priority(), ticket.campusWideOutage(),
-                ticket.submittedAt(), null, at, calendar);
+                ticket.submittedAt(), ticket.stops(), null, now, calendar);
         return response == SlaState.OVERDUE || resolution == SlaState.OVERDUE;
     }
 }

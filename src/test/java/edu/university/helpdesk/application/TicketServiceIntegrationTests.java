@@ -95,6 +95,26 @@ class TicketServiceIntegrationTests {
                 AuditAction.STATUS_CHANGED, AuditAction.STATUS_CHANGED);
     }
 
+    /** SR-11 (#29): the reopen count is stored, so the limit also holds after the ticket is loaded again. */
+    @Test
+    void thirdReopenIsRejectedForAStoredTicket() {
+        ref = service.assign(ref, "tech1", null, MANAGER);
+        for (int i = 0; i < 2; i++) {
+            ref = service.changeStatus(ref, Status.IN_PROGRESS, TECH);
+            ref = service.resolve(ref, "Access point replaced", TECH);
+            ref = service.changeStatus(ref, Status.ASSIGNED, OWNER);
+        }
+        ref = service.changeStatus(ref, Status.IN_PROGRESS, TECH);
+        ref = service.resolve(ref, "Cable replaced", TECH);
+
+        InvalidTransitionException ex = assertThrows(InvalidTransitionException.class,
+                () -> service.changeStatus(ref, Status.ASSIGNED, OWNER));
+
+        assertThat(ex.getCode()).isEqualTo("E-05");
+        assertThat(row().getStatus()).isEqualTo(Status.RESOLVED);
+        assertThat(row().getReopenCount()).isEqualTo(2);
+    }
+
     @Test
     void rejectedActionChangesNeitherTicketNorHistory() {
         ref = service.assign(ref, "tech1", null, MANAGER);

@@ -54,6 +54,8 @@ Reconsider when persistence code gains logic (custom queries, mapping rules).
 - Locally: `target/site/jacoco/index.html` (HTML) and `target/site/jacoco/jacoco.xml` after `./mvnw verify`.
 - CI: every run of the workflow uploads the HTML report as the artifact `coverage-report-<run number>` and prints
   the figures in the job summary (`.github/scripts/coverage_summary.py`).
+- After a failed build the workflow writes the report with `jacoco:report`, so it is uploaded and summarized also
+  when tests fail. It then covers only the tests that ran; the test summary names a test group that did not run.
 
 ## No assertion-free tests
 

@@ -97,6 +97,32 @@ class DashboardServiceIT04Tests {
         assertThat(service.countsFor(MANAGER).overdue()).isZero();
     }
 
+    /** FS-02 R-04 (#122): the ticket waited from Monday 10:30 to Wednesday 11:00, so 1.5 of 4 hours are used. */
+    @Test
+    void timeWaitingForTheRequesterIsReadFromTheHistory() {
+        UUID id = ticket("IN_PROGRESS", "HIGH", true, null);
+        startOfWork(id, "2027-01-04T07:15:00Z");
+        assertThat(service.countsFor(MANAGER).overdue()).isEqualTo(1);
+
+        statusChange(id, "IN_PROGRESS", "WAITING_FOR_REQUESTER", "2027-01-04T07:30:00Z");
+        statusChange(id, "WAITING_FOR_REQUESTER", "IN_PROGRESS", "2027-01-06T08:00:00Z");
+
+        assertThat(service.countsFor(MANAGER).overdue()).isZero();
+    }
+
+    /** FS-02 R-09 (#122): resolved on Monday 13:00 and reopened on Wednesday 11:30, so 3.5 of 4 hours are used. */
+    @Test
+    void timeBetweenResolvedAndReopenedIsReadFromTheHistory() {
+        UUID id = ticket("ASSIGNED", "HIGH", true, "2027-01-04T10:00:00Z");
+        startOfWork(id, "2027-01-04T07:15:00Z");
+        assertThat(service.countsFor(MANAGER).overdue()).isEqualTo(1);
+
+        statusChange(id, "IN_PROGRESS", "RESOLVED", "2027-01-04T10:00:00Z");
+        statusChange(id, "RESOLVED", "ASSIGNED", "2027-01-06T08:30:00Z");
+
+        assertThat(service.countsFor(MANAGER).overdue()).isZero();
+    }
+
     /** Submitted on Tuesday 20:00 and read at 22:00: only the outage counts outside business hours. */
     @Test
     void outageFlagIsReadFromTheTicket() {
@@ -134,6 +160,15 @@ class DashboardServiceIT04Tests {
         assertThat(calendar.publicHolidays()).contains(LocalDate.of(2027, 1, 1));
     }
 
+    /** #122: Ramazan Bayrami 9-11 March and Kurban Bayrami 16-19 May 2027 (Diyanet calendar). */
+    @Test
+    void religiousHolidaysOf2027AreConfigured() {
+        assertThat(calendar.publicHolidays()).contains(
+                LocalDate.of(2027, 3, 9), LocalDate.of(2027, 3, 10), LocalDate.of(2027, 3, 11),
+                LocalDate.of(2027, 5, 16), LocalDate.of(2027, 5, 17), LocalDate.of(2027, 5, 18),
+                LocalDate.of(2027, 5, 19));
+    }
+
     private UUID ticket(String status, String priority, boolean assigned, String resolvedAt) {
         UUID id = UUID.randomUUID();
         jdbc.update("""
@@ -146,9 +181,13 @@ class DashboardServiceIT04Tests {
     }
 
     private void startOfWork(UUID ticket, String at) {
+        statusChange(ticket, "ASSIGNED", "IN_PROGRESS", at);
+    }
+
+    private void statusChange(UUID ticket, String from, String to, String at) {
         jdbc.update("""
                 INSERT INTO ticket_audit (ticket_id, occurred_at, action, from_status, to_status, actor_id)
-                VALUES (?, ?, 'STATUS_CHANGED', 'ASSIGNED', 'IN_PROGRESS', ?)""", ticket, time(at), user);
+                VALUES (?, ?, 'STATUS_CHANGED', ?, ?, ?)""", ticket, time(at), from, to, user);
     }
 
     private static Timestamp time(String instant) {
