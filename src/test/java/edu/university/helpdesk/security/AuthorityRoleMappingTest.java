@@ -1,9 +1,10 @@
 package edu.university.helpdesk.security;
 
+import edu.university.helpdesk.application.LoginAccount;
+import edu.university.helpdesk.TestUsers;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import edu.university.helpdesk.application.CurrentUser;
 import edu.university.helpdesk.domain.Role;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -14,14 +15,15 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 class AuthorityRoleMappingTest {
 
     private static UsernamePasswordAuthenticationToken auth(String name, String... authorities) {
-        return UsernamePasswordAuthenticationToken.authenticated(name, "n/a",
+        return UsernamePasswordAuthenticationToken.authenticated(
+            new LoginPrincipal(new LoginAccount(TestUsers.idOf(name), name, "n/a", Role.REQUESTER)), "n/a",
             java.util.Arrays.stream(authorities).map(SimpleGrantedAuthority::new).toList());
     }
 
     @Test
     void mapsEachAuthorityToItsDomainRole() {
         assertThat(AuthorityRoleMapping.toCurrentUser(auth("a", "ROLE_REQUESTER")))
-            .isEqualTo(new CurrentUser("a", Role.REQUESTER));
+            .isEqualTo(TestUsers.current("a", Role.REQUESTER));
         assertThat(AuthorityRoleMapping.toCurrentUser(auth("b", "ROLE_TECHNICIAN")).role()).isEqualTo(Role.TECHNICIAN);
         assertThat(AuthorityRoleMapping.toCurrentUser(auth("c", "ROLE_MANAGER")).role()).isEqualTo(Role.MANAGER);
     }

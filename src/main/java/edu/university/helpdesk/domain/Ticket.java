@@ -4,11 +4,13 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public class Ticket {
 
     public static final String REMOTE_LOCATION = "Remote / Online";
+    public static final String AUTO_ESCALATION_NOTE = "Escalated automatically by system on SLA breach";
 
     /** SR-10: 7 calendar days. Turkey has no clock changes, so this equals 7 x 24 hours. */
     private static final Duration CONFIRMATION_PERIOD = Duration.ofDays(7);
@@ -230,6 +232,57 @@ public class Ticket {
 
     public Instant getPrioritySetAt() {
         return prioritySetAt;
+    }
+
+    public boolean isAutoEscalated() {
+        return history.stream()
+                .anyMatch(entry -> entry.action() == AuditAction.PRIORITY_CHANGED && entry.isBySystem());
+    }
+
+    /**
+     * Evaluates priority-based automatic escalation on SLA breach (CHG-01 #115, SR-14 v1.1, DT-01 R6 v1.1, #32).
+     * Running tickets ({@code OPEN}, {@code ASSIGNED}, {@code IN_PROGRESS}) that are overdue on response or
+     * resolution SLA escalate by one priority level ({@code LOW -> MEDIUM -> HIGH -> CRITICAL}), at most once
+     * per ticket (derived from history so it survives {@link #restore}). Recalculated deadlines under FS-02 R-07
+     * do not trigger a second automatic escalation. Escalating {@code HIGH -> CRITICAL} keeps
+     * {@code campusWideOutage = false} (client safeguard, CF-01).
+     * Paused ({@code WAITING_FOR_REQUESTER}) and finished ({@code RESOLVED}, {@code CLOSED}, {@code CANCELLED})
+     * tickets never escalate.
+     *
+     * @param now current time from an injected {@link java.time.Clock} (ADR-002)
+     * @param calendar business calendar used for SLA evaluation
+     * @return {@code true} if priority was escalated; {@code false} otherwise
+     */
+    public boolean escalateIfOverdue(Instant now, BusinessCalendar calendar) {
+        if (now == null) {
+            throw new InvalidTicketException("now", "now must not be null");
+        }
+        if (calendar == null) {
+            throw new InvalidTicketException("calendar", "calendar must not be null");
+        }
+        if (createdAt == null) {
+            throw new InvalidTicketException("createdAt", "createdAt must not be null");
+        }
+        if (!EscalationRules.isRunning(status) || isAutoEscalated()) {
+            return false;
+        }
+        Instant respondedAt = getWorkStartedAt();
+        SlaState response = SlaRules.responseState(priority, campusWideOutage, createdAt, respondedAt, now, calendar);
+        SlaState resolution = SlaRules.resolutionState(priority, campusWideOutage, createdAt, resolvedAt, now, calendar);
+        if (response != SlaState.OVERDUE && resolution != SlaState.OVERDUE) {
+            return false;
+        }
+        Optional<Priority> next = EscalationRules.nextPriority(priority);
+        if (next.isEmpty()) {
+            return false;
+        }
+        Priority previous = priority;
+        Priority escalated = next.get();
+        priority = escalated;
+        prioritySetById = null;
+        prioritySetAt = now;
+        record(now, AuditAction.PRIORITY_CHANGED, null, status, previous, escalated, AUTO_ESCALATION_NOTE);
+        return true;
     }
 
     /**

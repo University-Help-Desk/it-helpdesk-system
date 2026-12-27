@@ -2,6 +2,8 @@ package edu.university.helpdesk.web;
 
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -22,8 +24,6 @@ import edu.university.helpdesk.domain.RequestType;
 import edu.university.helpdesk.domain.Ticket;
 import edu.university.helpdesk.persistence.TicketEntity;
 import edu.university.helpdesk.persistence.TicketRepository;
-import edu.university.helpdesk.persistence.UserEntity;
-import edu.university.helpdesk.persistence.UserRepository;
 import edu.university.helpdesk.security.AuthorityRoleMapping;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -36,19 +36,18 @@ import jakarta.servlet.http.HttpServletResponse;
 @RequestMapping("/tickets")
 class TicketSubmissionController {
 
+    private static final Logger log = LoggerFactory.getLogger(TicketSubmissionController.class);
+
     private final TicketCreationService ticketCreationService;
     private final TicketRepository ticketRepository;
-    private final UserRepository userRepository;
     private final TicketVisibilityPolicy visibilityPolicy;
 
     TicketSubmissionController(
             TicketCreationService ticketCreationService,
             TicketRepository ticketRepository,
-            UserRepository userRepository,
             TicketVisibilityPolicy visibilityPolicy) {
         this.ticketCreationService = ticketCreationService;
         this.ticketRepository = ticketRepository;
-        this.userRepository = userRepository;
         this.visibilityPolicy = visibilityPolicy;
     }
 
@@ -88,6 +87,8 @@ class TicketSubmissionController {
 
             return "redirect:/tickets/new?created=" + created.getId();
         } catch (InvalidTicketException ex) {
+            // Safe logging (#51): the field name only; the message can repeat what the user typed.
+            log.warn("ticket submission rejected field={}", ex.getField());
             response.setStatus(HttpStatus.BAD_REQUEST.value());
             populateReferenceData(model);
             model.addAttribute("errorField", ex.getField());
@@ -102,10 +103,7 @@ class TicketSubmissionController {
         if (ticket == null) {
             return false;
         }
-        String requesterUsername = userRepository.findById(ticket.getRequesterId())
-                .map(UserEntity::getName)
-                .orElse("");
-        return visibilityPolicy.canView(currentUser, requesterUsername);
+        return visibilityPolicy.canView(currentUser, ticket.getRequesterId());
     }
 
     private void populateReferenceData(Model model) {
