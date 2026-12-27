@@ -29,7 +29,7 @@ run_psql() {
 }
 
 ready=$(run_psql -At -c "SELECT count(*) FROM information_schema.columns
-    WHERE table_name = 'ticket_audit' AND column_name = 'new_value'" < /dev/null)
+    WHERE table_name = 'users' AND column_name = 'password_hash'" < /dev/null)
 if [ "$ready" != "1" ]; then
     echo "The tables are missing or old. Start the application once, so that Flyway creates them." >&2
     exit 1

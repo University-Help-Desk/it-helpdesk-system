@@ -2,7 +2,6 @@ package edu.university.helpdesk.application;
 
 import java.time.Clock;
 import java.time.Instant;
-import java.util.UUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -15,8 +14,6 @@ import edu.university.helpdesk.persistence.TicketAuditEntity;
 import edu.university.helpdesk.persistence.TicketAuditRepository;
 import edu.university.helpdesk.persistence.TicketEntity;
 import edu.university.helpdesk.persistence.TicketRepository;
-import edu.university.helpdesk.persistence.UserEntity;
-import edu.university.helpdesk.persistence.UserRepository;
 
 /**
  * BL-23 (#23) / SR-01..SR-03: validates and persists newly submitted tickets using
@@ -30,17 +27,14 @@ public class TicketCreationService {
     private static final Logger log = LoggerFactory.getLogger(TicketCreationService.class);
 
     private final TicketRepository ticketRepository;
-    private final UserRepository userRepository;
     private final TicketAuditRepository auditRepository;
     private final Clock clock;
 
     public TicketCreationService(
             TicketRepository ticketRepository,
-            UserRepository userRepository,
             TicketAuditRepository auditRepository,
             Clock clock) {
         this.ticketRepository = ticketRepository;
-        this.userRepository = userRepository;
         this.auditRepository = auditRepository;
         this.clock = clock;
     }
@@ -48,7 +42,7 @@ public class TicketCreationService {
     /**
      * Creates a ticket on behalf of the authenticated {@link CurrentUser} (#25 / SR-16).
      * Domain validation runs before any repository write so invalid input persists nothing.
-     * Interim lookup-or-provision by unique login name until #108 links login accounts to users.id.
+     * The ticket is stored under the signed-in user's {@code users.id} (#108).
      */
     @Transactional
     public Ticket createTicketFor(CreateTicketCommand command, CurrentUser actor) {
@@ -69,12 +63,8 @@ public class TicketCreationService {
                 command.blocksWorkflow(),
                 now);
 
-        UserEntity requester = userRepository.findByName(actor.username())
-                .orElseGet(() -> userRepository.save(
-                        new UserEntity(UUID.randomUUID(), actor.username(), actor.role())));
-
-        ticket.submitFor(requester.getId());
-        ticketRepository.save(TicketEntity.newTicket(ticket, requester.getId()));
+        ticket.submitFor(actor.id());
+        ticketRepository.save(TicketEntity.newTicket(ticket, actor.id()));
         ticket.getHistory().forEach(entry -> auditRepository.save(TicketAuditEntity.of(ticket.getId(), entry)));
         // Safe logging (#51): IDs and fixed values only; never the title, the description or the user name.
         log.info("ticket created ticketId={} category={} requestType={}", ticket.getId(), command.category(),

@@ -1,10 +1,10 @@
 package edu.university.helpdesk.web;
 
+import static edu.university.helpdesk.TestUsers.signedIn;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -66,7 +66,7 @@ class TicketCreationIntegrationTests {
 
     @Test
     void submitTicketFormRendersExpectedFieldsForAuthenticatedUser() throws Exception {
-        mockMvc.perform(get("/tickets/new").with(user("requester1").roles("REQUESTER")))
+        mockMvc.perform(get("/tickets/new").with(signedIn("requester1", "REQUESTER")))
                 .andExpect(status().isOk())
                 .andExpect(view().name("tickets/new"))
                 .andExpect(content().string(containsString("Submit ticket")))
@@ -77,7 +77,7 @@ class TicketCreationIntegrationTests {
     void unknownCreatedQueryIdDoesNotShowSuccessBanner() throws Exception {
         mockMvc.perform(get("/tickets/new")
                         .param("created", UUID.randomUUID().toString())
-                        .with(user("requester1").roles("REQUESTER")))
+                        .with(signedIn("requester1", "REQUESTER")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(not(containsString("Ticket submitted successfully"))));
     }
@@ -87,7 +87,7 @@ class TicketCreationIntegrationTests {
         long before = ticketRepository.count();
 
         MvcResult result = mockMvc.perform(post("/tickets")
-                        .with(user("requester1").roles("REQUESTER"))
+                        .with(signedIn("requester1", "REQUESTER"))
                         .with(csrf())
                         .param("title", "Projector no HDMI signal")
                         .param("description", "Blank screen when laptop is plugged in.")
@@ -115,18 +115,17 @@ class TicketCreationIntegrationTests {
 
         mockMvc.perform(get("/tickets/new")
                         .param("created", createdId.toString())
-                        .with(user("requester2").roles("REQUESTER")))
+                        .with(signedIn("requester2", "REQUESTER")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(not(containsString("Ticket submitted successfully"))));
     }
 
     @Test
     void spoofedRequesterIdParameterIsIgnoredAndAuthenticatedUserIsUsed() throws Exception {
-        UserEntity otherUser = userRepository.save(
-                new UserEntity(UUID.randomUUID(), "requester2", Role.REQUESTER));
+        UserEntity otherUser = userRepository.findByName("requester2").orElseThrow();
 
         MvcResult result = mockMvc.perform(post("/tickets")
-                        .with(user("requester1").roles("REQUESTER"))
+                        .with(signedIn("requester1", "REQUESTER"))
                         .with(csrf())
                         .param("requesterId", otherUser.getId().toString())
                         .param("title", "Keyboard keys stuck")
@@ -150,7 +149,7 @@ class TicketCreationIntegrationTests {
         long before = ticketRepository.count();
 
         mockMvc.perform(post("/tickets")
-                        .with(user("requester1").roles("REQUESTER"))
+                        .with(signedIn("requester1", "REQUESTER"))
                         .param("title", "No CSRF token")
                         .param("description", "Should be rejected by Spring Security.")
                         .param("category", "SOFTWARE")
@@ -166,7 +165,7 @@ class TicketCreationIntegrationTests {
         long before = ticketRepository.count();
 
         MvcResult result = mockMvc.perform(post("/tickets")
-                        .with(user("requester1").roles("REQUESTER"))
+                        .with(signedIn("requester1", "REQUESTER"))
                         .with(csrf())
                         .param("title", "Password reset")
                         .param("description", "Cannot log in to portal.")
@@ -188,7 +187,7 @@ class TicketCreationIntegrationTests {
         long before = ticketRepository.count();
 
         mockMvc.perform(post("/tickets")
-                        .with(user("requester1").roles("REQUESTER"))
+                        .with(signedIn("requester1", "REQUESTER"))
                         .with(csrf())
                         .param("title", "   ")
                         .param("description", "Valid description")
@@ -207,7 +206,7 @@ class TicketCreationIntegrationTests {
         long before = ticketRepository.count();
 
         mockMvc.perform(post("/tickets")
-                        .with(user("requester1").roles("REQUESTER"))
+                        .with(signedIn("requester1", "REQUESTER"))
                         .with(csrf())
                         .param("title", "Wi-Fi slow")
                         .param("description", "High latency in dorm.")

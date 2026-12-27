@@ -25,7 +25,7 @@ import edu.university.helpdesk.domain.Priority;
 import edu.university.helpdesk.domain.RequestType;
 import edu.university.helpdesk.domain.Role;
 import edu.university.helpdesk.domain.Status;
-import edu.university.helpdesk.security.SeedUserDirectory;
+import edu.university.helpdesk.application.UserDirectory;
 
 /**
  * BL-21 (#21): {@code scripts/demo-data.sql} fits the current schema, covers every role and ticket status,
@@ -50,6 +50,9 @@ class DemoDataIntegrationTests {
     @Autowired
     private TicketAuditRepository audit;
 
+    @Autowired
+    private UserDirectory accounts;
+
     @BeforeEach
     void loadDemoData() {
         new ResourceDatabasePopulator(new FileSystemResource(DEMO_DATA)).execute(dataSource);
@@ -73,7 +76,6 @@ class DemoDataIntegrationTests {
                         Role.valueOf(row.getString("role"))));
 
         assertThat(users).extracting(UserEntity::getRole).contains(Role.values());
-        SeedUserDirectory accounts = SeedUserDirectory.fromClasspath();
         assertThat(users).allSatisfy(user -> assertThat(accounts.findByUsername(user.getName()))
                 .hasValueSatisfying(account -> assertThat(account.role()).isEqualTo(user.getRole())));
     }
