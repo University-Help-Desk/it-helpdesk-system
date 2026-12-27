@@ -41,6 +41,8 @@ import edu.university.helpdesk.persistence.UserRepository;
  * Verifies that invalid submissions return a field-level error and persist nothing,
  * client-supplied requesterId parameters are ignored, CSRF is enforced, and valid submissions
  * store a ticket under the authenticated CurrentUser.
+ *
+ * <p>IT-02 (#38, CC-31): create-ticket validation; rejected input leaves no row in PostgreSQL.
  */
 @SpringBootTest
 @AutoConfigureMockMvc

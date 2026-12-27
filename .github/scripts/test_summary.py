@@ -1,11 +1,11 @@
-"""Write a Markdown summary of Maven Surefire XML reports (used by the CI job summary)."""
+"""Write a Markdown summary of Maven Surefire and Failsafe XML reports (used by the CI job summary)."""
 import glob
 import os
 import sys
 import xml.etree.ElementTree as ET
 
-report_dir = sys.argv[1] if len(sys.argv) > 1 else "target/surefire-reports"
-files = sorted(glob.glob(os.path.join(report_dir, "TEST-*.xml")))
+report_dirs = sys.argv[1:] or ["target/surefire-reports", "target/failsafe-reports"]
+files = sorted(path for d in report_dirs for path in glob.glob(os.path.join(d, "TEST-*.xml")))
 
 print("## Test results\n")
 if not files:

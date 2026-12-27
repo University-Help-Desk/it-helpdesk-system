@@ -133,6 +133,24 @@ class TicketServiceIntegrationTests {
         assertThat(history()).isEqualTo(before);
     }
 
+    /** IT-03 (#38, CC-31): a user without the right role cannot change a ticket, and nothing is stored. */
+    @Test
+    void unauthorizedTransitionLeavesTicketAndHistoryUnchanged() {
+        ref = service.assign(ref, "tech1", null, MANAGER);
+        List<AuditEntry> before = history();
+
+        InvalidTransitionException byRequester = assertThrows(InvalidTransitionException.class,
+                () -> service.changeStatus(ref, Status.IN_PROGRESS, OWNER));
+        InvalidTransitionException byOtherTechnician = assertThrows(InvalidTransitionException.class,
+                () -> service.changeStatus(ref, Status.IN_PROGRESS, OTHER_TECH));
+
+        assertThat(byRequester.getCode()).isEqualTo("E-02");
+        assertThat(byOtherTechnician.getCode()).isEqualTo("E-02");
+        assertThat(row().getStatus()).isEqualTo(Status.ASSIGNED);
+        assertThat(row().getVersion()).isEqualTo(ref.version());
+        assertThat(history()).isEqualTo(before);
+    }
+
     @Test
     void secondActionOnTheSameVersionIsRejected() {
         service.assign(ref, "tech1", null, MANAGER);
