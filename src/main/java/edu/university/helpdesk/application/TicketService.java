@@ -55,7 +55,7 @@ public class TicketService {
                 new UserAccount(assignee.id(), assignee.role(), true), reason, now));
     }
 
-    /** Status changes that need no note or reason: start work, ask, resume, confirm, reopen (SR-05, SR-10). */
+    /** Status changes that need no note or reason: start work, ask, resume, confirm, reopen (SR-05, SR-10, SR-11). */
     @Transactional
     public TicketRef changeStatus(TicketRef ref, Status target, CurrentUser actor) {
         return apply(ref, actor, (ticket, user, now) -> ticket.changeStatus(target, user, now));
