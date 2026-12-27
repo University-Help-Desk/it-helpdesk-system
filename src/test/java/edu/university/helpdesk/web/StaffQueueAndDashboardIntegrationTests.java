@@ -3,12 +3,14 @@ package edu.university.helpdesk.web;
 import static edu.university.helpdesk.TestUsers.current;
 import static edu.university.helpdesk.TestUsers.signedIn;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.hamcrest.Matchers.not;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
@@ -106,12 +108,11 @@ class StaffQueueAndDashboardIntegrationTests {
 
         mockMvc.perform(get("/manager/dashboard").with(signedIn("manager1", "MANAGER")))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("data-metric=\"open\"")))
-                .andExpect(content().string(containsString(">" + expected.open() + "<")))
-                .andExpect(content().string(containsString(">" + expected.unassigned() + "<")))
-                .andExpect(content().string(containsString(">" + expected.overdue() + "<")))
-                .andExpect(content().string(containsString(">" + expected.resolvedToday() + "<")))
-                .andExpect(content().string(containsString(">" + expected.resolvedThisWeek() + "<")));
+                .andExpect(content().string(matchesPattern("(?s).*data-metric=\"open\"[^>]*>\\s*<div class=\"kpi-value\">" + expected.open() + "</div>.*")))
+                .andExpect(content().string(matchesPattern("(?s).*data-metric=\"unassigned\"[^>]*>\\s*<div class=\"kpi-value\">" + expected.unassigned() + "</div>.*")))
+                .andExpect(content().string(matchesPattern("(?s).*data-metric=\"overdue\"[^>]*>\\s*<div class=\"kpi-value\">" + expected.overdue() + "</div>.*")))
+                .andExpect(content().string(matchesPattern("(?s).*data-metric=\"resolved-today\"[^>]*>\\s*<div class=\"kpi-value\">" + expected.resolvedToday() + "</div>.*")))
+                .andExpect(content().string(matchesPattern("(?s).*data-metric=\"resolved-week\"[^>]*>\\s*<div class=\"kpi-value\">" + expected.resolvedThisWeek() + "</div>.*")));
 
         assertEquals(Status.OPEN, ticketRepository.findById(openTicket.getId()).orElseThrow().getStatus());
     }
@@ -134,10 +135,11 @@ class StaffQueueAndDashboardIntegrationTests {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/staff/queue"));
 
-        // ASSIGNED -> shows Start work, hides Ask requester / Resolve / Resume work
+        // ASSIGNED -> shows description and Start work, hides Ask requester / Resolve / Resume work
         mockMvc.perform(get("/staff/queue").with(signedIn("tech1", "TECHNICIAN")))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Projector dim")))
+                .andExpect(content().string(containsString("Bulb fading.")))
                 .andExpect(content().string(containsString("Start work")))
                 .andExpect(content().string(not(containsString("Ask requester"))))
                 .andExpect(content().string(not(containsString("Resume work"))));
@@ -221,5 +223,31 @@ class StaffQueueAndDashboardIntegrationTests {
                 .andExpect(redirectedUrl("/staff/queue"));
 
         assertEquals(Priority.HIGH, ticketRepository.findById(created.getId()).orElseThrow().getPriority());
+    }
+
+    /** Handover from #25: a role-disallowed domain action (manager starting work on tech1's ticket) is rejected with E-02 and leaves DB unchanged. */
+    @Test
+    void unauthorizedRoleActionThroughWebEndpointIsRejectedWithE02AndLeavesTicketUnchanged() throws Exception {
+        Ticket created = creationService.createTicketFor(
+                new CreateTicketCommand("Audio crackling", "Speakers buzz in Room 305.", Category.CLASSROOM_EQUIPMENT,
+                        RequestType.INCIDENT, "Room 305", true),
+                current("requester1", Role.REQUESTER));
+        TicketEntity openRow = ticketRepository.findById(created.getId()).orElseThrow();
+        TicketRef assignedRef = ticketService.assign(
+                new TicketRef(openRow.getId(), openRow.getVersion()),
+                "tech1", null, current("manager1", Role.MANAGER));
+
+        mockMvc.perform(post("/staff/tickets/" + created.getId() + "/status")
+                        .with(signedIn("manager1", "MANAGER"))
+                        .with(csrf())
+                        .param("version", String.valueOf(assignedRef.version()))
+                        .param("target", "IN_PROGRESS"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/staff/queue"))
+                .andExpect(flash().attribute("actionError", containsString("E-02")));
+
+        TicketEntity unchanged = ticketRepository.findById(created.getId()).orElseThrow();
+        assertEquals(Status.ASSIGNED, unchanged.getStatus());
+        assertEquals(assignedRef.version(), unchanged.getVersion());
     }
 }

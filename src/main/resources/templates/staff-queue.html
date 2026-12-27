@@ -8,7 +8,7 @@
 	<div th:if="${actionSuccess != null}" class="alert alert-success" role="status" th:text="${actionSuccess}">Done</div>
 	<div th:if="${actionError != null}" class="alert alert-error" role="alert" th:text="${actionError}">Error</div>
 
-	<!-- TECHNICIAN VIEW -->
+	<!--/* TECHNICIAN VIEW */-->
 	<th:block th:if="${role != null and role.name() == 'TECHNICIAN'}">
 		<section class="card" style="margin-bottom: 1.5rem;">
 			<div class="page-header">
@@ -29,7 +29,7 @@
 				<table class="ticket-table" aria-label="My assigned tickets">
 					<thead>
 					<tr>
-						<th>Title</th>
+						<th>Ticket</th>
 						<th>Category</th>
 						<th>Priority</th>
 						<th>Status</th>
@@ -40,6 +40,7 @@
 					<tr th:each="ticket : ${assignedTickets}">
 						<td>
 							<strong th:text="${ticket.title}">Title</strong><br>
+							<div th:text="${ticket.description}">Description</div>
 							<small class="muted" th:text="${ticket.location}">Location</small>
 						</td>
 						<td th:text="${ticket.category}">CATEGORY</td>
@@ -47,7 +48,7 @@
 						<td><span class="badge badge-open" th:text="${ticket.status}">ASSIGNED</span></td>
 						<td>
 							<div class="action-stack">
-								<!-- ASSIGNED -> Start work (T-02) -->
+								<!--/* ASSIGNED -> Start work (T-02) */-->
 								<form th:if="${ticket.status.name() == 'ASSIGNED'}"
 								      th:action="@{/staff/tickets/{id}/status(id=${ticket.id})}" method="post" class="inline-form">
 									<input type="hidden" name="version" th:value="${ticket.version}">
@@ -55,7 +56,7 @@
 									<button type="submit" class="btn btn-primary btn-sm">Start work</button>
 								</form>
 
-								<!-- IN_PROGRESS -> Ask requester (T-03) and Resolve with note (T-06) -->
+								<!--/* IN_PROGRESS -> Ask requester (T-03) and Resolve with note (T-06) */-->
 								<form th:if="${ticket.status.name() == 'IN_PROGRESS'}"
 								      th:action="@{/staff/tickets/{id}/status(id=${ticket.id})}" method="post" class="inline-form">
 									<input type="hidden" name="version" th:value="${ticket.version}">
@@ -69,7 +70,7 @@
 									<button type="submit" class="btn btn-primary btn-sm">Resolve</button>
 								</form>
 
-								<!-- WAITING_FOR_REQUESTER -> Resume work (T-04) -->
+								<!--/* WAITING_FOR_REQUESTER -> Resume work (T-04) */-->
 								<form th:if="${ticket.status.name() == 'WAITING_FOR_REQUESTER'}"
 								      th:action="@{/staff/tickets/{id}/status(id=${ticket.id})}" method="post" class="inline-form">
 									<input type="hidden" name="version" th:value="${ticket.version}">
@@ -77,11 +78,12 @@
 									<button type="submit" class="btn btn-primary btn-sm">Resume work</button>
 								</form>
 
-								<!-- Active (ASSIGNED, IN_PROGRESS, WAITING_FOR_REQUESTER): Priority & Reassign -->
+								<!--/* Active (ASSIGNED, IN_PROGRESS, WAITING_FOR_REQUESTER): Priority & Reassign */-->
 								<th:block th:if="${ticket.status.name() == 'ASSIGNED' or ticket.status.name() == 'IN_PROGRESS' or ticket.status.name() == 'WAITING_FOR_REQUESTER'}">
 									<form th:action="@{/staff/tickets/{id}/priority(id=${ticket.id})}" method="post" class="inline-form">
 										<input type="hidden" name="version" th:value="${ticket.version}">
-										<select name="priority" class="inline-input" aria-label="Priority">
+										<select name="priority" class="inline-input" aria-label="Priority" required>
+											<option value="" disabled th:selected="${ticket.priority.name() == 'UNSET'}">-- Priority --</option>
 											<option th:each="p : ${assignablePriorities}" th:value="${p.name()}" th:text="${p.name()}"
 											        th:selected="${p == ticket.priority}">MEDIUM</option>
 										</select>
@@ -90,14 +92,15 @@
 									<form th:action="@{/staff/tickets/{id}/assign(id=${ticket.id})}" method="post" class="inline-form">
 										<input type="hidden" name="version" th:value="${ticket.version}">
 										<select name="technician" class="inline-input" aria-label="Reassign technician">
-											<option th:each="tech : ${technicians}" th:value="${tech}" th:text="${tech}">tech2</option>
+											<option th:each="tech : ${technicians}" th:if="${tech != username}"
+											        th:value="${tech}" th:text="${tech}">tech2</option>
 										</select>
 										<input type="text" name="reason" class="inline-input" placeholder="Handover reason" required>
 										<button type="submit" class="btn btn-secondary btn-sm">Reassign</button>
 									</form>
 								</th:block>
 
-								<!-- Finished (RESOLVED, CLOSED, CANCELLED): no actions -->
+								<!--/* Finished (RESOLVED, CLOSED, CANCELLED): no actions */-->
 								<span th:if="${ticket.status.name() == 'RESOLVED' or ticket.status.name() == 'CLOSED' or ticket.status.name() == 'CANCELLED'}"
 								      class="muted">No actions available</span>
 							</div>
@@ -121,7 +124,7 @@
 				<table class="ticket-table" aria-label="Unassigned open tickets">
 					<thead>
 					<tr>
-						<th>Title</th>
+						<th>Ticket</th>
 						<th>Category</th>
 						<th>Priority</th>
 						<th>Actions</th>
@@ -131,6 +134,7 @@
 					<tr th:each="ticket : ${unassignedTickets}">
 						<td>
 							<strong th:text="${ticket.title}">Title</strong><br>
+							<div th:text="${ticket.description}">Description</div>
 							<small class="muted" th:text="${ticket.location}">Location</small>
 						</td>
 						<td th:text="${ticket.category}">CATEGORY</td>
@@ -151,7 +155,7 @@
 		</section>
 	</th:block>
 
-	<!-- MANAGER VIEW -->
+	<!--/* MANAGER VIEW */-->
 	<th:block th:if="${role != null and role.name() == 'MANAGER'}">
 		<section class="card">
 			<div class="page-header">
@@ -172,7 +176,7 @@
 				<table class="ticket-table" aria-label="All tickets">
 					<thead>
 					<tr>
-						<th>Title</th>
+						<th>Ticket</th>
 						<th>Category</th>
 						<th>Priority</th>
 						<th>Status</th>
@@ -183,6 +187,7 @@
 					<tr th:each="ticket : ${allTickets}">
 						<td>
 							<strong th:text="${ticket.title}">Title</strong><br>
+							<div th:text="${ticket.description}">Description</div>
 							<small class="muted" th:text="${ticket.location}">Location</small>
 						</td>
 						<td th:text="${ticket.category}">CATEGORY</td>
@@ -200,7 +205,8 @@
 								</form>
 								<form th:action="@{/staff/tickets/{id}/priority(id=${ticket.id})}" method="post" class="inline-form">
 									<input type="hidden" name="version" th:value="${ticket.version}">
-									<select name="priority" class="inline-input" aria-label="Set priority">
+									<select name="priority" class="inline-input" aria-label="Set priority" required>
+										<option value="" disabled th:selected="${ticket.priority.name() == 'UNSET'}">-- Priority --</option>
 										<option th:each="p : ${assignablePriorities}" th:value="${p.name()}" th:text="${p.name()}"
 										        th:selected="${p == ticket.priority}">MEDIUM</option>
 									</select>
