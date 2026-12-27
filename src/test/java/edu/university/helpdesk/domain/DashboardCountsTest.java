@@ -24,7 +24,7 @@ class DashboardCountsTest {
     @Test
     void openCountsEveryTicketThatIsNotFinished() {
         List<TicketFacts> oneOfEachStatus = Arrays.stream(Status.values())
-                .map(status -> ticket(status, Priority.UNSET, TECH, SUBMITTED, null, null))
+                .map(status -> ticket(status, Priority.UNSET, TECH, null, null))
                 .toList();
 
         assertEquals(4, count(oneOfEachStatus, WEDNESDAY_NOON).open());
@@ -33,16 +33,16 @@ class DashboardCountsTest {
     @Test
     void unassignedCountsOnlyUnfinishedTicketsWithoutAssignee() {
         List<TicketFacts> tickets = List.of(
-                ticket(Status.OPEN, Priority.UNSET, null, SUBMITTED, null, null),
-                ticket(Status.ASSIGNED, Priority.UNSET, TECH, SUBMITTED, null, null),
-                ticket(Status.CANCELLED, Priority.UNSET, null, SUBMITTED, null, null));
+                ticket(Status.OPEN, Priority.UNSET, null, null, null),
+                ticket(Status.ASSIGNED, Priority.UNSET, TECH, null, null),
+                ticket(Status.CANCELLED, Priority.UNSET, null, null, null));
 
         assertEquals(1, count(tickets, WEDNESDAY_NOON).unassigned());
     }
 
     @Test
     void ticketIsOverdueAfterTheResponseDeadlineIfWorkHasNotStarted() {
-        List<TicketFacts> notStarted = List.of(ticket(Status.ASSIGNED, Priority.HIGH, TECH, SUBMITTED, null, null));
+        List<TicketFacts> notStarted = List.of(ticket(Status.ASSIGNED, Priority.HIGH, TECH, null, null));
 
         assertEquals(0, count(notStarted, Instant.parse("2027-01-04T08:00:00Z")).overdue());
         assertEquals(1, count(notStarted, Instant.parse("2027-01-04T08:00:01Z")).overdue());
@@ -51,7 +51,7 @@ class DashboardCountsTest {
     @Test
     void ticketIsOverdueAfterTheResolutionDeadlineAlthoughWorkStartedInTime() {
         List<TicketFacts> started = List.of(
-                ticket(Status.IN_PROGRESS, Priority.HIGH, TECH, WORK_STARTED, WORK_STARTED, null));
+                ticket(Status.IN_PROGRESS, Priority.HIGH, TECH, WORK_STARTED, null));
 
         assertEquals(0, count(started, Instant.parse("2027-01-04T11:00:00Z")).overdue());
         assertEquals(1, count(started, Instant.parse("2027-01-04T11:00:01Z")).overdue());
@@ -60,9 +60,9 @@ class DashboardCountsTest {
     @Test
     void finishedTicketsAndTicketsWithoutPriorityAreNotOverdue() {
         List<TicketFacts> tickets = List.of(
-                ticket(Status.OPEN, Priority.UNSET, null, SUBMITTED, null, null),
-                ticket(Status.RESOLVED, Priority.HIGH, TECH, WEDNESDAY_NOON, WORK_STARTED, WEDNESDAY_NOON),
-                ticket(Status.CANCELLED, Priority.HIGH, null, SUBMITTED, null, null));
+                ticket(Status.OPEN, Priority.UNSET, null, null, null),
+                ticket(Status.RESOLVED, Priority.HIGH, TECH, WORK_STARTED, WEDNESDAY_NOON),
+                ticket(Status.CANCELLED, Priority.HIGH, null, null, null));
 
         assertEquals(0, count(tickets, WEDNESDAY_NOON).overdue());
     }
@@ -70,13 +70,21 @@ class DashboardCountsTest {
     /** FS-02 R-04: while a ticket waits for the requester, its state stays as it was before the pause. */
     @Test
     void waitingTicketKeepsTheStateItHadBeforeThePause() {
-        TicketFacts pausedInTime = ticket(Status.WAITING_FOR_REQUESTER, Priority.HIGH, TECH,
-                Instant.parse("2027-01-04T10:00:00Z"), WORK_STARTED, null);
-        TicketFacts pausedTooLate = ticket(Status.WAITING_FOR_REQUESTER, Priority.HIGH, TECH,
-                Instant.parse("2027-01-04T11:30:00Z"), WORK_STARTED, null);
+        TicketFacts pausedInTime = stopped(Status.WAITING_FOR_REQUESTER, "2027-01-04T10:00:00Z", null);
+        TicketFacts pausedTooLate = stopped(Status.WAITING_FOR_REQUESTER, "2027-01-04T11:30:00Z", null);
 
         assertEquals(0, count(List.of(pausedInTime), WEDNESDAY_NOON).overdue());
         assertEquals(1, count(List.of(pausedTooLate), WEDNESDAY_NOON).overdue());
+    }
+
+    /** FS-02 R-04, R-09: 3 of 4 hours were used before the stop, so one hour is left after it. */
+    @Test
+    void stoppedTimeDoesNotCountAfterTheTicketContinues() {
+        List<TicketFacts> continued =
+                List.of(stopped(Status.IN_PROGRESS, "2027-01-04T10:00:00Z", "2027-01-06T08:00:00Z"));
+
+        assertEquals(0, count(continued, WEDNESDAY_NOON).overdue());
+        assertEquals(1, count(continued, WEDNESDAY_NOON.plusSeconds(1)).overdue());
     }
 
     /** FS-02 R-08: a campus-wide outage counts 24/7. Saturday 03:00 in Istanbul, resolution until 05:00. */
@@ -84,9 +92,9 @@ class DashboardCountsTest {
     void campusWideOutageIsOverdueAlsoAtTheWeekend() {
         Instant saturday = Instant.parse("2027-01-02T00:00:00Z");
         TicketFacts outage = new TicketFacts(Status.IN_PROGRESS, Priority.CRITICAL, true, TECH, saturday,
-                saturday.plusSeconds(600), saturday.plusSeconds(600), null);
+                saturday.plusSeconds(600), null, List.of());
         TicketFacts sameWithoutFlag = new TicketFacts(Status.IN_PROGRESS, Priority.CRITICAL, false, TECH, saturday,
-                saturday.plusSeconds(600), saturday.plusSeconds(600), null);
+                saturday.plusSeconds(600), null, List.of());
 
         assertEquals(0, count(List.of(outage), Instant.parse("2027-01-02T02:00:00Z")).overdue());
         assertEquals(1, count(List.of(outage), Instant.parse("2027-01-02T02:00:01Z")).overdue());
@@ -127,7 +135,7 @@ class DashboardCountsTest {
     /** A ticket can be stored between reading the clock and reading the tickets. */
     @Test
     void ticketSubmittedAfterTheClockWasReadIsOpenButNotOverdue() {
-        List<TicketFacts> tickets = List.of(ticket(Status.OPEN, Priority.HIGH, null, SUBMITTED, null, null));
+        List<TicketFacts> tickets = List.of(ticket(Status.OPEN, Priority.HIGH, null, null, null));
 
         DashboardCounts counts = count(tickets, SUBMITTED.minusMillis(1));
 
@@ -140,11 +148,17 @@ class DashboardCountsTest {
     }
 
     private static TicketFacts resolvedAt(Status status, String resolvedAt) {
-        return ticket(status, Priority.UNSET, TECH, Instant.parse(resolvedAt), WORK_STARTED, Instant.parse(resolvedAt));
+        return ticket(status, Priority.UNSET, TECH, WORK_STARTED, Instant.parse(resolvedAt));
     }
 
-    private static TicketFacts ticket(Status status, Priority priority, UUID assignee, Instant statusChangedAt,
-            Instant workStartedAt, Instant resolvedAt) {
-        return new TicketFacts(status, priority, false, assignee, SUBMITTED, statusChangedAt, workStartedAt, resolvedAt);
+    /** A High ticket whose SLA clock stopped at {@code from} and continued at {@code to} (null: it still stands). */
+    private static TicketFacts stopped(Status status, String from, String to) {
+        SlaStop stop = new SlaStop(Instant.parse(from), to == null ? null : Instant.parse(to));
+        return new TicketFacts(status, Priority.HIGH, false, TECH, SUBMITTED, WORK_STARTED, null, List.of(stop));
+    }
+
+    private static TicketFacts ticket(Status status, Priority priority, UUID assignee, Instant workStartedAt,
+            Instant resolvedAt) {
+        return new TicketFacts(status, priority, false, assignee, SUBMITTED, workStartedAt, resolvedAt, List.of());
     }
 }
