@@ -1,6 +1,7 @@
 package edu.university.helpdesk.domain;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -12,8 +13,26 @@ import java.util.List;
  */
 public record SlaStop(Instant from, Instant to) {
 
-    /** The stops of one ticket in the order of its history (SR-09). Not implemented yet (#122). */
+    /** The stops of one ticket in the order of its history (SR-09); only the last one can still be open. */
     public static List<SlaStop> fromHistory(List<AuditEntry> history) {
-        return List.of();
+        List<SlaStop> stops = new ArrayList<>();
+        Instant stoppedAt = null;
+        for (AuditEntry entry : history) {
+            boolean running = EscalationRules.isRunning(entry.toStatus());
+            if (!running && stoppedAt == null) {
+                stoppedAt = entry.occurredAt();
+            } else if (running && stoppedAt != null) {
+                stops.add(new SlaStop(stoppedAt, entry.occurredAt()));
+                stoppedAt = null;
+            }
+        }
+        if (stoppedAt != null) {
+            stops.add(new SlaStop(stoppedAt, null));
+        }
+        return List.copyOf(stops);
+    }
+
+    boolean isOpen() {
+        return to == null;
     }
 }

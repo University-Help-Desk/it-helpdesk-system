@@ -265,7 +265,9 @@ public class Ticket {
         }
         Instant respondedAt = getWorkStartedAt();
         SlaState response = SlaRules.responseState(priority, campusWideOutage, createdAt, respondedAt, now, calendar);
-        SlaState resolution = SlaRules.resolutionState(priority, campusWideOutage, createdAt, resolvedAt, now, calendar);
+        // Running means not resolved: after a reopen, resolvedAt still holds the previous resolution (FS-02 R-09).
+        SlaState resolution = SlaRules.resolutionState(priority, campusWideOutage, createdAt,
+                SlaStop.fromHistory(history), null, now, calendar);
         if (response != SlaState.OVERDUE && resolution != SlaState.OVERDUE) {
             return false;
         }
