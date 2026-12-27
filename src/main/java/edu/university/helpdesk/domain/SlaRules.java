@@ -2,6 +2,7 @@ package edu.university.helpdesk.domain;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -38,6 +39,19 @@ final class SlaRules {
     static SlaState resolutionState(Priority priority, boolean campusWideOutage, Instant submittedAt,
             Instant resolvedAt, Instant now, BusinessCalendar calendar) {
         return state(resolutionTarget(priority), priority, campusWideOutage, submittedAt, resolvedAt, now, calendar);
+    }
+
+    /** Resolution deadline of a ticket; empty while the priority is Unset. The stops are not used yet (#122). */
+    static Optional<Instant> resolutionDeadline(Priority priority, boolean campusWideOutage, Instant submittedAt,
+            List<SlaStop> stops, BusinessCalendar calendar) {
+        return resolutionTarget(priority)
+                .map(target -> after(target, priority, campusWideOutage, submittedAt, calendar));
+    }
+
+    /** State of the resolution deadline (FS-02 section 4). The stops are not used yet (#122). */
+    static SlaState resolutionState(Priority priority, boolean campusWideOutage, Instant submittedAt,
+            List<SlaStop> stops, Instant resolvedAt, Instant now, BusinessCalendar calendar) {
+        return resolutionState(priority, campusWideOutage, submittedAt, resolvedAt, now, calendar);
     }
 
     private static SlaState state(Optional<Duration> target, Priority priority, boolean campusWideOutage,
