@@ -88,14 +88,13 @@ loading, so the tickets always have the same age.
 |---|---|---|
 | `OPEN` | 2 | One new ticket without priority; one unassigned `HIGH` ticket, 8 days old |
 | `ASSIGNED` | 2 | One new `LOW` ticket; one ticket that was reopened once |
-| `IN_PROGRESS` | 2 | `MEDIUM`, 9 days old, and `CRITICAL`, 7 days old: both past their deadlines |
+| `IN_PROGRESS` | 2 | `MEDIUM`, 9 days old, and a `CRITICAL` campus-wide outage, 7 days old: both past their deadlines |
 | `WAITING_FOR_REQUESTER` | 1 | Question to the requester, open for one day |
 | `RESOLVED` | 1 | Waiting for the confirmation of `requester2` |
 | `CLOSED` | 3 | Closed by the requester, reopened twice (limit reached), closed by the system |
 | `CANCELLED` | 1 | Cancelled by the requester with a reason |
 
-`requester1` and `requester2` own six tickets each. The campus-wide outage flag is not part of the data, because
-the `tickets` table has no column for it yet.
+`requester1` and `requester2` own six tickets each.
 
 `DemoDataIntegrationTests` loads the file into PostgreSQL in every CI run, so a new migration that breaks the
 demo data is found there.
