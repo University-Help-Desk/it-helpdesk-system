@@ -2,6 +2,7 @@ package edu.university.helpdesk.domain;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -17,6 +18,10 @@ public class Ticket {
 
     /** SR-11: a ticket can be reopened at most twice. */
     private static final int MAX_REOPENS = 2;
+
+    /** SR-11: calendar days after the closing day on which a closed ticket can still be reopened. */
+    private static final int REOPEN_DAYS = 7;
+    private static final ZoneId ISTANBUL = ZoneId.of("Europe/Istanbul");
 
     private UUID id;
     private String title;
@@ -423,15 +428,23 @@ public class Ticket {
 
     /**
      * Reopens a resolved or closed ticket back to {@code ASSIGNED} (SR-11, FS-01 T-08, TDD-05).
-     * At most {@link #MAX_REOPENS} times. The time window (E-04) follows in the next step.
+     * At most {@link #MAX_REOPENS} times, and a closed ticket only until the end of the 7th calendar day after
+     * its closing. The previous technician stays assigned.
      *
-     * @throws InvalidTransitionException E-01, E-02, or E-05 if the reopen limit is reached
+     * @throws InvalidTransitionException E-01, E-02, E-04 if the time is over, or E-05 if the limit is reached
      */
     public void reopen(UserAccount actor, Instant at) {
         requireActorAndTime(actor, at);
+        if (status == Status.OPEN) {
+            throw new InvalidTransitionException("E-01", "an open ticket cannot be reopened");
+        }
         requirePermitted(Status.ASSIGNED, actor);
         if (reopenCount >= MAX_REOPENS) {
             throw new InvalidTransitionException("E-05", "the ticket was already reopened " + MAX_REOPENS + " times");
+        }
+        if (status == Status.CLOSED && at.atZone(ISTANBUL).toLocalDate()
+                .isAfter(statusChangedAt.atZone(ISTANBUL).toLocalDate().plusDays(REOPEN_DAYS))) {
+            throw new InvalidTransitionException("E-04", "the ticket was closed more than " + REOPEN_DAYS + " days ago");
         }
         changeStatus(Status.ASSIGNED, actor, at);
         reopenCount++;
