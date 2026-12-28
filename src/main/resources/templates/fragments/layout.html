@@ -16,6 +16,9 @@
 			<a th:if="${role != null and (role.name() == 'TECHNICIAN' or role.name() == 'MANAGER')}"
 			   th:href="@{/staff/queue}"
 			   th:classappend="${activePage == 'staff'} ? 'active' : ''">Staff queue</a>
+			<a th:if="${role != null and role.name() == 'MANAGER'}"
+			   th:href="@{/manager/dashboard}"
+			   th:classappend="${activePage == 'dashboard'} ? 'active' : ''">Dashboard</a>
 		</nav>
 		<div class="user-bar">
 			<th:block th:if="${username != null}">

@@ -113,6 +113,7 @@ $ gh api repos/$R/branches/main --jq '{protected}'
 
 No contradiction was found. Open point: DEC-003 has status "Accepted – to be confirmed by all
 members"; that confirmation by all four members is not visible in the API and is not evidenced here.
+Closed on 2026-12-27: all four members confirmed DEC-003 in comments on #62.
 
 ## Known limitation
 

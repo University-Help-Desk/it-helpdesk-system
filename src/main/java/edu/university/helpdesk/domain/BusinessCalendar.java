@@ -39,6 +39,23 @@ public record BusinessCalendar(Set<LocalDate> publicHolidays) {
         }
     }
 
+    /** Business time between two moments; zero if {@code end} is not after {@code start} (FS-02 R-04). */
+    Duration businessTimeBetween(Instant start, Instant end) {
+        ZonedDateTime from = start.atZone(ZONE);
+        ZonedDateTime to = end.atZone(ZONE);
+        Duration total = Duration.ZERO;
+        for (LocalDate day = from.toLocalDate(); !day.isAfter(to.toLocalDate()); day = day.plusDays(1)) {
+            ZonedDateTime opening = day.atTime(OPENING).atZone(ZONE);
+            ZonedDateTime closing = day.atTime(CLOSING).atZone(ZONE);
+            ZonedDateTime first = from.isAfter(opening) ? from : opening;
+            ZonedDateTime last = to.isBefore(closing) ? to : closing;
+            if (isBusinessDay(day) && first.isBefore(last)) {
+                total = total.plus(Duration.between(first, last));
+            }
+        }
+        return total;
+    }
+
     /** Midnight at the start of the local day that contains {@code now}. */
     public Instant startOfDay(Instant now) {
         return now.atZone(ZONE).toLocalDate().atStartOfDay(ZONE).toInstant();

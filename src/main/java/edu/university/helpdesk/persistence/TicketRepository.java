@@ -14,6 +14,15 @@ public interface TicketRepository extends JpaRepository<TicketEntity, UUID> {
 
     List<TicketEntity> findByRequesterIdOrderByCreatedAtDesc(UUID requesterId);
 
+    /** BL-42 (#36): technician's assigned tickets, newest first. */
+    List<TicketEntity> findByAssigneeIdOrderByCreatedAtDesc(UUID assigneeId);
+
+    /** BL-42 (#36): unassigned open tickets available for self-assignment. */
+    List<TicketEntity> findByStatusOrderByCreatedAtDesc(Status status);
+
+    /** BL-42 (#36): all tickets for the IT manager queue view. */
+    List<TicketEntity> findAllByOrderByCreatedAtDesc();
+
     /** BL-33 (#33): the tickets that the dashboard counts need: open ones and recently resolved ones. */
     List<TicketEntity> findByStatusInOrResolvedAtGreaterThanEqual(Collection<Status> statuses, Instant resolvedSince);
 }
