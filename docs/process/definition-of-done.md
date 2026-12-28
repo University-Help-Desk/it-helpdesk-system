@@ -1,7 +1,8 @@
 # Definition of Done
 
 Status: **v1.0** – agreed by all four members: three on 2026-12-09, Turhan Gündüzoğlu on 2026-12-23 (#62).
-The last agreement was recorded late: the first feature was merged on 2026-12-19, before all four had agreed in writing.
+The last agreement was recorded late: the walking skeleton was merged on 2026-12-10 and the first business feature on
+2026-12-19, before all four had agreed in writing.
 Later changes are recorded in the history table.
 
 ## Work item Done (every item)
