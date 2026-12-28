@@ -6,11 +6,15 @@ the status history that GitHub records for every issue and the merged pull
 requests. Prints a Markdown report and saves it as week-<start>-metrics.md next
 to the snapshots; the status changes of the week go to status-history-week-<start>.txt.
 Snapshots and events outside the week are ignored (since week 02, #94).
+Since week 03 (#141) the finished items come from the status history of the whole week and no
+longer from the last snapshot. The report also lists the time over the WIP limits, the 85th
+percentile and the PRs that waited for a first review at the same time.
 
 Usage:  python3 flow_report.py [week-start, default 2026-12-07]
 """
 import glob
 import json
+import math
 import os
 import statistics
 import subprocess
@@ -37,6 +41,11 @@ def show(dt):
 
 def days(delta):
     return round(delta.total_seconds() / 86400, 1)
+
+
+def duration(delta):
+    minutes, seconds = divmod(int(delta.total_seconds()), 60)
+    return "%d h %02d min %02d s" % (minutes // 60, minutes % 60, seconds)
 
 
 def bl(title):
@@ -93,16 +102,18 @@ result = subprocess.run(["gh", "pr", "list", "--repo", OWNER + "/" + REPO, "--st
                         capture_output=True, text=True)
 if result.returncode != 0:
     sys.exit("gh pr list failed:\n" + result.stderr)
-pr_rows, waits, raw_waits, unapproved = [], [], [], []
+pr_rows, waits, raw_waits, unapproved, first_waits = [], [], [], [], []
 for pr in sorted(json.loads(result.stdout), key=lambda p: p["mergedAt"]):
     merged = ts(pr["mergedAt"])
     if not WEEK_FROM <= merged < WEEK_TO:
         continue
-    author = pr["author"]["login"]
+    author, opened = pr["author"]["login"], ts(pr["createdAt"])
     reviews = sorted((ts(r["submittedAt"]), r["state"], r["author"]["login"]) for r in pr["reviews"]
                      if r["author"] and r["author"]["login"] != author and r["submittedAt"]
                      and ts(r["submittedAt"]) <= merged)
     approvals = [r for r in reviews if r[1] == "APPROVED"]
+    if reviews:
+        first_waits.append((pr["number"], author, opened, reviews[0][0]))
     checks = [ts(c["completedAt"]) for c in pr["statusCheckRollup"] or [] if c.get("completedAt")]
     green = max([c for c in checks if c <= merged], default=None)
     approved = approvals[-1][0] if approvals else None
@@ -129,6 +140,26 @@ def last(hist, status):
     return found[-1] if found else None
 
 
+# Time over the WIP limits, from every status change (snapshots miss short breaches)
+def over_limit(column, limit):
+    changes = sorted((t, n, s) for n, h in history.items() for t, s in h)
+    state, since, peak, found = {}, None, 0, []
+    for when, number, status in changes + [(WEEK_TO, None, None)]:
+        if number is not None:
+            state[number] = status
+        count = sum(1 for s in state.values() if s == column) if number is not None else 0
+        if count > limit:
+            since, peak = since or when, max(peak, count)
+        elif since:
+            start = max(since, WEEK_FROM)
+            if when > start:
+                found.append((column, limit, start, when, peak))
+            since, peak = None, 0
+    return found
+
+
+breaches = over_limit("In Progress", 3) + over_limit("Review", 2)
+
 # 3. Per item
 done_rows, age_rows, quality = [], [], []
 cycle_times = []
@@ -142,13 +173,11 @@ for item in items:
     in_progress = first(hist, "In Progress")
     review = first(hist, "Review")
 
-    if status == "Done":
-        done_at = last(hist, "Done")
-        if not done_at or done_at < WEEK_FROM:
-            continue  # finished in an earlier week
+    done_at = last(hist, "Done") if hist and hist[-1][1] == "Done" else None  # hist ends with the week
+    if done_at and done_at >= WEEK_FROM:
         if in_progress and done_at:
             cycle = days(done_at - in_progress)
-            cycle_times.append(cycle)
+            cycle_times.append((done_at - in_progress).total_seconds() / 86400)
             cycle_text = str(cycle)
         elif review and done_at:
             cycle_text = "n/a (skipped In Progress; Review->Done %s d)" % days(done_at - review)
@@ -159,12 +188,15 @@ for item in items:
                           started or "–", completed or "–"))
         if not started:
             quality.append("%s (#%d): Done but Started field is empty" % (code, number))
-        if not completed:
+        if status != "Done":
+            quality.append("%s (#%d): Done after the last snapshot, so its Completed field is not checked"
+                           % (code, number))
+        elif not completed:
             quality.append("%s (#%d): Done but Completed field is empty" % (code, number))
         elif done_at and completed != done_at.date().isoformat():
             quality.append("%s (#%d): Completed field %s, GitHub Done %s"
                            % (code, number, completed, done_at.date().isoformat()))
-    elif status in ("In Progress", "Review"):
+    if status in ("In Progress", "Review"):
         start = in_progress or review
         note = "" if in_progress else " (skipped In Progress, age from Review)"
         age_rows.append((code, number, status, show(start),
@@ -193,6 +225,17 @@ for name, c in wip_rows:
     out.append("| %s | %d | %d | %d | %d | %d | %s |" % (name, c["Ready"], c["In Progress"], c["Review"],
                c["In Progress"] + c["Review"], c["Done"], ", ".join(breach) or "–"))
 out.append("")
+out.append("## Time over the WIP limits (status history)")
+out.append("")
+out.append("| Column | From | To | Duration | Peak |")
+out.append("|---|---|---|---|---|")
+for column, limit, start, end, peak in breaches:
+    out.append("| %s | %s | %s | %s | %d / %d |" % (column, show(start), show(end), duration(end - start), peak, limit))
+out.append("")
+for column in ("In Progress", "Review"):
+    total = sum((end - start for name, _, start, end, _ in breaches if name == column), timedelta())
+    out.append("%s over its limit: %.1f of 168 h." % (column, total.total_seconds() / 3600))
+out.append("")
 out.append("## Throughput")
 out.append("")
 out.append("Items that entered Done between %s and %s: **%d**" % (WEEK_START, WEEK_END, throughput))
@@ -205,8 +248,10 @@ for row in done_rows:
     out.append("| %s | #%d | %s | %s | %s | %s | %s |" % row)
 out.append("")
 if cycle_times:
-    out.append("Measured cycle times: %d item(s), median **%s d**, min %s d, max %s d."
-               % (len(cycle_times), statistics.median(cycle_times), min(cycle_times), max(cycle_times)))
+    ordered = sorted(cycle_times)
+    out.append("Measured cycle times: %d item(s), median **%.1f d**, min %s, max %.1f d, 85th percentile %.1f d (nearest rank)."
+               % (len(ordered), statistics.median(ordered), duration(timedelta(days=ordered[0])), ordered[-1],
+                  ordered[math.ceil(0.85 * len(ordered)) - 1]))
 else:
     out.append("No item went through In Progress before Done, so no cycle time could be measured.")
 out.append("")
@@ -226,6 +271,23 @@ if waits:
 out.append("Merged without another member's approval: %s."
            % (", ".join("#%d" % n for n in unapproved) or "none"))
 out.append("")
+in_week = [w for w in first_waits if w[2] >= WEEK_FROM]
+if in_week:
+    hours = [(done - opened).total_seconds() / 3600 for _, _, opened, done in in_week]
+    out.append("## First review")
+    out.append("")
+    out.append("PR opened -> first submitted review, for PRs opened and merged in this week.")
+    out.append("")
+    out.append("n = %d, median **%.1f h**, max %.1f h. More than 24 h: %s."
+               % (len(in_week), statistics.median(hours), max(hours),
+                  ", ".join("#%d" % w[0] for w, h in zip(in_week, hours) if h > 24) or "none"))
+    out.append("Merged this week but opened earlier: %s."
+               % (", ".join("#%d (%s)" % (w[0], show(w[2])) for w in first_waits if w[2] < WEEK_FROM) or "none"))
+    for name in sorted({w[1] for w in first_waits}):
+        own = [w for w in first_waits if w[1] == name]
+        most = max(sum(1 for o in own if o[2] <= w[2] < o[3]) for w in own)
+        out.append("Most PRs of %s waiting for a first review at the same time: %d." % (name, most))
+    out.append("")
 out.append("## Work item age (unfinished items, at the last snapshot of the week)")
 out.append("")
 out.append("| Item | Issue | Column | Start | Age (d) |")
