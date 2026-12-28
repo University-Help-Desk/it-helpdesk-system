@@ -127,7 +127,7 @@ It does not prove that a test is good.
 | When | What |
 |---|---|
 | While working | The affected test class |
-| Before pushing a change to Spring wiring, and before opening a pull request with code | `./mvnw verify` with Docker |
+| Before opening a pull request with code, and before requesting another review | The full `./mvnw verify`: a local run with Docker, or the CI run of the branch push (CONTRIBUTING.md section 5) |
 | Every push and every pull request | GitHub Actions: `./mvnw verify` and the image build; test and coverage reports are kept for 30 days |
 | Before merging | CI is green and another member has approved |
 
