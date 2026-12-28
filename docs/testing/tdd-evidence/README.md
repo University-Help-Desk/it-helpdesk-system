@@ -12,3 +12,14 @@ At least five representative Red–Green–Refactor cycles; every member owns at
 
 Rules: output must come from running the RED revision (saved log or CI run); environment failures are not
 valid RED evidence; preserve revisions with `tdd/TDD-NN-red|green|refactor` tags.
+
+The full procedure is in the [test strategy](../test-strategy.md), section 6.
+
+## Template for a new cycle
+
+Fill in the RED columns when the RED revision runs, not later. Copy the numbers and the first failing assertion from the
+saved log or the CI run, and link the run.
+
+```text
+| TDD-NN | <SR-xx> / #<issue> | <owner> | <behaviour in one sentence> (`<TestClass>`) | [`<sha>`](<commit URL>) (`tdd/TDD-NN-red`); `Tests run: x, Failures: y`, `<first failing assertion>`; [CI run](<URL>) | [`<sha>`](<commit URL>) (`tdd/TDD-NN-green`); `Tests run: x, Failures: 0`; [CI run](<URL>) | [`<sha>`](<commit URL>) (`tdd/TDD-NN-refactor`): <what changed>, or the reason why there is none | <what the code did at RED and why the assertion failed> |
+```
