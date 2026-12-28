@@ -11,7 +11,7 @@ Closes #
 
 ## Tests
 - [ ] Tests added/updated (unit / integration / acceptance):
-- [ ] Ran locally: `<command>` → result:
+- [ ] Full `./mvnw verify` passed for the last commit (local run with Docker, or link to the CI run of the push; not needed for documentation only) → tests, failures:
 - TDD evidence (if this PR contains a documented cycle): TDD-xx, tags `tdd/TDD-xx-red|green|refactor`
 
 ## Documentation and traceability
@@ -25,4 +25,4 @@ Closes #
 - [ ] Tests assert meaningful outcomes (incl. invalid input, boundaries, authorization)
 - [ ] No secrets, real personal data or unrelated changes
 - [ ] New log lines contain IDs and error types only: no passwords, tokens, user names or typed text
-- [ ] CI is green
+- [ ] CI is green, and the PR shows the result of the full verify
