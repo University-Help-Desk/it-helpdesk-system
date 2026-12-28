@@ -109,6 +109,8 @@ are two reviews. Short replies in review threads are not listed.
 - **Design and risk management:** risk register ([#71](https://github.com/University-Help-Desk/it-helpdesk-system/pull/71)), architecture description and
   decisions ADR-001 to ADR-003 ([#82](https://github.com/University-Help-Desk/it-helpdesk-system/pull/82)), and the UML diagrams ([#77](https://github.com/University-Help-Desk/it-helpdesk-system/pull/77), [#83](https://github.com/University-Help-Desk/it-helpdesk-system/pull/83), [#87](https://github.com/University-Help-Desk/it-helpdesk-system/pull/87)).
 
+The code and the review checks in this section were prepared with Claude; the [AI assistance log](ai-assistance-log.md) has the details.
+
 <details>
 <summary>All submitted reviews of Rıdvan</summary>
 
