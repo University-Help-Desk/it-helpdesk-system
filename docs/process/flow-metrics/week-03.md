@@ -139,7 +139,7 @@ I was the reviewer of both. I had a course presentation on 23 Dec and started ab
 | Last approval → merge | 0.2 | 16.6 (PR #130) |
 | Policy v1.1 §7: later of approval and green CI → merge | 0.0 | 16.3 (PR #99) |
 
-All 39 PRs met the 24-hour merge requirement of policy v1.1 §7. The approvals are not spread evenly: Turhan 16, Cem 12, Ahmet 6, Rıdvan 5.
+All 39 PRs met the 24-hour merge requirement of policy v1.1 §6. The approvals are not spread evenly: Turhan 16, Cem 12, Ahmet 6, Rıdvan 5.
 
 ## 5. Process deviations
 
@@ -160,7 +160,7 @@ All 39 PRs met the 24-hour merge requirement of policy v1.1 §7. The approvals a
 | Longest last approval → merge | 41 h (#71) | 34.4 h (#86) | 0.4 h (#95), n = 2 | 16.6 h (#130), n = 39 |
 | Done items with a measurable cycle time | 2 of 7 | 9 of 12 (whole week) | | 32 of 37 |
 
-**What improved.** All 39 PRs merged in week 03 met the 24-hour merge requirement under policy v1.1 §7. The longest wait from the later of final approval and successful CI to merge was 16.3 hours (PR #99). No card was pulled into In Progress while Review was over its limit. Since 23 Dec 16:38, Review was over its limit for only 1.9 hours, always at 3 / 2.
+**What improved.** All 39 PRs merged in week 03 met the 24-hour merge requirement under policy v1.1 §6. The longest wait from the later of final approval and successful CI to merge was 16.3 hours (PR #99). No card was pulled into In Progress while Review was over its limit. Since 23 Dec 16:38, Review was over its limit for only 1.9 hours, always at 3 / 2.
 
 **What did not work.** On 22–23 Dec, seven cards went from Backlog or Ready directly to Review while it was already over its limit. This is not counted as a pull, but it means that new work was finished outside the board and added to a full column. The zero in the third row therefore looks better than the reality of these two days. From 24 Dec on, every card entered Review from In Progress.
 
