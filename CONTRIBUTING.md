@@ -57,10 +57,14 @@ TDD-03 REFACTOR SR-05 (#27): extract transition table
 - One work item per PR where practical; keep PRs small.
 - Title: `#<issue> <REQ-ID>: <summary>`.
 - Fill every section of the PR template (behavior change, requirements, tests, limitations).
-- Before pushing a change that touches Spring wiring (beans, `@Configuration` classes, conditions,
-  constructor dependencies of controllers or services), run the full `./mvnw verify` with Docker
-  running, not only the unit tests. Context-load errors appear only in the `@SpringBootTest` classes
-  (lesson from the failed run of PR #107, see [CI failure diagnosis](docs/operations/ci-failures.md)).
+- **Full verify before the review (PI-02).** Before opening a pull request that changes code, tests, page
+  templates, scripts or the build, the author must obtain a successful full `./mvnw verify` for the latest
+  commit, either locally with Docker or through the CI run of the branch push (CI runs on every push, also
+  without a pull request). Write the result or the link to the run in the PR. The same applies before you
+  request another review. Unit tests alone missed errors that CI found later (PR #107 and PR #135, see
+  [CI failure diagnosis](docs/operations/ci-failures.md) and
+  [process improvements](docs/process/process-improvements.md)). Intentional failing commits used during TDD
+  (RED) are allowed on development branches.
 - Merge strategy: **merge commit only** (squash and rebase are disabled so TDD history stays in `main`).
   Head branches are deleted automatically after merge.
 
