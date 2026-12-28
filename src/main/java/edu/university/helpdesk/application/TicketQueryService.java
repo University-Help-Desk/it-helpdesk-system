@@ -53,12 +53,14 @@ public class TicketQueryService {
     /**
      * Opens one ticket with its history (#34).
      *
-     * @throws TicketNotFoundException if the ticket does not exist
+     * @throws TicketNotFoundException if the ticket does not exist or the user may not see it; the answer is
+     *                                 the same, so that it does not tell whether the ticket exists
      */
     @Transactional(readOnly = true)
     public TicketDetails viewTicket(UUID ticketId, CurrentUser currentUser) {
         Objects.requireNonNull(currentUser, "currentUser must not be null");
         TicketEntity ticket = ticketRepository.findById(ticketId)
+                .filter(row -> visibilityPolicy.canView(currentUser, row.getRequesterId()))
                 .orElseThrow(() -> new TicketNotFoundException(ticketId));
         List<AuditEntry> history = auditRepository.findByTicketIdOrderByIdAsc(ticketId).stream()
                 .map(TicketAuditEntity::toEntry)

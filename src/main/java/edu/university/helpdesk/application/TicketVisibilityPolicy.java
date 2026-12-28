@@ -7,8 +7,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Who may see which ticket (SR-16 / BL-25): a requester sees only tickets they own; technicians and
- * managers see all tickets because they triage and assign them. Persistence and ticket lists are
- * not wired yet; callers pass the ticket owner's user name.
+ * managers see all tickets because they triage and assign them.
  */
 @Component
 public class TicketVisibilityPolicy {

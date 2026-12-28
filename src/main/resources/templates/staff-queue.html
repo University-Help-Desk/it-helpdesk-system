@@ -39,7 +39,7 @@
 					<tbody>
 					<tr th:each="ticket : ${assignedTickets}">
 						<td>
-							<strong th:text="${ticket.title}">Title</strong><br>
+							<strong><a th:href="@{/tickets/{id}(id=${ticket.id})}" th:text="${ticket.title}">Title</a></strong><br>
 							<div th:text="${ticket.description}">Description</div>
 							<small class="muted" th:text="${ticket.location}">Location</small>
 						</td>
@@ -133,7 +133,7 @@
 					<tbody>
 					<tr th:each="ticket : ${unassignedTickets}">
 						<td>
-							<strong th:text="${ticket.title}">Title</strong><br>
+							<strong><a th:href="@{/tickets/{id}(id=${ticket.id})}" th:text="${ticket.title}">Title</a></strong><br>
 							<div th:text="${ticket.description}">Description</div>
 							<small class="muted" th:text="${ticket.location}">Location</small>
 						</td>
@@ -186,7 +186,7 @@
 					<tbody>
 					<tr th:each="ticket : ${allTickets}">
 						<td>
-							<strong th:text="${ticket.title}">Title</strong><br>
+							<strong><a th:href="@{/tickets/{id}(id=${ticket.id})}" th:text="${ticket.title}">Title</a></strong><br>
 							<div th:text="${ticket.description}">Description</div>
 							<small class="muted" th:text="${ticket.location}">Location</small>
 						</td>
