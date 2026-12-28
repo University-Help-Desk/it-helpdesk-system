@@ -14,7 +14,7 @@ because they do not show the value of the work.
 |---|---|---|---|
 | Ahmet Murat Akarsu (A) | Client contact, requirements, change requests, web pages | TDD-01, TDD-05 (pair) | 28 Dec 2026, [comment on #56](https://github.com/University-Help-Desk/it-helpdesk-system/issues/56) |
 | Cem Ayyıldız (B) | Repository, CI, Docker, authentication, operations | TDD-02, TDD-02b | 28 Dec 2026, [comment on #56](https://github.com/University-Help-Desk/it-helpdesk-system/issues/56); later additions _pending_ |
-| Rıdvan Şevki Karslı (C) | SRS, UML, architecture, ticket lifecycle | TDD-03, TDD-05 (pair) | _pending_ |
+| Rıdvan Şevki Karslı (C) | SRS, UML, architecture, ticket lifecycle | TDD-03, TDD-05 (pair) | 28 Dec 2026, [comment on #56](https://github.com/University-Help-Desk/it-helpdesk-system/issues/56) |
 | Turhan Gündüzoğlu (D) | Board, flow metrics, SLA rules, defect log, process improvement | TDD-04 to TDD-04d | 28 Dec 2026, [comment on #56](https://github.com/University-Help-Desk/it-helpdesk-system/issues/56) |
 
 All members used AI assistance. What was used, how it was checked and what was corrected is in the
@@ -153,4 +153,4 @@ The code and the review checks in this section were prepared with Claude; the [A
 |---|---|---|
 | Release workflow | Cem | [#47](https://github.com/University-Help-Desk/it-helpdesk-system/issues/47) is in progress |
 | Process improvements | Turhan | [#64](https://github.com/University-Help-Desk/it-helpdesk-system/issues/64) is in progress; the final measurement follows on 31 Dec |
-| Contribution record | All members | [#56](https://github.com/University-Help-Desk/it-helpdesk-system/issues/56) is in progress; the confirmation of Rıdvan and of the additions to Cem's section are missing |
+| Contribution record | All members | [#56](https://github.com/University-Help-Desk/it-helpdesk-system/issues/56) is in progress; the confirmation of the additions to Cem's section is missing |
