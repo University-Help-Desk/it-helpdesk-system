@@ -11,9 +11,14 @@ public class Ticket {
 
     public static final String REMOTE_LOCATION = "Remote / Online";
     public static final String AUTO_ESCALATION_NOTE = "Escalated automatically by system on SLA breach";
+    public static final String AUTO_CLOSE_NO_RESPONSE_NOTE =
+            "Closed automatically after 3 business days without requester response";
 
     /** SR-10: 7 calendar days. Turkey has no clock changes, so this equals 7 x 24 hours. */
     private static final Duration CONFIRMATION_PERIOD = Duration.ofDays(7);
+
+    /** SR-08 (FS-01 T-05): 3 business days = 27 business hours (9 h/day, FS-02 A-07). */
+    private static final Duration NO_RESPONSE_PERIOD = Duration.ofHours(27);
 
     private UUID id;
     private String title;
@@ -473,6 +478,31 @@ public class Ticket {
             return false;
         }
         moveTo(Status.CLOSED, null, "Closed automatically after 7 days without confirmation", now);
+        return true;
+    }
+
+    /**
+     * Closes a ticket waiting for requester response after 3 business days (27 business hours) with no reply
+     * (SR-08, FS-01 T-05, REV-01-03). Called by the system timer, so there is no actor and no technician
+     * resolution note is required; the ticket remains reopenable within the standard 7-calendar-day window.
+     *
+     * @return true if the ticket was closed, false if it is not waiting or not yet due
+     */
+    public boolean closeIfNoResponse(Instant now, BusinessCalendar calendar) {
+        if (now == null) {
+            throw new InvalidTicketException("now", "now must not be null");
+        }
+        if (calendar == null) {
+            throw new InvalidTicketException("calendar", "calendar must not be null");
+        }
+        if (status != Status.WAITING_FOR_REQUESTER || statusChangedAt == null) {
+            return false;
+        }
+        Instant closeAt = calendar.plusBusinessTime(statusChangedAt, NO_RESPONSE_PERIOD);
+        if (now.isBefore(closeAt)) {
+            return false;
+        }
+        moveTo(Status.CLOSED, null, AUTO_CLOSE_NO_RESPONSE_NOTE, now);
         return true;
     }
 
