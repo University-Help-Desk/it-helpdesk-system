@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ticket - IT Help Desk')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('tickets')}"></header>
+
+<main class="container" th:with="st=${ticket.status.name()}, isRequester=${role.name() == 'REQUESTER'}">
+	<div th:if="${actionSuccess != null}" class="alert alert-success" role="status" th:text="${actionSuccess}">Done</div>
+	<div th:if="${actionError != null}" class="alert alert-error" role="alert" th:text="${actionError}">Error</div>
+
+	<section class="card" style="margin-bottom: 1.5rem;">
+		<div class="page-header">
+			<div>
+				<h1 th:text="${ticket.title}">Title</h1>
+				<p class="muted" style="margin:0.25rem 0 0;">ID <code th:text="${ticket.id}">id</code></p>
+			</div>
+			<span class="badge" data-field="status" th:text="${ticket.status}">OPEN</span>
+		</div>
+
+		<p style="white-space: pre-line;" th:text="${ticket.description}">Description</p>
+
+		<div class="table-wrap">
+			<table class="ticket-table" aria-label="Ticket details">
+				<tbody>
+				<tr><th scope="row">Category</th><td th:text="${ticket.category}">CATEGORY</td></tr>
+				<tr><th scope="row">Type</th><td th:text="${ticket.requestType}">TYPE</td></tr>
+				<tr><th scope="row">Location</th><td th:text="${ticket.location}">Location</td></tr>
+				<tr><th scope="row">Priority</th><td th:text="${ticket.priority}">UNSET</td></tr>
+				<tr><th scope="row">Submitted by</th><td th:text="${requesterName}">requester1</td></tr>
+				<tr><th scope="row">Submitted at</th><td th:text="${createdAt}">04.01.2027 10:00</td></tr>
+				<tr><th scope="row">Technician</th><td th:text="${assigneeName ?: 'Not assigned yet'}">tech1</td></tr>
+				<tr th:if="${ticket.resolutionNote != null}"><th scope="row">Resolution</th><td th:text="${ticket.resolutionNote}">Note</td></tr>
+				<tr th:if="${ticket.cancellationReason != null}"><th scope="row">Cancelled because</th><td th:text="${ticket.cancellationReason}">Reason</td></tr>
+				</tbody>
+			</table>
+		</div>
+	</section>
+
+	<!--/* Only the actions that FS-01 allows in this status (T-04, T-07, T-08, T-09); the domain checks them again. */-->
+	<section class="card" style="margin-bottom: 1.5rem;" aria-label="Actions"
+	         th:if="${(isRequester and st != 'CANCELLED') or (role.name() == 'MANAGER' and (st == 'RESOLVED' or st == 'CLOSED'))}">
+		<h2 style="margin-top:0; font-size:1.25rem;">What you can do</h2>
+		<div class="action-stack">
+			<form th:if="${isRequester and st == 'WAITING_FOR_REQUESTER'}"
+			      th:action="@{/tickets/{id}/status(id=${ticket.id})}" method="post" class="inline-form">
+				<input type="hidden" name="version" th:value="${ticket.version}">
+				<input type="hidden" name="target" value="IN_PROGRESS">
+				<button type="submit" class="btn btn-primary btn-sm">I have answered, continue the work</button>
+			</form>
+			<form th:if="${isRequester and st == 'RESOLVED'}"
+			      th:action="@{/tickets/{id}/status(id=${ticket.id})}" method="post" class="inline-form">
+				<input type="hidden" name="version" th:value="${ticket.version}">
+				<input type="hidden" name="target" value="CLOSED">
+				<button type="submit" class="btn btn-primary btn-sm">Confirm and close</button>
+			</form>
+			<form th:if="${st == 'RESOLVED' or st == 'CLOSED'}"
+			      th:action="@{/tickets/{id}/status(id=${ticket.id})}" method="post" class="inline-form">
+				<input type="hidden" name="version" th:value="${ticket.version}">
+				<input type="hidden" name="target" value="ASSIGNED">
+				<button type="submit" class="btn btn-secondary btn-sm">Reopen ticket</button>
+				<small class="muted">Possible twice, until 7 days after closing.</small>
+			</form>
+			<form th:if="${isRequester and st != 'RESOLVED' and st != 'CLOSED' and st != 'CANCELLED'}"
+			      th:action="@{/tickets/{id}/cancel(id=${ticket.id})}" method="post" class="inline-form">
+				<input type="hidden" name="version" th:value="${ticket.version}">
+				<select name="reason" class="inline-input" aria-label="Cancellation reason" required>
+					<option value="" disabled selected>-- Reason --</option>
+					<option th:each="r : ${cancellationReasons}" th:value="${r.name()}" th:text="${r.label}">Reason</option>
+				</select>
+				<input type="text" name="explanation" class="inline-input" aria-label="Explanation"
+				       placeholder="Explanation (needed for Other)">
+				<button type="submit" class="btn btn-secondary btn-sm">Cancel ticket</button>
+			</form>
+		</div>
+	</section>
+
+	<section class="card">
+		<h2 style="margin-top:0; font-size:1.25rem;">History</h2>
+		<div class="table-wrap">
+			<table class="ticket-table" aria-label="Ticket history">
+				<thead>
+				<tr><th>Time (Istanbul)</th><th>Who</th><th>What</th><th>Note</th></tr>
+				</thead>
+				<tbody>
+				<tr th:each="row : ${history}">
+					<td th:text="${row.at()}">04.01.2027 10:00</td>
+					<td th:text="${row.who()}">requester1</td>
+					<td th:text="${row.what()}">Ticket submitted</td>
+					<td th:text="${row.note()}"></td>
+				</tr>
+				</tbody>
+			</table>
+		</div>
+	</section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

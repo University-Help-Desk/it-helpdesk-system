@@ -38,7 +38,7 @@
 				<tbody>
 				<tr th:each="ticket : ${tickets}">
 					<td><code th:text="${ticket.id}">id</code></td>
-					<td th:text="${ticket.title}">Title</td>
+					<td><a th:href="@{/tickets/{id}(id=${ticket.id})}" th:text="${ticket.title}">Title</a></td>
 					<td th:text="${ticket.category}">CATEGORY</td>
 					<td th:text="${ticket.requestType}">TYPE</td>
 					<td th:text="${ticket.location}">Location</td>

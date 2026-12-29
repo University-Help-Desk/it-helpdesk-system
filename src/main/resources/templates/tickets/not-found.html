@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Ticket not found - IT Help Desk')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: header('tickets')}"></header>
+
+<main class="container">
+	<section class="card card-narrow">
+		<h1>Ticket not found</h1>
+		<p>There is no ticket with this ID that you can open.</p>
+		<p><a th:href="@{/tickets}" class="btn btn-primary">Back to My tickets</a></p>
+	</section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

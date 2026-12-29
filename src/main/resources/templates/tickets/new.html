@@ -13,7 +13,7 @@
 
 		<div th:if="${createdTicketId != null}" class="alert alert-success" role="status">
 			Ticket submitted successfully. ID: <strong th:text="${createdTicketId}">id</strong> (Status: OPEN, Priority: UNSET)
-			&mdash; <a th:href="@{/tickets}">View in My tickets</a>
+			&mdash; <a th:href="@{/tickets/{id}(id=${createdTicketId})}">Open the ticket</a>
 		</div>
 
 		<div th:if="${errorMessage != null}" class="alert alert-error" role="alert">
