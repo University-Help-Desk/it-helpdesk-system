@@ -30,7 +30,7 @@ You cannot choose the priority. The IT staff sets it.
 2. Under **My assigned tickets**, choose **Start work**.
 3. If you need information, choose **Ask requester**. The deadline is paused until the work continues.
 4. When it is fixed, write what you did in **Resolution note** and choose **Resolve**. The note is required.
-5. If needed, use **Set priority**, or **Reassign** with a handover reason.
+5. If needed, use **Set priority**, or **Reassign** with a handover reason. The requester can read this reason in the history.
 
 ## IT manager (`manager1`)
 

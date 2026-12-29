@@ -13,8 +13,8 @@ Needs only Git and a running Docker with the Compose plugin (Windows: use Git Ba
 git clone https://github.com/University-Help-Desk/it-helpdesk-system.git
 cd it-helpdesk-system
 cp -n .env.example .env
-docker compose up --build -d       # the first build takes a few minutes
-scripts/smoke-test.sh              # health, sign-in and one new ticket; wait until "docker compose ps" shows healthy
+docker compose up --build -d --wait   # returns when both services are healthy; the first build takes a few minutes
+scripts/smoke-test.sh              # health, sign-in and one new ticket
 scripts/reset-demo-data.sh         # optional: 12 demo tickets
 ```
 
