@@ -25,4 +25,7 @@ public interface TicketRepository extends JpaRepository<TicketEntity, UUID> {
 
     /** BL-33 (#33): the tickets that the dashboard counts need: open ones and recently resolved ones. */
     List<TicketEntity> findByStatusInOrResolvedAtGreaterThanEqual(Collection<Status> statuses, Instant resolvedSince);
+
+    /** #144: tickets in specific statuses for scheduled auto-close and auto-escalation sweeps. */
+    List<TicketEntity> findByStatusIn(Collection<Status> statuses);
 }
