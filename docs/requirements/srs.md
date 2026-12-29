@@ -214,6 +214,7 @@ Seven unresolved questions `UQ-01` … `UQ-07` (reopen window basis, calendar or
 | 1.2 | 2026-12-23 | Chapter 2 links the new scope document (deferred features, feasibility, open scope points) | #6 |
 | 1.3 | 2026-12-25 | Status row updated to Baseline v1.0 Approved (`SR-17` Deferred to v2) after validation reviews `REV-01` and `REV-02` | #11 |
 | 1.4 | 2026-12-26 | Updated §2.3 and §3.2 Glossary for approved and implemented `CHG-01` (`SR-14` v1.1 priority-based automatic escalation) | #115, #32 |
+| 1.5 | 2026-12-29 | Recorded client-approved `CHG-02` (`NFR-03` `1.0 → 1.1`, `CF-02`): HTTP `404` allowed on single-ticket endpoints (`/tickets/{id}`) to hide ticket existence | #150, #34 |
 
 Requirement changes after baseline v1.0 are recorded in the [requirements change log](change-log.md), with
 old and new versions of the affected requirements. The [traceability matrix](traceability-matrix.md) links requirements to issues, pull requests and tests.
