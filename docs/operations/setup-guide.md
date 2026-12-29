@@ -3,6 +3,25 @@
 Status: application with PostgreSQL and Flyway migrations (BL-20, #20), Docker image and Compose (BL-47, #46),
 and synthetic demo data with one reset command (BL-21, #21).
 
+How to use the application after the start, per role: [quick-start user guide](user-guide.md).
+
+## Fastest way to a running application
+
+Needs only Git and a running Docker with the Compose plugin (Windows: use Git Bash).
+
+```bash
+git clone https://github.com/University-Help-Desk/it-helpdesk-system.git
+cd it-helpdesk-system
+cp -n .env.example .env
+docker compose up --build -d --wait   # returns when both services are healthy; the first build takes a few minutes
+scripts/smoke-test.sh              # health, sign-in and one new ticket
+scripts/reset-demo-data.sh         # optional: 12 demo tickets
+```
+
+Open <http://localhost:8080/> and sign in as `requester1` with the demo password from
+[Sign-in and seeded users](#sign-in-and-seeded-users-bl-25-25). Details, stop and reset:
+[Run with Docker Compose](#run-with-docker-compose-bl-47-46).
+
 ## Prerequisites
 
 - JDK 21 (e.g. Eclipse Temurin 21). Check with `java -version`.
@@ -26,6 +45,12 @@ Docker must be running: every Spring test starts its own PostgreSQL 17 container
 and Flyway applies the migrations in `src/main/resources/db/migration/` to it. The tests need no
 database settings.
 
+| Command | Runs | Docker |
+|---|---|---|
+| `./mvnw verify` | All tests and the coverage check, as in CI | needed |
+| `./mvnw test` | Unit tests and a few tests that start the application | needed |
+| `./mvnw test -Dtest=SlaStateTest` | One unit test class | not needed |
+
 ## Run
 
 The application needs a PostgreSQL database. Start one with the same values as `.env.example`:
@@ -39,7 +64,7 @@ set -a; source .env; set +a        # export the variables into the current shell
 ```
 
 On start, Flyway migrates the empty database to the latest version (log line
-`Successfully applied 3 migrations ... now at version v3`; the numbers grow with new migrations). Later sessions: `docker start helpdesk-db`
+`Successfully applied N migrations ... now at version vN`). Later sessions: `docker start helpdesk-db`
 before running, `docker stop helpdesk-db` afterwards.
 
 - Home page: <http://localhost:8080/>
@@ -57,9 +82,9 @@ development and tests. A row without a password hash cannot sign in.
 
 | User | Role | May open |
 |---|---|---|
-| `requester1`, `requester2` | `REQUESTER` | `/tickets` |
-| `tech1`, `tech2` | `TECHNICIAN` | `/tickets`, `/staff/queue` |
-| `manager1` | `MANAGER` | `/tickets`, `/staff/queue` |
+| `requester1`, `requester2` | `REQUESTER` | `/tickets`, own tickets only |
+| `tech1`, `tech2` | `TECHNICIAN` | `/tickets`, `/staff/queue`, every ticket |
+| `manager1` | `MANAGER` | `/tickets`, `/staff/queue`, `/manager/dashboard`, every ticket |
 
 A signed-in user without the needed role receives HTTP 403; an anonymous user is redirected to
 `/login`. No new environment variable is needed.
@@ -213,6 +238,7 @@ Checks recorded on 15 Dec 2026:
 | `release version 21 not supported` | The active JDK is older than 21. Point `JAVA_HOME` to JDK 21. |
 | `Port 8080 was already in use` | Stop the other process or run on another port (see above). With Compose set `APP_PORT` in `.env`. |
 | `Could not find a valid Docker environment` during `./mvnw verify` | Docker is not running. Start Docker Desktop and check with `docker ps`. |
+| `failed to connect to the docker API at unix://...` although Docker Desktop is running | The Docker command points to another installation, for example an old Colima. Check with `docker context ls`, then run `unset DOCKER_HOST` and `docker context use desktop-linux`. |
 | `Failed to configure a DataSource` or `Connection to localhost:5432 refused` on `spring-boot:run` | No database, or the variables are not exported. Start `helpdesk-db` and run `set -a; source .env; set +a` in the same shell. |
 | `password authentication failed for user "helpdesk"` | The container was created with other values. Recreate it with the command in Run (`docker rm -f helpdesk-db` first; local data is lost). |
 | `required variable POSTGRES_PASSWORD is missing a value` | Create `.env` from `.env.example` (`cp -n .env.example .env`). |

@@ -24,9 +24,8 @@ identity providers, multi-tenancy, asset management, paid cloud infrastructure.
 
 ## Status
 
-Walking skeleton in place (Spring Boot application with health endpoint and home page) with the
-PostgreSQL schema V1 managed by Flyway.
-Requirements are being elicited; business features follow.
+The main workflow works in the browser: submit a ticket, assign it, work on it, resolve, confirm, reopen or cancel it,
+with a history of every action and a dashboard for the manager. Known gaps are in the open issues.
 Track progress on the [project board](https://github.com/orgs/University-Help-Desk/projects/1).
 
 ## Technology stack
@@ -45,8 +44,8 @@ docs/
   testing/          test strategy, TDD evidence, fault injection, NFR checks
   operations/       setup, deployment, rollback, independent setup, CI failures
   evidence-index.md single index of course evidence
-scripts/            local helper scripts (reset of the demo data)
-src/                application code (added with the walking skeleton)
+scripts/            local helper scripts (reset of the demo data, smoke test)
+src/                application code and tests
 ```
 
 ## Getting started
@@ -73,6 +72,7 @@ scripts/reset-demo-data.sh
 ```
 
 Full instructions: [docs/operations/setup-guide.md](docs/operations/setup-guide.md).
+How to use the application, per role: [quick-start user guide](docs/operations/user-guide.md).
 
 Sign in with a synthetic seed user (for example `requester1`); see the
 [setup guide](docs/operations/setup-guide.md#sign-in-and-seeded-users-bl-25-25).
