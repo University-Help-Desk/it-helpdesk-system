@@ -28,6 +28,7 @@ and exact source revision.
 | Fault injection | [testing/fault-injection.md](testing/fault-injection.md) |
 | CI history and failure diagnosis | [operations/ci-failures.md](operations/ci-failures.md) |
 | Deployment, independent setup, rollback | [operations/](operations/) |
+| Setup guide and user guide | [operations/setup-guide.md](operations/setup-guide.md), [operations/user-guide.md](operations/user-guide.md) |
 | Release process and release notes | [operations/release-process.md](operations/release-process.md), [operations/release-notes-template.md](operations/release-notes-template.md), `.github/scripts/release_notes.py` |
 | Defect learning | [process/defect-log.md](process/defect-log.md) |
 | Process improvements | [process/process-improvements.md](process/process-improvements.md) |
