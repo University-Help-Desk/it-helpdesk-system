@@ -12,7 +12,7 @@ public class Ticket {
     public static final String REMOTE_LOCATION = "Remote / Online";
     public static final String AUTO_ESCALATION_NOTE = "Escalated automatically by system on SLA breach";
     public static final String AUTO_CLOSE_NO_RESPONSE_NOTE =
-            "Closed automatically after 3 business days without requester response";
+            "Closed automatically after 3 business days without requester reply";
 
     /** SR-10: 7 calendar days. Turkey has no clock changes, so this equals 7 x 24 hours. */
     private static final Duration CONFIRMATION_PERIOD = Duration.ofDays(7);

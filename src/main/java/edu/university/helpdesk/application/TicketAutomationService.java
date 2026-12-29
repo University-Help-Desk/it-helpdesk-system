@@ -93,6 +93,10 @@ public class TicketAutomationService {
                 // Safe logging (#51): ID and error type only; ticket will be re-evaluated on the next run.
                 log.debug("ticket automation skipped concurrent edit ticketId={} error=OptimisticLockingFailureException",
                         id);
+            } catch (RuntimeException ex) {
+                // Safe logging (#51): ID and error type only; one bad ticket must not block the remaining batch.
+                log.warn("ticket automation skipped failed ticket ticketId={} error={}",
+                        id, ex.getClass().getSimpleName());
             }
         }
         return changed;

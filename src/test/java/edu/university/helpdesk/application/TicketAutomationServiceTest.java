@@ -106,6 +106,33 @@ class TicketAutomationServiceTest {
     }
 
     @Test
+    void unexpectedRuntimeExceptionSkipsOnlyFailingTicketAndContinuesBatch() {
+        Ticket first = overdueAssignedHigh(at("2027-01-04T10:00:00"));
+        Ticket second = overdueAssignedHigh(at("2027-01-04T10:00:00"));
+        TicketEntity firstEntity = TicketEntity.newTicket(first, REQUESTER.id());
+        firstEntity.update(first);
+        TicketEntity secondEntity = TicketEntity.newTicket(second, REQUESTER.id());
+        secondEntity.update(second);
+
+        when(tickets.findByStatusIn(List.of(Status.WAITING_FOR_REQUESTER))).thenReturn(List.of());
+        when(tickets.findByStatusIn(List.of(Status.RESOLVED))).thenReturn(List.of());
+        when(tickets.findByStatusIn(List.of(Status.OPEN, Status.ASSIGNED, Status.IN_PROGRESS)))
+                .thenReturn(List.of(firstEntity, secondEntity));
+
+        when(tickets.findById(first.getId())).thenThrow(new IllegalStateException("corrupt row"));
+        when(tickets.findById(second.getId())).thenReturn(Optional.of(secondEntity));
+        when(audit.findByTicketIdOrderByIdAsc(second.getId()))
+                .thenReturn(second.getHistory().stream().map(e -> TicketAuditEntity.of(second.getId(), e)).toList());
+        when(tickets.saveAndFlush(secondEntity)).thenReturn(secondEntity);
+
+        AutomationRunSummary summary = service.runAll();
+
+        assertThat(summary).isEqualTo(new AutomationRunSummary(0, 0, 1));
+        assertThat(secondEntity.getPriority()).isEqualTo(Priority.CRITICAL);
+        verify(audit, times(1)).save(any());
+    }
+
+    @Test
     void schedulerDelegatesToAutomationService() {
         TicketAutomationService mockService = mock(TicketAutomationService.class);
         TicketAutomationScheduler scheduler = new TicketAutomationScheduler(mockService);
