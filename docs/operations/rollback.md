@@ -50,7 +50,7 @@ example `ghcr.io/university-help-desk/it-helpdesk-system:v1.0.0`.
 6. Run `scripts/smoke-test.sh <base-url>`. It must end with "Smoke test passed".
 7. Record what happened in an issue and release the fix as a new version.
 
-## Rehearsal of 30 December 2026
+## Rehearsal with a database migration, 30 December 2026
 
 Run on a developer machine (macOS, Colima) with a separate Compose project and an empty database. No release existed
 yet, so the two versions are images built locally from commits of `main`:
@@ -72,5 +72,21 @@ yet, so the two versions are images built locally from commits of `main`:
 The ticket counts include the ticket that each smoke test creates. After the restore, the three tickets created after
 the backup were gone and the smoke test added one.
 
-**Limits of the rehearsal:** the images were not release images from GHCR, and only the smoke test paths were checked
-on the older version (health, sign-in, create a ticket).
+**Limits of this rehearsal:** the images were not release images from GHCR (see the next section), and only the smoke
+test paths were checked on the older version (health, sign-in, create a ticket).
+
+## Rehearsal with release images, 30 December 2026
+
+Repeated on a GitHub Actions runner with the images `v1.0.0-rc.1` (N−1) and `v1.0.0-rc.2` (N), pulled from GHCR:
+[run](https://github.com/University-Help-Desk/it-helpdesk-system/actions/runs/52816289504), [workflow](https://github.com/University-Help-Desk/it-helpdesk-system/blob/f70d638f536f21daf451a28f221d70c8f0cfecb3/.github/workflows/rollback-rehearsal.yml).
+
+| Start (UTC) | Action | Result | Schema | Tickets |
+|---|---|---|---|---|
+| 18:46:24 | Deploy rc.1 | Healthy, smoke test passed | V5 | 1 |
+| 18:46:54 | Upgrade to rc.2 | Healthy, smoke test passed | V5 | 2 |
+| 18:47:07 | Deploy a broken image (rc.2 with a start command that exits) | Unhealthy, deployment failed | V5 | |
+| 18:47:09 | Recover: deploy rc.2 again | Healthy, smoke test passed | V5 | 3 |
+| 18:47:21 | Roll back to rc.1 | Healthy, smoke test passed after 11 s | V5 | 4 |
+
+No ticket was lost. **Limit:** the two release candidates have the same application code and the same migrations; only
+documents changed between them. The case with a migration is covered by the first rehearsal.
