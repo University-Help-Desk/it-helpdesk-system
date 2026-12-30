@@ -47,6 +47,9 @@ show the version raised by exactly 1 and exactly one new history entry of that k
 | Assign | 20 | 10 | 20 | 0 |
 | Resolve | 20 | 10 | 20 | 0 |
 
+The catalog names an automated test for this requirement: `AcceptanceScenariosIntegrationTests` (AT-03) checks two parallel
+requests in every CI run. This check adds the 10 requests of the requirement against the running application.
+
 **Limits:** conflicts between a user and the background job of #144 were not part of this check; both use the same
 version check (ADR-003).
 
@@ -66,6 +69,9 @@ a note; as `requester1` confirm and close it. The time runs from the sign-in pag
 
 No evaluator has done the walkthrough yet, so there is no result. It needs three people and cannot be replaced by a
 script.
+
+Only the function was checked: on 2026-12-30 an AI tool (Claude, started by Cem) did all steps in the browser on `d16a8de`
+without an error ([comment on #156](https://github.com/University-Help-Desk/it-helpdesk-system/pull/156)). This does not count as an evaluator.
 
 ## NFR-05: coverage and clock
 
