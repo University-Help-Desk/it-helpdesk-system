@@ -7,7 +7,7 @@ Work item #43 (BL-43) · CC-12 · requirements: [requirements catalog](../requir
 | NFR-01 | 95th percentile of `GET /tickets` and `GET /manager/dashboard` | ≤ 500 ms | 196 ms, 0 errors. **Met** | 2026-12-30 |
 | NFR-02 | Updates that are stored when 10 requests change the same ticket at once | exactly 1 | 40 of 40 rounds. **Met** | 2026-12-30 |
 | NFR-03 | Unauthorized requests that are refused; Actuator exposure | all; `/actuator/env` gives 404 | 22 security tests passed; HTTP 404. **Met** | 2026-12-30 |
-| NFR-04 | Walkthrough of the complete workflow by at least 3 evaluators | ≤ 3 min, ≤ 1 wrong input, no help | **Not carried out yet** | – |
+| NFR-04 | Walkthrough of the complete workflow by at least 3 evaluators | ≤ 3 min, ≤ 1 wrong input, no help | 2 evaluators, one over the time and without the last step. **Not met** | 2026-12-30 |
 | NFR-05 | Line coverage of `domain` and `application`; direct `now()` calls in `domain` | ≥ 80 %; 0 | 99.5 %; 0. **Met** | 2026-12-30 |
 
 ## Conditions
@@ -67,8 +67,24 @@ version check (ADR-003).
 **Task:** as `requester1` submit a ticket; as `manager1` assign it to `tech1`; as `tech1` start the work and resolve it with
 a note; as `requester1` confirm and close it. The time runs from the sign-in page until the ticket is closed.
 
-No evaluator has done the walkthrough yet, so there is no result. It needs three people and cannot be replaced by a
-script.
+Two team members did the walkthrough by hand on 2026-12-30 and reported it in [#43](https://github.com/University-Help-Desk/it-helpdesk-system/issues/43):
+
+| Evaluator | Time | What the time covers | Wrong inputs | Help | Finished | Within the limits |
+|---|---|---|---|---|---|---|
+| Ahmet Murat Akarsu | 2 min 17 s | From the submitted ticket to the closed ticket, from the ticket history. Sign-in and form are not included | 0 | None | Yes | Not shown for the whole task |
+| Turhan Gündüzoğlu | 3 min 57 s | Stopwatch, with sign-in and form | 1 | None with the pages; he asked for the account names and about the ticket text | No, the ticket was not confirmed and closed | No |
+
+**Result: not met.** The requirement asks for at least three evaluators who all stay within the limits. One evaluator was
+over 3 minutes and did not do the last step, and there are only two evaluators.
+
+- **Ahmet** first signed in as `tech1` at 20:32:34 and created a ticket there by mistake, then started again as
+  `requester1`. From that first sign-in to the closed ticket it took 3 min 20 s.
+- **Turhan** needed the longest time, 1 min 52 s, between the submission and the first action as `manager1`. He also set
+  the priority, which was not part of the task. His comment in #43 says 0 wrong inputs; he later corrected it to 1 in the
+  team chat.
+
+**Limits:** both are team members who know the application, not external persons. Nobody moderated the walkthrough, and
+the two times were not measured in the same way.
 
 Only the function was checked: on 2026-12-30 an AI tool (Claude, started by Cem) did all steps in the browser on `d16a8de`
 without an error ([comment on #156](https://github.com/University-Help-Desk/it-helpdesk-system/pull/156)). This does not count as an evaluator.
