@@ -130,7 +130,7 @@ Seven user requirements (`UR-01` … `UR-07`) are in the [requirements catalog �
 | Triage and ownership | `UR-02`, `UR-03` | IT staff set priority; managers and technicians assign and reassign tickets |
 | Work and resolve | `UR-04` | A technician moves a ticket through the work, asks the requester, resolves with an explanation |
 | Close, cancel, reopen | `UR-05` | A requester confirms, cancels or (within limits) reopens |
-| Deadlines and oversight | `UR-06`, `UR-07` | Staff are warned about deadlines; the manager sees counts and workload on a dashboard |
+| Deadlines and oversight | `UR-06`, `UR-07` | Staff are warned about deadlines; the manager sees the core ticket counts on a dashboard |
 
 ## 5. System requirements
 Seventeen system requirements (`SR-01` … `SR-17`) are in the [requirements catalog §2](requirements-catalog.md), each with source, rationale, priority, verification method and linked tests.

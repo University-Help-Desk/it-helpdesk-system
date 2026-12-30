@@ -54,7 +54,7 @@ last column shows the wording that now applies. Detailed statements are in the
 | 3 | Assignment: only to eligible technicians | Manager assigns anyone; technician self-assigns and reassigns own tickets with a reason | `UR-03`, `SR-06`; `ELI-01 F-12` |
 | 4 | Status lifecycle: transitions, resolution criteria, reopening limit | Seven statuses, mandatory resolution note, confirmation or 7-day auto-close, cancellation with reason, reopening within 7 days at most 2 times | `UR-04`, `UR-05`, `SR-05`, `SR-07`, `SR-10` … `SR-12` |
 | 5 | Deadlines: response deadline and overdue detection | Response **and** resolution deadlines in business hours, 80 % warning, pause while waiting for the requester, 3-business-day auto-close; automatic +1 priority escalation on running overdue tickets added via `CHG-01` (#115 / #32, `SR-14` v1.1) | `UR-06`, `SR-08`, `SR-13`, `SR-14` (v1.1); `ELI-01 F-06` … `F-08`, `F-13`; `DEC-009`, `DEC-014`, `CHG-01` |
-| 6 | Dashboard: open, assigned, overdue, resolved counts | Counts of open, **unassigned**, overdue and resolved (daily/weekly); the second group of analytics is `Should` (section 5) | `UR-07`, `SR-15` |
+| 6 | Dashboard: open, assigned, overdue, resolved counts | Counts of open, **unassigned**, overdue and resolved (daily/weekly); the second group of analytics is `Deferred (v2)` (section 5, `SR-17`) | `UR-07`, `SR-15` |
 
 Capability 6 changes "assigned" to "unassigned" because `ELI-01 Q-12` names unassigned tickets and the
 catalog (`SR-15`) follows the interview; the README table still shows the older wording (open point O-5).
