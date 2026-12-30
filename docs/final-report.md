@@ -90,7 +90,7 @@ Two genuine post-baseline requirement changes were processed, approved by the si
   - **`NFR-01` (Performance):** **Met** — 95% of requests within **196 ms** (threshold: 500 ms) with 20 concurrent virtual users, 1,000 synthetic tickets, 0 errors.
   - **`NFR-02` (Reliability / Concurrency):** **Met** — **40 of 40** rounds committed exactly 1 valid update under 10 parallel conflicting requests (`@Version` optimistic locking).
   - **`NFR-03` (Security / Privacy):** **Met** — **22** automated security tests passed, `/actuator/env` returns `404`, 0 secrets/personal data.
-  - **`NFR-04` (Usability):** _Partially recorded (2 of 3 evaluators, both team members rather than external evaluators: Ahmet on 2026-12-30, `2 min 17 s`, `0` validation errors; Turhan on 2026-12-30, `1 min 39 s`, `0` validation errors, with prior step-by-step guidance; target `≤ 3 min` / `≤ 1` error; awaiting 3rd evaluator for `#43`)_.
+  - **`NFR-04` (Usability):** **Not met** — 2 of 3 evaluators completed (both team members rather than external evaluators): Ahmet on 2026-12-30 (`2 min 17 s` submit→close; `3 min 20 s` from the initial sign-in slip under `tech1`, `0` validation errors) and Turhan on 2026-12-30 (`1 min 39 s`, `0` validation errors, with prior step-by-step guidance); target `≥ 3` external/peer evaluators `≤ 3 min` without external help (`#43`, `docs/testing/nfr-checks.md`).
   - **`NFR-05` (Maintainability / Testability):** **Met** — **99.5%** line coverage on `domain` + `application` (threshold: 80%), 0 direct `now()` calls in `domain`.
 - **Rollback, Release Packaging & Evidence Index:**
   - **Rollback procedure and rehearsal (`#53`, PR `#155` merged 2026-12-30, follow-up PR `#157`):** documented and rehearsed ([docs/operations/rollback.md](operations/rollback.md)).
