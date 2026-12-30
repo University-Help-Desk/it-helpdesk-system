@@ -14,6 +14,7 @@ and exact source revision.
 | Evidence | Location |
 |---|---|
 | Integrated progress report (project week 3) | [progress-report.md](progress-report.md) |
+| Final report and 15-minute demo script | [final-report.md](final-report.md), [demo-script.md](demo-script.md) |
 | Method and Kanban policies | [process/kanban-policy.md](process/kanban-policy.md) |
 | Flow metrics and bottleneck analysis | [process/flow-metrics/](process/flow-metrics/) |
 | Client feedback and elicitation | [requirements/client-feedback/](requirements/client-feedback/), [requirements/elicitation/](requirements/elicitation/) |
