@@ -5,7 +5,7 @@
 | ID | FS-01 |
 | Work item | #8 (BL-08) |
 | Author | Rıdvan Şevki Karslı |
-| Version / status | 0.1 – Draft; not approved until the requirements baseline (#7) and the validation review (#11) |
+| Version / status | 1.0 – Approved with Baseline v1.0 on 2026-12-23 ([REV-01](../reviews/REV-01.md), [REV-02](../reviews/REV-02.md), #11) |
 | Sources | ELI-01 (interview, 9 Dec 2026): F-08 … F-12, F-14; ELI-02 findings F-09 … F-12 |
 
 ## 1. Specification
@@ -40,7 +40,7 @@
 
 **Reassignment** (the same status with a different assignee, while the ticket is Assigned, In Progress or Waiting for Requester: SR-06 "open/active", SC-02 step 4) is not a status change; it belongs to the authorization work item (#25). It is listed so the transition table is complete.
 
-**Clock ownership.** FS-01 only states which transitions pause, resume or stop the SLA clock (T-03, T-04, T-05, T-06, T-07). How deadlines are calculated is specified in FS-02 (#8, Turhan) and refers back to these transition IDs. Open for FS-02: what happens to the response and resolution clock when a ticket is reopened (T-08) – restart or continue.
+**Clock ownership.** FS-01 only states which transitions pause, resume or stop the SLA clock (T-03, T-04, T-05, T-06, T-07). How deadlines are calculated is specified in FS-02 (#8, Turhan) and refers back to these transition IDs. After a reopen (T-08) the resolution clock continues (FS-02 R-09, confirmed in `REV-01-06`).
 
 Every other combination of (current status, target status) is **invalid**.
 
@@ -61,6 +61,7 @@ Every other combination of (current status, target status) is **invalid**.
 |---|---|
 | Reopen on calendar day 7 after `Closed` at `23:59 Europe/Istanbul` | Allowed *(A-02, A-03: end of day 7 inclusive)* |
 | Reopen on calendar day 8 after `Closed` at `00:00 Europe/Istanbul` | Rejected, E-04 |
+| Example: closed on 2027-01-04 at 14:00 (Europe/Istanbul) | Reopen allowed until 2027-01-11 23:59 (closing date + 7 days); rejected with E-04 from 2027-01-12 00:00 |
 | Second reopen | Allowed |
 | Third reopen | Rejected, E-05 |
 | Resolve with a note of only spaces | Rejected, E-03 |
@@ -68,20 +69,20 @@ Every other combination of (current status, target status) is **invalid**.
 | Requester cancels a `Resolved` ticket | Rejected, E-01 |
 | Auto-close exactly at 3 business days without reply | Closed *(A-01)* |
 | Same transition requested twice concurrently | First succeeds; second rejected (stale version), E-01 – a version column on the ticket table is planned in #20 |
-| Reopen a ticket that T-05 closed automatically, within 7 days | Allowed under the current reading *(A-06)*; the client has not answered yet |
+| Reopen a ticket that T-05 closed automatically, within 7 days | Allowed *(A-06, confirmed in `REV-01-03`)* |
 
 All time-based cases use an injectable clock; no test waits in real time.
 
-## 5. Assumptions and open points (to confirm with the client)
+## 5. Assumptions (confirmed by the client where stated)
 
 | ID | Assumption | Source / open question |
 |---|---|---|
-| A-01 | The 3-business-day auto-close of a ticket waiting for the requester ends in `Closed` (not `Cancelled`). | ELI-01 Q-05 says "auto-close"; target status not stated |
+| A-01 | The 3-business-day auto-close of a ticket waiting for the requester ends in `Closed` (not `Cancelled`). | Confirmed in `REV-01-03` (`ELI-01 UQ-07`) |
 | A-02 | "7 days" is counted in calendar days; the reopen window starts at the `Closed` timestamp (while `Resolved`, the ticket may be reopened before closure) and runs through `23:59 Europe/Istanbul` on calendar day 7. | Confirmed in `REV-01-01`, `REV-01-02` (`ELI-01 UQ-01`, `UQ-02`) |
 | A-03 | The 7-calendar-day reopen limit is inclusive through `23:59 Europe/Istanbul` on day 7 (`00:00 Europe/Istanbul` on day 8 is rejected with `E-04`). | Confirmed in `REV-01-02` |
-| A-04 | A reopened ticket returns to `Assigned` with the previous assignee. | Not stated in ELI-01 |
-| A-05 | A ticket may be assigned before its priority is set. | Not stated; ELI-01 F-05 only says priority starts as `Unset` |
-| A-06 | A ticket closed automatically by T-05 (no requester reply for 3 business days) can be reopened by T-08 within 7 days; the window starts at the `Closed` time. | Not stated in ELI-01. Open question for the client (Ahmet, next client session); whatever the answer, it becomes a boundary test for T-08 |
+| A-04 | A reopened ticket returns to `Assigned` with the previous assignee. | Confirmed in `REV-01-06` |
+| A-05 | A ticket may be assigned before its priority is set. | Not stated; ELI-01 F-05 only says priority starts as `Unset`. Remains an assumption of this specification |
+| A-06 | A ticket closed automatically by T-05 (no requester reply for 3 business days) can be reopened by T-08 within 7 days; the window starts at the `Closed` time. | Confirmed in `REV-01-03` (`ELI-01 UQ-07`) |
 
 ## 6. Traceability
 
