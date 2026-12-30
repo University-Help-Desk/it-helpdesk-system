@@ -125,8 +125,20 @@ loading, so the tickets always have the same age.
 With scheduled ticket automation enabled (`helpdesk.automation.enabled=true`, default interval `PT5M`, #144),
 the overdue `HIGH` and `MEDIUM` demo tickets automatically escalate by one priority level within the first
 minutes after loading (`SR-14` v1.1 / `CHG-01`), and `SR-08`/`SR-10` auto-close rules run on the same interval.
-Set `helpdesk.automation.enabled=false` (or adjust `helpdesk.automation.interval`) if you want static demo
-priorities during a manual walkthrough.
+To keep demo priorities static during a manual walkthrough:
+
+- **With Docker Compose:** `.env` values are not forwarded to `app` by `compose.yaml`, so add a local
+  `compose.override.yaml` (git-ignored or temporary) and restart Compose:
+
+  ```yaml
+  services:
+    app:
+      environment:
+        HELPDESK_AUTOMATION_ENABLED: "false"
+  ```
+
+- **With `./mvnw spring-boot:run`:** pass `HELPDESK_AUTOMATION_ENABLED=false` in the environment (or
+  `./mvnw spring-boot:run -Dspring-boot.run.arguments=--helpdesk.automation.enabled=false`).
 
 `DemoDataIntegrationTests` loads the file into PostgreSQL in every CI run, so a new migration that breaks the
 demo data is found there.

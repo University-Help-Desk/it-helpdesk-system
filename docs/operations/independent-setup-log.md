@@ -7,7 +7,7 @@
 | Tester | Ahmet Murat Akarsu (Member A — did not author `setup-guide.md` or `user-guide.md`) |
 | Guide tested | [`docs/operations/setup-guide.md`](setup-guide.md) (authored by Cem Ayyıldız & Rıdvan Şevki Karslı, #54) |
 | Source revision tested | `9ab2b08` (`main` on 2026-12-30) |
-| Machine / OS | Windows 11 Home/Pro, Git `2.56.0.windows.1`, Git Bash, Java `27`, Docker Desktop `4.103.0` (Docker Engine `29.10.2`, Docker Compose `v5.8.1`) |
+| Machine / OS | Microsoft Windows 11 Pro (`10.0.26300`), Git `2.56.0.windows.1`, Git Bash, Java `27`, Docker Desktop `4.103.0` (Docker Engine `29.10.2`, Docker Compose `v5.8.1`) |
 | Outcome | **Passed** — clean clone built, migrated, passed smoke test, and loaded all 12 demo tickets in **2 min 11 s** (`130.7 s`) once Docker Desktop + WSL 2 were installed (~14 min prerequisite setup on a fresh Windows host) |
 
 ---
@@ -29,7 +29,7 @@ The test machine started with Git, Git Bash, and Java installed, but **without D
 
 ## 2. Timed Clean-Clone Setup Following "Fastest way to a running application"
 
-All steps below were executed verbatim in a fresh temporary clone directory outside the working repository (`14:13:50–14:16:01` Istanbul time), using Git Bash on Windows as instructed by `setup-guide.md`.
+All steps below were executed verbatim in a fresh temporary clone directory outside the working repository (`14:13:50–14:16:01` Istanbul time), using Git Bash on Windows as instructed by `setup-guide.md`. Ahmet Murat Akarsu performed the Docker Desktop and WSL 2 installation, Windows troubleshooting, and verification interactively on his machine (§1); the timed shell commands in §2 were executed on his machine via the Antigravity assistant terminal under his supervision, with Ahmet reviewing each step and its live output.
 
 | Step | Command | Elapsed | Exit | Observed output / verification |
 |---|---|---|---|---|
