@@ -92,9 +92,10 @@ Two genuine post-baseline requirement changes were processed, approved by the si
   - **`NFR-03` (Security / Privacy):** **Met** — **22** automated security tests passed, `/actuator/env` returns `404`, 0 secrets/personal data.
   - **`NFR-04` (Usability):** _Partially recorded (2 of 3 evaluators, both team members rather than external evaluators: Ahmet on 2026-12-30, `2 min 17 s`, `0` validation errors; Turhan on 2026-12-30, `1 min 39 s`, `0` validation errors, with prior step-by-step guidance; target `≤ 3 min` / `≤ 1` error; awaiting 3rd evaluator for `#43`)_.
   - **`NFR-05` (Maintainability / Testability):** **Met** — **99.5%** line coverage on `domain` + `application` (threshold: 80%), 0 direct `now()` calls in `domain`.
-- **Rollback & Release Packaging:**
-  - **Rollback procedure and rehearsal (`#53`, PR `#155`, merged 2026-12-30):** documented and rehearsed (`docs/operations/deployment.md`).
-  - **Versioned releases (`#50`):** release workflow verified with pre-release tag `v1.0.0-rc.1`; final `v1.0.0` tag and release notes will be cut once final CP6 documentation PRs merge.
+- **Rollback, Release Packaging & Evidence Index:**
+  - **Rollback procedure and rehearsal (`#53`, PR `#155` merged 2026-12-30, follow-up PR `#157`):** documented and rehearsed ([docs/operations/rollback.md](operations/rollback.md)).
+  - **Evidence index & license inventory (`#59`, PR `#158`, merged 2026-12-30):** completed in [docs/evidence-index.md](evidence-index.md) and [docs/operations/licenses.md](operations/licenses.md).
+  - **Versioned releases (`#50`):** release workflow verified with pre-release tags `v1.0.0-rc.1` / `v1.0.0-rc.2`; final `v1.0.0` tag and release notes will be cut once final CP6 documentation PRs merge.
 
 ---
 
