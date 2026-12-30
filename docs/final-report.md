@@ -90,7 +90,7 @@ Two genuine post-baseline requirement changes were processed, approved by the si
   - **`NFR-01` (Performance):** **Met** — 95% of requests within **196 ms** (threshold: 500 ms) with 20 concurrent virtual users, 1,000 synthetic tickets, 0 errors.
   - **`NFR-02` (Reliability / Concurrency):** **Met** — **40 of 40** rounds committed exactly 1 valid update under 10 parallel conflicting requests (`@Version` optimistic locking).
   - **`NFR-03` (Security / Privacy):** **Met** — **22** automated security tests passed, `/actuator/env` returns `404`, 0 secrets/personal data.
-  - **`NFR-04` (Usability):** _Pending 3-evaluator moderated walkthrough (5 min each; scheduled alongside team rehearsal)_.
+  - **`NFR-04` (Usability):** _In progress (1 of 3 evaluators completed: Ahmet on 2026-12-30, `2 min 17 s`, `0` validation errors, target `≤ 3 min` / `≤ 1` error; awaiting Cem and Turhan for `#43`)_.
   - **`NFR-05` (Maintainability / Testability):** **Met** — **99.5%** line coverage on `domain` + `application` (threshold: 80%), 0 direct `now()` calls in `domain`.
 - **Rollback & Release Packaging:**
   - **Rollback procedure and rehearsal (`#53`, PR `#155`, merged 2026-12-30):** documented and rehearsed (`docs/operations/deployment.md`).
