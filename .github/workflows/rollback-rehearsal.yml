@@ -8,7 +8,7 @@ permissions:
   packages: read
 env:
   OLD: v1.0.0-rc.1
-  NEW: v1.0.0-rc.1
+  NEW: v1.0.0-rc.2
 jobs:
   rehearse:
     runs-on: ubuntu-latest
