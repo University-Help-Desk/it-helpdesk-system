@@ -28,7 +28,7 @@ Diagrams are Mermaid text (DEC-015) and are rendered by GitHub.
 | Container image build and push to GHCR, on a `v*` tag | Configured, not yet run | [release.yml](../../.github/workflows/release.yml) |
 | Docker Compose (application and PostgreSQL) and the container image: `Dockerfile` (multi-stage, non-root), `compose.yaml` (PostgreSQL 17 and the application with health checks); CI job "Docker image build" builds the image after "Build and test" | In use | [setup-guide.md](../operations/setup-guide.md) |
 | Test deployment with health check and smoke test (release workflow) | Configured, not yet run | [deployment.md](../operations/deployment.md) |
-| Rollback | Planned (placeholder only) | [rollback.md](../operations/rollback.md) |
+| Rollback and recovery: procedure, rehearsed locally on 30 Dec 2026 | In use | [rollback.md](../operations/rollback.md) |
 
 ## Flow from issue to deployment
 
