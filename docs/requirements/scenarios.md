@@ -74,7 +74,7 @@ Mon–Fri `08:30–17:30`, `2027-01-01` public holiday).
 3. **Unauthorized priority change (`SR-04`, `SR-16`, `NFR-03`):** `requester1` attempts to change `T-2001` priority from `Unset` to `Critical`. System rejects with HTTP `403`; `T-2001` priority remains `Unset`.
 4. **Reassignment without justification (`SR-06`, #25):** `tech1` attempts to reassign `T-2002` to `tech2` with blank reason `""`. System rejects with a validation error (defined by reassignment authorization rules in `#25`, outside `FS-01` status transitions); `T-2002` remains assigned to `tech1`.
 5. **Reopen limit exceeded (`E-05`, `SR-11`):** `requester1` attempts to reopen `T-2003` (already reopened 2 times, within 7 days). System rejects with `E-05` and instructs the user to open a new ticket referencing `T-2003`; `T-2003` remains `Closed` with `reopenCount = 2`.
-6. **Cancel by non-owner / from `Closed` (`SR-12`, `FS-01 T-09`):** `requester2` attempts to cancel `T-2001` (owned by `requester1`), and `requester1` attempts to cancel `T-2003` (`Closed`). Both are rejected (`E-02` / `E-01`).
+6. **Cancel by non-owner / from `Closed` (`SR-12`, `FS-01 T-09`, `CHG-02`):** `requester2` attempts to cancel `T-2001` (owned by `requester1`), and `requester1` attempts to cancel `T-2003` (`Closed`). The domain rule rejects them with `E-02` / `E-01`; on the single-ticket web page (`/tickets/{id}`, `#34` / `CHG-02` / `NFR-03` v1.1), `requester2`'s non-owner request returns `E-06` (HTTP `404`) so ticket existence is not revealed.
 
 ### Exceptions (What Can Go Wrong)
 - **E1 (Unauthenticated access):** If an unauthenticated client posts any transition request to `/tickets/T-2001/...`, the system denies access (HTTP `401` or redirect to `/login`) without invoking domain logic (`SR-16`, `NFR-03`).

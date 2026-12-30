@@ -22,6 +22,8 @@ top right first.
 
 A ticket can be reopened twice. After that, submit a new ticket and mention the old ID.
 
+**Automatic closing:** If a `Resolved` ticket is not confirmed within 7 calendar days, the system closes it automatically (`SR-10`). If a `Waiting for Requester` ticket receives no reply for 3 business days, the system closes it automatically (`SR-08`); it can still be reopened within the standard 7-calendar-day window.
+
 You cannot choose the priority. The IT staff sets it.
 
 ## Technician (`tech1`, `tech2`)
