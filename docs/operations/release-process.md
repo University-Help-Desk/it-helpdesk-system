@@ -1,8 +1,8 @@
 # Release Process
 
 Work item BL-49 (CC-29), issue #50. This document defines how a release is versioned, documented and
-recorded. The automated release workflow is a separate item (#47, BL-48) and does not exist yet; until it
-does, a release is cut by hand using the steps in section 6. No release has been cut so far.
+recorded. The release workflow (#47, BL-48, [deployment.md](deployment.md)) builds, tests and publishes a
+release when its tag is pushed (section 6). No release has been cut so far.
 
 ## 1. What a release is
 
@@ -55,7 +55,7 @@ link are left for the human to add. It only uses read commands and never writes 
 `python3 -m unittest discover -s .github/scripts/tests` from the repository root; CI runs them in the
 "Build and test" job.
 
-The release workflow (#47) will call this script to produce the notes for the GitHub Release.
+The release workflow (#47) calls this script to produce the notes for the GitHub Release.
 
 ## 5. Approval
 
@@ -64,18 +64,17 @@ checklist in section 6, and the release is cut only after that person confirms i
 Cutting a release is an outward-facing action and is done by a human, not by automation without a manual
 approval step.
 
-## 6. Manual steps to cut a release
+## 6. Steps to cut a release
 
-1. Confirm `main` is green and the commit to release is the tip of `main`; note its full SHA. The version in
-   `pom.xml` stays `0.0.1-SNAPSHOT` and is not changed for a release: the Git tag is the release version. The release image
-   is labelled with the tag instead (`VERSION` build argument of the `Dockerfile` from #46; automated in #47).
-2. Run the generator for the range since the previous tag and complete the notes (limitations, summary,
-   closed-issue check). Save them for the release body.
-3. Get the approval from section 5.
-4. Create the annotated tag on that SHA and push it: `git tag -a vX.Y.Z <sha> -m "Release vX.Y.Z"`, then
-   `git push origin vX.Y.Z`.
-5. Create the GitHub Release for the tag with the approved notes (until #47 automates this).
-6. Record the CI run link of the tagged commit in the notes if it was not found automatically.
+1. Confirm `main` is green and note the full SHA of the commit to release. The version in `pom.xml` stays
+   `0.0.1-SNAPSHOT`: the Git tag is the release version.
+2. Write or update `docs/operations/known-limitations.md` in a reviewed PR, so it is part of the released commit.
+3. Run the generator (section 4) for the range since the previous tag and check the notes.
+4. Get the approval from section 5.
+5. Create the annotated tag with the approver and push it:
+   `git tag -a vX.Y.Z <sha> -m "Release vX.Y.Z" -m "Approved-by: <GitHub handle>"`, then `git push origin vX.Y.Z`.
+6. The [release workflow](deployment.md#release-workflow-bl-48-47) builds the image, deploys it to the test
+   environment and creates the GitHub Release. Complete the summary in the release text if needed.
 7. If this is the final release for assessment, fill the "Final release tag" and "Source revision (SHA)" rows
    of [evidence-index.md](../evidence-index.md) with the tag and the exact full SHA, in a PR reviewed by
    another member. Never record a SHA that was not verified with `git rev-parse vX.Y.Z^{commit}`.

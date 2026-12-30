@@ -1,0 +1,123 @@
+# BL-48 (#47): release from a version tag. Each job needs the one before, so a failure stops the rest.
+# The manual approval is the `Approved-by:` line of the annotated tag (docs/operations/release-process.md).
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check tag and approval
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      sha: ${{ steps.tag.outputs.sha }}
+      previous: ${{ steps.tag.outputs.previous }}
+    steps:
+      - name: Check out source with history
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check the tag
+        id: tag
+        run: |
+          # checkout stores the pushed tag as a lightweight ref; fetch the annotated tag object again
+          git fetch --force origin "refs/tags/$GITHUB_REF_NAME:refs/tags/$GITHUB_REF_NAME"
+          python3 .github/scripts/release_check.py "$GITHUB_REF_NAME" "$GITHUB_ACTOR" >> "$GITHUB_OUTPUT"
+          sha=$(git rev-parse "$GITHUB_REF_NAME^{commit}")
+          git merge-base --is-ancestor "$sha" origin/main || { echo "Release refused: the commit is not on main" >&2; exit 1; }
+          test -s docs/operations/known-limitations.md || { echo "Release refused: docs/operations/known-limitations.md is missing" >&2; exit 1; }
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Require a green CI run of the commit on main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.tag.outputs.sha }}
+        run: |
+          green=$(gh run list --workflow ci.yml --commit "$SHA" --branch main --status success --json url --jq 'length')
+          test "$green" -gt 0 || { echo "Release refused: no successful CI run of $SHA on main" >&2; exit 1; }
+
+  image:
+    name: Build and push image
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    env:
+      SHA: ${{ needs.check.outputs.sha }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Sign in to GHCR
+        env:
+          TOKEN: ${{ github.token }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Build and push with version and SHA tags
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker build --tag "$image:$GITHUB_REF_NAME" --tag "$image:sha-$SHA" \
+            --build-arg VERSION="$GITHUB_REF_NAME" --build-arg REVISION="$SHA" .
+          docker push "$image:$GITHUB_REF_NAME"
+          docker push "$image:sha-$SHA"
+
+  deploy:
+    name: Deploy to test environment
+    needs: [check, image]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Sign in to GHCR
+        env:
+          TOKEN: ${{ github.token }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Deploy the published image, health and smoke checks
+        run: scripts/deploy-test.sh "ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_REF_NAME"
+
+  release:
+    name: Create GitHub Release
+    needs: [check, image, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      actions: read
+      issues: read
+      pull-requests: read
+    steps:
+      - name: Check out source with history
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Write the release notes and create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.check.outputs.sha }}
+          PREVIOUS: ${{ needs.check.outputs.previous }}
+        run: |
+          python3 .github/scripts/release_notes.py --version "$GITHUB_REF_NAME" --target "$SHA" \
+            ${PREVIOUS:+--previous "$PREVIOUS"} --limitations docs/operations/known-limitations.md > notes.md
+          printf '\n## Release workflow\n\nTest deployment, health and smoke checks passed: %s\n' \
+            "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >> notes.md
+          prerelease=""
+          case "$GITHUB_REF_NAME" in *-rc.*) prerelease=--prerelease ;; esac
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md $prerelease

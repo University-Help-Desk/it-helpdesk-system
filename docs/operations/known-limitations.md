@@ -1,0 +1,21 @@
+State of 30 Dec 2026. These gaps apply to the current release.
+
+**Functions**
+
+- No page sets or shows the campus-wide outage flag of a ticket. The rule exists in the domain and service layers only, so the 24/7 deadline of a Critical campus-wide outage (SR-13) cannot be used in the application.
+- No page shows the deadline, warning or overdue state of a single ticket. Staff see only the number of overdue tickets on the manager dashboard.
+- The dashboard has no workload per technician, average resolution time or top categories (SR-17, deferred to v2).
+- A technician can claim any unassigned ticket; specialization is not checked.
+- There are no e-mail or other notifications.
+
+**Accounts and operation**
+
+- Sign-in works only with the seeded synthetic demo accounts, which share a published password. There is no registration and no password change.
+- Docker Compose serves plain HTTP. Use the application for demonstration only, not with real data.
+- The public holidays are configured for 2027 only, and only as whole days (`helpdesk.public-holidays`).
+- There is no permanent test server: the release workflow deploys to a temporary Compose environment on the GitHub Actions runner.
+
+**Evidence still open**
+
+- The non-functional requirements have no recorded measurements yet (#43).
+- Rollback was rehearsed with locally built images, not with release images. Returning to an older image does not undo a database migration ([rollback.md](rollback.md)).
