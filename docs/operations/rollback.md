@@ -69,7 +69,7 @@ yet, so the two versions are images built locally from commits of `main`:
 | 16:34:00 | Roll back the image to N−1 | Healthy, smoke test passed | V5 | 4 |
 | after 16:34:06 | Restore the backup, start N−1 | Healthy, smoke test passed | V4 | 2 |
 
-The ticket counts include the ticket that each smoke test creates. After the restore, the two tickets created after
+The ticket counts include the ticket that each smoke test creates. After the restore, the three tickets created after
 the backup were gone and the smoke test added one.
 
 **Limits of the rehearsal:** the images were not release images from GHCR, and only the smoke test paths were checked
