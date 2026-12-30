@@ -86,10 +86,15 @@ Two genuine post-baseline requirement changes were processed, approved by the si
 - **Controlled Fault Injection ([fault-injection.md](testing/fault-injection.md), `#41`):** Mutating `at.isAfter(deadline)` to `!at.isBefore(deadline)` in `SlaRules.state` on an isolated clone caused **17 of 366** domain tests to fail immediately, confirming boundary test effectiveness.
 - **Defect Learning ([defect-log.md](process/defect-log.md), `#63`):** Four genuine major defects (`DEF-01` Spring wiring bean scope, `DEF-02` `requesterId` parameter spoofing, `DEF-03` duplicate `users` row race, `DEF-04` inactive manager assignment) were all caught **before merge** by CI or code review, fixed with regression tests, and drove `PI-02`.
 - **Independent Clean-Clone Setup ([independent-setup-log.md](operations/independent-setup-log.md), `#52`):** Executed by Ahmet (non-author of `setup-guide.md`) on Microsoft Windows 11 Pro (`10.0.26300`) with Docker Desktop `4.103.0` + Git Bash: clone → `.env` → `docker compose up --build -d --wait` → `scripts/smoke-test.sh` → `scripts/reset-demo-data.sh` completed in **2 min 11 s (`130.7 s`)**; three real Windows Docker/WSL setup issues and Compose automation override steps were added back into `setup-guide.md` and `user-guide.md`.
-- **Final CP6 Evidence (sync upon merge before `v1.0.0` tag):**
-  - NFR measurement checks (`#43`, `docs/testing/nfr-checks.md`): _pending merge of #43_.
-  - Rollback / recovery rehearsal (`#53`, PR `#155` approved): _pending merge of #155_.
-  - Final versioned release & release notes (`#50`, `v1.0.0` tag): _pending release workflow run_.
+- **Non-Functional Requirement Checks (`#43`, PR `#156`, `docs/testing/nfr-checks.md`, 2026-12-30 on `main` `16e40f4`, Apple M4, Docker Compose):**
+  - **`NFR-01` (Performance):** **Met** — 95% of requests within **196 ms** (threshold: 500 ms) with 20 concurrent virtual users, 1,000 synthetic tickets, 0 errors.
+  - **`NFR-02` (Reliability / Concurrency):** **Met** — **40 of 40** rounds committed exactly 1 valid update under 10 parallel conflicting requests (`@Version` optimistic locking).
+  - **`NFR-03` (Security / Privacy):** **Met** — **22** automated security tests passed, `/actuator/env` returns `404`, 0 secrets/personal data.
+  - **`NFR-04` (Usability):** _Pending 3-evaluator moderated walkthrough (5 min each; scheduled alongside team rehearsal)_.
+  - **`NFR-05` (Maintainability / Testability):** **Met** — **99.5%** line coverage on `domain` + `application` (threshold: 80%), 0 direct `now()` calls in `domain`.
+- **Rollback & Release Packaging:**
+  - **Rollback procedure and rehearsal (`#53`, PR `#155`, merged 2026-12-30):** documented and rehearsed (`docs/operations/deployment.md`).
+  - **Versioned releases (`#50`):** release workflow verified with pre-release tag `v1.0.0-rc.1`; final `v1.0.0` tag and release notes will be cut once final CP6 documentation PRs merge.
 
 ---
 
