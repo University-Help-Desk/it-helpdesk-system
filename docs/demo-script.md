@@ -59,4 +59,4 @@
 
 | Rehearsal # | Date | Participants | Measured Duration | Issues Found & Adjustments |
 |---|---|---|---|---|
-| 1 | _TBD (31 Dec 2026 / 1 Jan 2027)_ | Ahmet, Cem, Rıdvan, Turhan | _TBD_ | _Record timing overruns, browser/terminal handoff fixes, and audio/screen-share checks after team rehearsal_ |
+| 1 | 2026-12-30 (on `v1.0.0` with demo data) | Ahmet Murat Akarsu, Cem Ayyıldız, Rıdvan Şevki Karslı, Turhan Gündüzoğlu | `15 min 37 s` (target: `15 min`, `37 s` over) | **0 stuck points / blockers** (recorded by Cem on `#58`). Adjustment for live defense: trim ~40 s across section transitions (e.g., pre-sign in / shorten CI log scrolling) to finish strictly within 15 minutes. |
