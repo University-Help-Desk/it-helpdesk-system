@@ -5,7 +5,7 @@
 | ID | FS-02 |
 | Work item | #8 (BL-08) |
 | Author | Turhan Gündüzoğlu |
-| Version / status | 0.1 – Draft; not approved until the requirements baseline (#7) and the validation review (#11) |
+| Version / status | 1.0 – Approved with Baseline v1.0 on 2026-12-23 ([REV-01](../reviews/REV-01.md), [REV-02](../reviews/REV-02.md), #11); the effects of `Overdue` updated by `CHG-01` (#115 / #32) |
 | Sources | ELI-01 (interview, 9 Dec 2026): Q-04, Q-05, Q-10, F-06, F-07, F-08, F-13, UQ-06; FS-01 (transition IDs T-01 … T-09) |
 | Related IDs (from #8) | CC-14; SR-05, SR-08, SR-09, SR-11, SR-13 (candidates until baseline v1.0) |
 
@@ -52,7 +52,7 @@ Source: ELI-01 Q-04 / F-06.
 | R-06 | **Priority `Unset`.** No deadline is calculated; the state is `Not started` and the ticket is shown as untriaged. When the priority is first set, both deadlines are calculated **from the original clock start**, so triage time counts *(A-10)*. | F-05, F-07 |
 | R-07 | **Priority change.** Both deadlines that are not yet met are recalculated from the original clock start with the new targets. The state follows the new deadline, so lowering the priority can turn `Overdue` back to `On track` *(A-11)*. | Q-03 |
 | R-08 | **Campus-wide outage.** Only IT staff may set `campusWideOutage`, and only on a Critical ticket *(A-12)*. Setting or clearing it recalculates the deadlines as in R-07. | F-06, UQ-06 |
-| R-09 | **Reopen (T-08).** Response stays `Met`. The resolution clock **continues** from the business time already used before `Resolved`; time between `Resolved` and the reopen is not counted *(A-14 – open question)*. | FS-01 T-08 |
+| R-09 | **Reopen (T-08).** Response stays `Met`. The resolution clock **continues** from the business time already used before `Resolved`; time between `Resolved` and the reopen is not counted *(A-14)*. | FS-01 T-08 |
 | R-10 | All times come from the injected clock; no rule reads the system time directly. | AS-04 |
 
 ## 4. Warning and overdue
@@ -105,18 +105,21 @@ Dates are in January 2027; 1 Jan 2027 (Friday) is a public holiday. All cases us
 | High, submitted Mon 10:00, no pause, resolved 13:00, reopened (T-08) Tue 09:00 | Resolution clock continues with 1 h left of the 4 h target; new resolution deadline Tue 10:00 *(A-14)* |
 | Outage flag set on a High ticket | Rejected, E-07 |
 
-## 7. Assumptions and open points (to confirm with the client)
+## 7. Assumptions
+
+A-09, A-12, A-13 and A-14 are confirmed. The others were not decided in the validation reviews and remain assumptions of
+this specification.
 
 | ID | Assumption | Source / open question |
 |---|---|---|
 | A-07 | One business day = 9 business hours (08:30–17:30); "2 business days" = 18 h, "5 business days" = 45 h. | ELI-01 Q-04 gives days, not hours |
 | A-08 | Business time is 08:30 (included) to 17:30 (not included); a ticket submitted at exactly 17:30 starts the next business day. | Boundary choice; not stated |
-| A-09 | "Response" means the assigned technician starts work (first T-02). Assignment alone (T-01) is not a response. | Not stated in ELI-01. Question for the client (Ahmet, next client session) |
+| A-09 | "Response" means the assigned technician starts work (first T-02). Assignment alone (T-01) is not a response. | Confirmed in `REV-01-04` |
 | A-10 | While the priority is `Unset` no deadline exists; once set, deadlines count from the original clock start. | F-05 and F-07 together; not stated explicitly |
 | A-11 | A priority change recalculates deadlines that are not yet met from the original clock start. | Not stated |
-| A-12 | `campusWideOutage` is a flag set by IT staff during triage, allowed only on Critical tickets. | UQ-06; question for the client |
-| A-13 | Public holidays come from a configured list; Europe/Istanbul time zone. | Not stated |
-| A-14 | After a reopen (T-08) the resolution clock continues from where it stopped; response stays met. Alternative: restart the resolution target. | FS-01 open point; question for the client |
+| A-12 | `campusWideOutage` is a flag set by IT staff during triage, allowed only on Critical tickets. | Confirmed in `REV-01-05` (`ELI-01 UQ-06`) |
+| A-13 | Public holidays come from a configured list; Europe/Istanbul time zone. | Confirmed in `REV-02-04` (small static list, no external holiday service) |
+| A-14 | After a reopen (T-08) the resolution clock continues from where it stopped; response stays met. | Confirmed in `REV-01-06` (not reset) |
 | A-15 | The 80 % warning applies to both deadlines; with no assignee it goes to the IT Manager. | Q-10 mentions "the assigned technician" only |
 | A-16 | A ticket is overdue only strictly after the deadline; at the deadline itself it is not overdue. | #8 asks for this explicitly; boundary choice |
 
@@ -133,4 +136,4 @@ Dates are in January 2027; 1 Jan 2027 (Friday) is a public holiday. All cases us
 | Section 4 | F-13 | C-13 | TDD-04 (#31); decision table DT-01 (#9) |
 | Section 5 | – | C-05, C-12 | TDD-04 (#31) |
 
-Related decisions: the injected clock is described in ADR-002 (under review in #82); DT-01 (#9) combines priority, deadline state, ticket state and actor using the states of section 4.
+Related decisions: the injected clock is described in [ADR-002](../../architecture/adr/ADR-002-injectable-clock.md); DT-01 (#9) combines priority, deadline state, ticket state and actor using the states of section 4.

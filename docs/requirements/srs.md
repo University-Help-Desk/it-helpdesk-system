@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Version | 1.5 |
-| Date | 2026-12-29 |
+| Version | 1.6 |
+| Date | 2026-12-30 |
 | Work item | #13 (BL-13) · course ID CC-20 |
 | Authors | Rıdvan Şevki Karslı (structure and chapters 1, 2, 3, 6, 7, 9); content from the requirements baseline of Ahmet Murat Akarsu (#7) |
 | Status | Baseline v1.0 is **Approved** as of 2026-12-23 following validation in #11 ([REV-01](reviews/REV-01.md) with the simulated client, [REV-02](reviews/REV-02.md) with the independent reviewer): `UR-01` … `UR-07`, `SR-01` … `SR-16`, `NFR-01` … `NFR-05` and `ODR-01` … `ODR-04` are `Approved`; `SR-17` is `Deferred (v2)`. |
@@ -107,9 +107,9 @@ Efe, and is marked as such everywhere (`DEC-011`).
 | Status | One of `Open`, `Assigned`, `In Progress`, `Waiting for Requester`, `Resolved`, `Closed`, `Cancelled` | [FS-01](specifications/FS-01-ticket-transition.md) |
 | Resolved / Closed | Resolved: the technician reports the fix. Closed: final state after confirmation or automatic closure | `ELI-01 F-09` |
 | Cancelled | The requester withdraws the ticket before it is Resolved or Closed, with a reason | `ELI-01 F-11` |
-| Reopen | Moving a Resolved or Closed ticket back to work; at most 2 times and within 7 days (counting basis is open, `UQ-01`, `UQ-02`) | `ELI-01 F-10` |
+| Reopen | Moving a Resolved or Closed ticket back to work; at most 2 times and, once Closed, within 7 calendar days from `Closed`, inclusive through 23:59 Europe/Istanbul on day 7 | `ELI-01 F-10`, `REV-01-01`, `REV-01-02` |
 | Business hours | Monday–Friday 08:30–17:30, excluding public holidays; Critical campus-wide outages run 24/7 | `ELI-01 F-06` |
-| Campus-wide outage | A Critical ticket flagged by IT staff at triage as affecting the whole campus (how it is flagged: `UQ-06`) | `ELI-01 F-06` |
+| Campus-wide outage | A Critical ticket flagged by IT staff at triage as affecting the whole campus (flag `campusWideOutage`) | `ELI-01 F-06`, `REV-01-05` |
 | Response deadline | Time by which work on a ticket must start, from the priority target | [FS-02](specifications/FS-02-deadline-overdue.md) |
 | Resolution deadline | Time by which the ticket must be resolved, from the priority target | [FS-02](specifications/FS-02-deadline-overdue.md) |
 | SLA clock | Measures time against the deadlines; paused while the ticket waits for the requester | `SR-08` |
@@ -130,7 +130,7 @@ Seven user requirements (`UR-01` … `UR-07`) are in the [requirements catalog �
 | Triage and ownership | `UR-02`, `UR-03` | IT staff set priority; managers and technicians assign and reassign tickets |
 | Work and resolve | `UR-04` | A technician moves a ticket through the work, asks the requester, resolves with an explanation |
 | Close, cancel, reopen | `UR-05` | A requester confirms, cancels or (within limits) reopens |
-| Deadlines and oversight | `UR-06`, `UR-07` | Staff are warned about deadlines; the manager sees counts and workload on a dashboard |
+| Deadlines and oversight | `UR-06`, `UR-07` | Staff are warned about deadlines; the manager sees the core ticket counts on a dashboard |
 
 ## 5. System requirements
 Seventeen system requirements (`SR-01` … `SR-17`) are in the [requirements catalog §2](requirements-catalog.md), each with source, rationale, priority, verification method and linked tests.
@@ -143,7 +143,7 @@ Seventeen system requirements (`SR-01` … `SR-17`) are in the [requirements cat
 | Time rules | `SR-08`, `SR-13`, `SR-14` | Pause, auto-close, deadlines, warning, overdue; [FS-02](specifications/FS-02-deadline-overdue.md) |
 | Accountability | `SR-09` | Audit entries |
 | Access control | `SR-16` | Seeded accounts, roles, ownership checks |
-| Dashboard | `SR-15`, `SR-17` | Core counts (`Must`), secondary analytics (`Should`) |
+| Dashboard | `SR-15`, `SR-17` | Core counts (`Must`); secondary analytics are `Deferred (v2)` |
 
 Organizational development requirements (`ODR-01` … `ODR-04`: peer review, CI, test-first cycles, AI-use log) are in [catalog §4](requirements-catalog.md); they constrain how the team works, not what the product does.
 
@@ -182,7 +182,7 @@ Five requirements, each with an observable measure, a threshold and measurement 
 | `NFR-01` | Performance | 95 % of list and dashboard requests within 500 ms with 20 users and 1,000 tickets |
 | `NFR-02` | Reliability / concurrency | Under 10 conflicting requests on one ticket exactly 1 update commits |
 | `NFR-03` | Security / privacy | 100 % of unauthorized requests denied; Actuator limited to health and info; no real personal data or secrets |
-| `NFR-04` | Usability | 3 evaluators complete submit, assign and resolve within 3 minutes with at most 1 recoverable error |
+| `NFR-04` | Usability | At least 3 evaluators each complete the workflow in the web pages (submit, assign, resolve with a note, confirm close) within 3 minutes and with at most 1 recoverable validation error |
 | `NFR-05` | Testability | At least 80 % line coverage of core logic; no direct system-time call in the domain |
 
 How they are checked: [nfr-checks.md](../testing/nfr-checks.md) and the [test strategy](../testing/test-strategy.md).
@@ -191,19 +191,29 @@ How they are checked: [nfr-checks.md](../testing/nfr-checks.md) and the [test st
 
 ### 9.1 Assumptions
 - Elicitation assumptions `AS-01` … `AS-05` in [ELI-01 §4](elicitation/ELI-01-interview.md): seeded accounts, mapping of "team lead" to IT manager, in-application alerts, injected clock, no automatic escalation in v1.0.
-- Specification assumptions: `A-01` … `A-06` in [FS-01](specifications/FS-01-ticket-transition.md) and the assumptions of [FS-02](specifications/FS-02-deadline-overdue.md).
+- Specification assumptions: `A-01` … `A-06` in [FS-01](specifications/FS-01-ticket-transition.md), `A-07` … `A-16` in [FS-02](specifications/FS-02-deadline-overdue.md) and `A-17` … `A-20` in [DT-01](specifications/DT-01-decision-table.md). Each file states which of them the validation reviews confirmed.
 - Decisions that fixed ambiguities: `DEC-013` (manual priority) and `DEC-014` (concrete thresholds), see [catalog §5](requirements-catalog.md).
 
 ### 9.2 Dependencies
 | Dependency | Effect |
 |---|---|
-| Simulated client (Efe) and independent reviewer (Ömer) | Validation of the baseline in #11 (REV-01, REV-02); until then all `UR`, `SR` and `NFR` rows stay `Proposed` (`ODR` rows are `Approved`) |
+| Simulated client (Efe) and independent reviewer (Ömer) | Validated the baseline in #11 on 2026-12-23 ([REV-01](reviews/REV-01.md), [REV-02](reviews/REV-02.md)); the client also decides on later requirement changes (`CHG-01`, `CHG-02`) |
 | GitHub Free plan | No branch protection or secret scanning; replaced by team rules (`DEC-003`, `DEC-012`) |
 | Course schedule | Active window 8 Dec 2026 – 1 Jan 2027 (`DEC-001`: the instructor accepted a compressed schedule for Kanban teams, verbal answer of 9 Dec 2026 reported by Cem Ayyıldız; the checkpoint dates are the team's working schedule) |
 | Other work items | #16–#18 (models), #20 (database, locking), #25 (authorization), #39 (acceptance tests) |
 
 ### 9.3 Open points
-Seven unresolved questions `UQ-01` … `UQ-07` (reopen window basis, calendar or business days, specialization, cancellation reasons, secondary analytics, campus-wide flag, auto-closed tickets) are in [ELI-01 §5](elicitation/ELI-01-interview.md) and are queued for client validation in #11. A resolved question becomes a `DEC` entry and, if it changes a requirement, a change-log row.
+The interview left seven questions open ([ELI-01 §5](elicitation/ELI-01-interview.md)). The validation review [REV-01](reviews/REV-01.md) answered six of them:
+
+| ID | Question | Result |
+|---|---|---|
+| `UQ-01` | Start of the 7-day reopen window | Resolved: from `Closed`, inclusive through 23:59 Europe/Istanbul on day 7 (`REV-01-02`) |
+| `UQ-02` | Calendar or business days | Resolved: calendar days (`REV-01-01`) |
+| `UQ-03` | Technician specialization on self-assignment | Deferred ([scope](scope.md) O-3, D-3) |
+| `UQ-04` | Cancellation reasons | Resolved: fixed list, free text only for "Other" (`REV-01-08`) |
+| `UQ-05` | Secondary dashboard analytics | Resolved: not needed for the MVP; `SR-17` is `Deferred (v2)` (`REV-01-11`) |
+| `UQ-06` | How a campus-wide outage is marked | Resolved: flag set by IT staff at triage (`REV-01-05`) |
+| `UQ-07` | Status and reopening of a ticket closed without a reply | Resolved: `Closed`, and it can be reopened (`REV-01-03`) |
 
 ## 10. Change history
 | Version | Date | Change | Work item |
@@ -215,6 +225,7 @@ Seven unresolved questions `UQ-01` … `UQ-07` (reopen window basis, calendar or
 | 1.3 | 2026-12-25 | Status row updated to Baseline v1.0 Approved (`SR-17` Deferred to v2) after validation reviews `REV-01` and `REV-02` | #11 |
 | 1.4 | 2026-12-26 | Updated §2.3 and §3.2 Glossary for approved and implemented `CHG-01` (`SR-14` v1.1 priority-based automatic escalation) | #115, #32 |
 | 1.5 | 2026-12-29 | Recorded client-approved `CHG-02` (`NFR-03` `1.0 → 1.1`, `CF-02`): HTTP `404` allowed on single-ticket endpoints (`/tickets/{id}`) to hide ticket existence | #150, #34 |
+| 1.6 | 2026-12-30 | §3, §5, §8 and §9 aligned with the decisions of `REV-01` and `REV-02` (resolved questions, `NFR-04` summary, `SR-17`); no requirement changed | #112 |
 
 Requirement changes after baseline v1.0 are recorded in the [requirements change log](change-log.md), with
 old and new versions of the affected requirements. The [traceability matrix](traceability-matrix.md) links requirements to issues, pull requests and tests.

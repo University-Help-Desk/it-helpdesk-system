@@ -17,5 +17,5 @@ State of 30 Dec 2026. These gaps apply to the current release.
 
 **Evidence still open**
 
-- The non-functional requirements have no recorded measurements yet (#43).
-- Rollback has not been rehearsed (#53). Returning to an older image does not undo a database migration.
+- NFR-01, NFR-02, NFR-03 and NFR-05 were measured ([nfr-checks.md](../testing/nfr-checks.md)). The usability walkthrough (NFR-04) has no complete result yet.
+- Rollback was rehearsed with locally built images, not with release images. Returning to an older image does not undo a database migration ([rollback.md](rollback.md)).

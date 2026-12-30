@@ -23,16 +23,20 @@ and exact source revision.
 | Requirement changes | [requirements/change-log.md](requirements/change-log.md), [testing/requirement-change-evidence.md](testing/requirement-change-evidence.md) |
 | Traceability | [requirements/traceability-matrix.md](requirements/traceability-matrix.md) |
 | UML and architecture decisions | [architecture/](architecture/) |
+| Project decisions and risks | [process/decision-log.md](process/decision-log.md), [process/risk-register.md](process/risk-register.md) |
 | Toolchain integration (tools, diagram, evidence per tool) | [architecture/toolchain.md](architecture/toolchain.md) |
 | TDD cycles | [testing/tdd-evidence/](testing/tdd-evidence/) |
-| Test reports and coverage | _CI run links_; coverage scope and rules: [testing/coverage.md](testing/coverage.md) |
+| Test reports and coverage | [CI runs](https://github.com/University-Help-Desk/it-helpdesk-system/actions/workflows/ci.yml): each run has the test summary, the test reports and the coverage report; strategy: [testing/test-strategy.md](testing/test-strategy.md); coverage scope and rules: [testing/coverage.md](testing/coverage.md) |
 | Fault injection | [testing/fault-injection.md](testing/fault-injection.md) |
+| Non-functional requirement checks | [testing/nfr-checks.md](testing/nfr-checks.md) |
 | CI history and failure diagnosis | [operations/ci-failures.md](operations/ci-failures.md) |
 | Deployment, independent setup, rollback | [operations/independent-setup-log.md](operations/independent-setup-log.md), [operations/](operations/) |
 | Setup guide and user guide | [operations/setup-guide.md](operations/setup-guide.md), [operations/user-guide.md](operations/user-guide.md) |
 | Release process and release notes | [operations/release-process.md](operations/release-process.md), [operations/release-notes-template.md](operations/release-notes-template.md), `.github/scripts/release_notes.py` |
+| Releases, images and known limitations | [GitHub Releases](https://github.com/University-Help-Desk/it-helpdesk-system/releases), [operations/known-limitations.md](operations/known-limitations.md) |
 | Defect learning | [process/defect-log.md](process/defect-log.md) |
 | Process improvements | [process/process-improvements.md](process/process-improvements.md) |
 | Individual contributions | [process/contributions.md](process/contributions.md) |
+| Use of AI tools | [process/ai-assistance-log.md](process/ai-assistance-log.md) |
 | Repository access, merge settings, branch-protection limitation | [process/repository-settings-evidence.md](process/repository-settings-evidence.md) |
-| Licenses and dependencies | _TBD_ |
+| Licenses and dependencies | [operations/licenses.md](operations/licenses.md) |

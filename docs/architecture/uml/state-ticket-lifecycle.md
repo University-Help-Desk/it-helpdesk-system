@@ -4,7 +4,7 @@
 |---|---|
 | Work item | #18 (BL-18) |
 | Author | Rıdvan Şevki Karslı |
-| Status | Draft v0.1 – must match FS-01 (#8, PR #76); assumptions A-01 … A-05 are not yet confirmed by the client |
+| Status | Matches FS-01 v1.0 (Baseline v1.0, approved 2026-12-23); A-01 … A-04 and A-06 are confirmed in [REV-01](../../requirements/reviews/REV-01.md) |
 
 ## Diagram
 
@@ -38,13 +38,13 @@ stateDiagram-v2
 - `Cancelled` has no outgoing transition.
 - Any transition not shown is invalid: it is rejected and the ticket stays unchanged (FS-01, E-01).
 - Reassignment (Assigned → Assigned) is not a status change and is therefore not drawn.
-- Not drawn because the interview did not define them: escalation (no automatic status or priority change, ELI-01 F-13) and overdue (a flag on the ticket, not a state).
+- Not drawn because they do not change the status: overdue (a flag on the ticket, not a state) and the automatic escalation of an overdue ticket, which raises only the priority (`CHG-01`, SR-14 v1.1).
 
-## Open points
+## Confirmed assumptions
 
 | ID | Point | Shown as |
 |---|---|---|
-| A-01 | Auto-close of a waiting ticket ends in `Closed`, not `Cancelled` | T-05 |
+| A-01 | Auto-close of a waiting ticket ends in `Closed`, not `Cancelled` (confirmed in `REV-01-03`) | T-05 |
 | A-02, A-03 | 7 days = calendar days; reopen window starts at `Closed` and is inclusive through `23:59 Europe/Istanbul` on day 7 (confirmed in `REV-01-01`, `REV-01-02`) | T-07, T-08 |
-| A-04 | A reopened ticket returns to `Assigned` | T-08 |
-| A-06 | A ticket closed automatically by T-05 can still be reopened within 7 days; not confirmed by the client, may change the T-05 / T-08 arrows | T-05, T-08 |
+| A-04 | A reopened ticket returns to `Assigned` with the previous technician (confirmed in `REV-01-06`) | T-08 |
+| A-06 | A ticket closed automatically by T-05 can still be reopened within 7 days (confirmed in `REV-01-03`) | T-05, T-08 |

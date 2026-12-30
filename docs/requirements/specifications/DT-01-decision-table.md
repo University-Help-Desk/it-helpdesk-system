@@ -69,14 +69,16 @@ A priority value outside `Low` / `Medium` / `High` / `Critical` (including setti
 with E-09 before any rule in part B is applied (FS-02 E-09). Manual escalation by an IT Manager after a ticket is overdue
 is a normal priority change or reassignment (R7, #25); automatic +1 priority escalation on SLA breach is governed by Part A `R6` v1.1 (`CHG-01`, #32).
 
-## 4. Assumptions and open points (to confirm with the client)
+## 4. Assumptions
+
+A-17, A-18 and A-19 are confirmed. A-20 remains an assumption of this specification.
 
 | ID | Assumption | Source / open question |
 |---|---|---|
-| A-17 | When a `Critical` ticket with `campusWideOutage` is lowered to another priority, the flag is cleared automatically, because 24/7 counting applies only to Critical tickets. | Ahmet's review note on PR #84; not stated in ELI-01. Question for the client (validation review #11) |
-| A-18 | Priority and `campusWideOutage` cannot be changed on a finished ticket (`Resolved`, `Closed`, `Cancelled`); a reopened ticket (T-08) can be changed again. | Not stated in ELI-01; keeps `Met`/`Breached` results stable |
-| A-19 | An authorised actor may change the priority while the ticket is `Waiting for Requester`. The ticket stays paused; the new target is evaluated with the active time accrued before the pause, and the paused time is still not counted. | Not stated; follows FS-02 R-04 and R-07 |
-| A-20 | Reclassifying a ticket's `category` or `requestType` (`UR-02`) follows the same actor and status rules as priority changes: only active `IT Technician` and `IT Manager` actors may reclassify (`E-02` otherwise), and finished tickets (`Resolved`, `Closed`, `Cancelled`) are locked (`E-01`). | Not stated in ELI-01; mirrors SR-04 / A-18. Open assumption to confirm with the client |
+| A-17 | When a `Critical` ticket with `campusWideOutage` is lowered to another priority, the flag is cleared automatically, because 24/7 counting applies only to Critical tickets. | Confirmed in `REV-01-05`; first named in Ahmet's review note on PR #84 |
+| A-18 | Priority and `campusWideOutage` cannot be changed on a finished ticket (`Resolved`, `Closed`, `Cancelled`); a reopened ticket (T-08) can be changed again. | Confirmed in `REV-01-07`; keeps `Met`/`Breached` results stable |
+| A-19 | An authorised actor may change the priority while the ticket is `Waiting for Requester`. The ticket stays paused; the new target is evaluated with the active time accrued before the pause, and the paused time is still not counted. | Confirmed in `REV-01-07`; follows FS-02 R-04 and R-07 |
+| A-20 | Reclassifying a ticket's `category` or `requestType` (`UR-02`) follows the same actor and status rules as priority changes: only active `IT Technician` and `IT Manager` actors may reclassify (`E-02` otherwise), and finished tickets (`Resolved`, `Closed`, `Cancelled`) are locked (`E-01`). | Not stated in ELI-01; mirrors SR-04 / A-18 |
 
 ## 5. Traceability
 
