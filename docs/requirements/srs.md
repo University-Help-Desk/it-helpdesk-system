@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| Version | 1.4 |
-| Date | 2026-12-26 |
+| Version | 1.5 |
+| Date | 2026-12-29 |
 | Work item | #13 (BL-13) · course ID CC-20 |
 | Authors | Rıdvan Şevki Karslı (structure and chapters 1, 2, 3, 6, 7, 9); content from the requirements baseline of Ahmet Murat Akarsu (#7) |
 | Status | Baseline v1.0 is **Approved** as of 2026-12-23 following validation in #11 ([REV-01](reviews/REV-01.md) with the simulated client, [REV-02](reviews/REV-02.md) with the independent reviewer): `UR-01` … `UR-07`, `SR-01` … `SR-16`, `NFR-01` … `NFR-05` and `ODR-01` … `ODR-04` are `Approved`; `SR-17` is `Deferred (v2)`. |
