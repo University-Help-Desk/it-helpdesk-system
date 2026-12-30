@@ -26,7 +26,8 @@ services:
       args:
         VERSION: ${APP_VERSION:-dev}
         REVISION: ${APP_REVISION:-unknown}
-    image: helpdesk-app:${APP_VERSION:-dev}
+    # APP_IMAGE is set by scripts/deploy-test.sh to run an already published image (#47).
+    image: ${APP_IMAGE:-helpdesk-app:${APP_VERSION:-dev}}
     restart: unless-stopped
     depends_on:
       db:
