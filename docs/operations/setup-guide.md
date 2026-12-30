@@ -122,6 +122,12 @@ loading, so the tickets always have the same age.
 
 `requester1` and `requester2` own six tickets each.
 
+With scheduled ticket automation enabled (`helpdesk.automation.enabled=true`, default interval `PT5M`, #144),
+the overdue `HIGH` and `MEDIUM` demo tickets automatically escalate by one priority level within the first
+minutes after loading (`SR-14` v1.1 / `CHG-01`), and `SR-08`/`SR-10` auto-close rules run on the same interval.
+Set `helpdesk.automation.enabled=false` (or adjust `helpdesk.automation.interval`) if you want static demo
+priorities during a manual walkthrough.
+
 `DemoDataIntegrationTests` loads the file into PostgreSQL in every CI run, so a new migration that breaks the
 demo data is found there.
 
@@ -208,6 +214,13 @@ placeholder values, is in [`.env.example`](../../.env.example):
 | `SPRING_DATASOURCE_USERNAME` | Database user | none, set in `.env` |
 | `SPRING_DATASOURCE_PASSWORD` | Database password | none, set in `.env` |
 
+Application properties (in `src/main/resources/application.properties`, overridable via Spring Boot environment variables or CLI flags):
+
+| Property | Used for | Default |
+|---|---|---|
+| `helpdesk.automation.enabled` | Enables scheduled auto-close (`SR-08`, `SR-10`) and overdue escalation (`SR-14` v1.1) (#144) | `true` (`false` in tests) |
+| `helpdesk.automation.interval` | Fixed delay between scheduled automation runs (ISO-8601 duration) | `PT5M` |
+
 Local use:
 
 ```bash
@@ -238,6 +251,9 @@ Checks recorded on 15 Dec 2026:
 | `release version 21 not supported` | The active JDK is older than 21. Point `JAVA_HOME` to JDK 21. |
 | `Port 8080 was already in use` | Stop the other process or run on another port (see above). With Compose set `APP_PORT` in `.env`. |
 | `Could not find a valid Docker environment` during `./mvnw verify` | Docker is not running. Start Docker Desktop and check with `docker ps`. |
+| Windows Docker Desktop install fails: `Virtual Machine Platform` not enabled | Re-run the installer and choose **All-users installation** (WSL 2), which enables the Windows feature automatically. |
+| Docker Desktop reports `wsl is not installed` on Windows | Run `wsl --install --no-distribution` in an administrative PowerShell, restart if prompted, then restart Docker Desktop. |
+| `'docker' is not recognized` right after installing Docker Desktop on Windows | Open a new terminal (or Git Bash) so the updated `PATH` takes effect. |
 | `failed to connect to the docker API at unix://...` although Docker Desktop is running | The Docker command points to another installation, for example an old Colima. Check with `docker context ls`, then run `unset DOCKER_HOST` and `docker context use desktop-linux`. |
 | `Failed to configure a DataSource` or `Connection to localhost:5432 refused` on `spring-boot:run` | No database, or the variables are not exported. Start `helpdesk-db` and run `set -a; source .env; set +a` in the same shell. |
 | `password authentication failed for user "helpdesk"` | The container was created with other values. Recreate it with the command in Run (`docker rm -f helpdesk-db` first; local data is lost). |
