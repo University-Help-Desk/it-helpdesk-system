@@ -1,0 +1,35 @@
+# #53: rollback rehearsal with release images from GHCR. Runs only on this branch.
+name: Rollback rehearsal
+on:
+  push:
+    branches: ['docs/53-CC-41-rollback-ghcr']
+permissions:
+  contents: read
+  packages: read
+env:
+  OLD: v1.0.0-rc.1
+  NEW: v1.0.0-rc.1
+jobs:
+  rehearse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Sign in to GHCR
+        env:
+          TOKEN: ${{ github.token }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Deploy, upgrade, fail, recover, roll back
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          POSTGRES_PASSWORD=$(openssl rand -hex 16); export POSTGRES_PASSWORD
+          docker pull -q "$image:$OLD"; docker pull -q "$image:$NEW"
+          printf 'FROM %s\nENTRYPOINT ["false"]\n' "$image:$NEW" | docker build -q -t broken:local -
+          state() { docker compose exec -T db psql -U helpdesk -d helpdesk -tAc "select 'schema V' || (select max(version::int) from flyway_schema_history) || ', tickets ' || (select count(*) from tickets)"; }
+          deploy() { echo "== $(date -u +%T) deploy $1"; APP_IMAGE="$1" docker compose up -d --no-build --wait --wait-timeout 120; }
+          deploy "$image:$OLD"; scripts/smoke-test.sh; state
+          deploy "$image:$NEW"; scripts/smoke-test.sh; state
+          if deploy broken:local; then echo "the broken image must not become healthy"; exit 1; fi
+          deploy "$image:$NEW"; scripts/smoke-test.sh; state
+          deploy "$image:$OLD"; scripts/smoke-test.sh; state
+          docker inspect --format '{{.Config.Image}}' "$(docker compose ps -q app)"
