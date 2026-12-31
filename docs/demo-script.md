@@ -59,4 +59,4 @@
 
 | Rehearsal # | Date | Participants | Measured Duration | Issues Found & Adjustments |
 |---|---|---|---|---|
-| 1 | _TBD (31 Dec 2026 / 1 Jan 2027)_ | Ahmet, Cem, Rıdvan, Turhan | _TBD_ | _Record timing overruns, browser/terminal handoff fixes, and audio/screen-share checks after team rehearsal_ |
+| 1 | _TBD (timed rehearsal pending)_ | Ahmet Murat Akarsu, Cem Ayyıldız, Rıdvan Şevki Karslı, Turhan Gündüzoğlu | _TBD_ | _Record exact revision/tag, start time, measured duration, and adjustments after the timed team rehearsal_ |
