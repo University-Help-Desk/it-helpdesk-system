@@ -1,5 +1,5 @@
 # ADR-003: Concurrent changes are detected with optimistic locking
-Date: 2026-12-12 · Status: Proposed
+Date: 2026-12-12 · Status: Accepted (reviewed in PR #82, merged 2026-12-16; compared with the code of v1.0.1 on 2026-12-31)
 
 ## Context
 Two users can change the same ticket at nearly the same time, for example two technicians self-assigning the
