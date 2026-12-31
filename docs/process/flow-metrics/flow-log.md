@@ -876,3 +876,197 @@ Eight cards reached Done on 27 December, bringing the total from 48 to 56. They 
 | #134 | 13:23 | Turhan | 13:56 | 33 min | 14:04 | 8 min |
 | #137 | 16:28 | Cem | 20:43 | 4 h 15 min | 21:18 | 35 min |
 | #138 | 21:23 | Cem | 23:16 | 1 h 53 min | 28 Dec 14:16 | 15 h |
+
+
+## Monday, 28 December 2026
+
+### 14:16–15:16 – Test strategy merged and the week 03 report started
+
+| Time | Card move | In Progress (limit 3) | Review (limit 2) |
+|------|-----------|----------------------:|-----------------:|
+| 14:16 | #62 moved to Done after PR #138 merged. | 2 | 1 |
+| 14:27 | #37 moved to Review with PR #140. | 1 | 2 |
+| 14:35 | #37 moved to Done after PR #140 merged at 14:34. | 1 | 1 |
+| 14:36 | #141, created at 14:35 for the week 03 report, moved through Ready to In Progress. | 2 | 1 |
+| 15:08 | #141 moved to Review with PR #142. | 1 | 2 |
+| 15:16 | #64 moved from Backlog through Ready to In Progress. | 2 | 2 |
+
+### 16:15–18:16 – Week 03 report completed and Review emptied
+
+| Time | Card move | In Progress (limit 3) | Review (limit 2) |
+|------|-----------|----------------------:|-----------------:|
+| 16:15 | #56 moved from Backlog through Ready to In Progress. | 3 | 2 |
+| 17:14 | #141 moved to Done when PR #142 merged. | 3 | 1 |
+| 17:25 | I moved #64 to Review for PR #143, which had opened at 17:22. | 2 | 2 |
+| 17:29 | #64 returned to In Progress after PR #143 merged at 17:28. | 3 | 1 |
+| 18:01 | #34 moved from Backlog to Ready. | 3 | 1 |
+| 18:13 | #144 was created and moved to Ready. | 3 | 1 |
+| 18:16 | #39 moved to Done after PR #139 merged at 18:15. | 3 | 0 |
+
+PR #143 used `Refs #64` because the measurement for step 2 of PI-02 continues through 31 December. I moved the card manually. The new rule for running the full verification took effect when the PR merged at 17:28.
+
+PR #139 received its first review after 19 hours and 37 minutes, 23 minutes before the A5 reminder threshold. Rıdvan approved it 12 minutes later.
+
+### 19:34–20:11 – #34 waited for a place in In Progress, then Review reached 3/2
+
+| Time | Card move | In Progress (limit 3) | Review (limit 2) |
+|------|-----------|----------------------:|-----------------:|
+| 19:34 | #56 moved to Review with PR #145. | 2 | 1 |
+| 19:45 | #34 moved from Ready to In Progress. | 3 | 1 |
+| 19:49 | #34 moved to Review with PR #146. | 2 | 2 |
+| 19:54 | #54 moved from Backlog through Ready to In Progress. | 3 | 2 |
+| 20:11 | #54 moved to Review with PR #147. | 2 | 3 |
+
+In Progress stayed at 3/3 from 17:29 to 19:34. Review was empty from 18:16 to 19:34. Rıdvan reported that the code for #34 was ready while its card was still waiting in Ready. Opening PR #145 for #56 freed a place in In Progress. Rıdvan pulled #34 at 19:45 and moved it to Review four minutes later. Its recorded cycle time therefore leaves out the work done before 19:45. This is the situation covered by proposed action A8.
+
+Rıdvan recorded the Review limit breach on #54 at 3/2. From 20:11 until #56 moved to Done at 02:15 on 29 December, Review stayed over its limit for 6 hours and 4 minutes. No one pulled a new card during that interval.
+
+### Board snapshot
+
+| Time | Backlog | Ready | In Progress (limit 3) | Review (limit 2) | Done |
+|------|--------:|------:|----------------------:|-----------------:|-----:|
+| 19:41 | 11 | 2 | 2 | 1 | 60 |
+
+The 19:41 snapshot was my last one that evening. The later card moves come from GitHub’s status history.
+
+Four cards reached Done on 28 December, bringing the total from 56 to 60. They were #62, #37, #141 and #39.
+
+### Review and merge times
+
+| PR | Review requested | Review outcome | Time to approval | Merged | Approval to merge |
+|----|------------------|----------------|-----------------:|--------|------------------:|
+| #139 | 27 Dec 22:26 | Rıdvan approved at 18:15. | 19 h 49 min | 18:15 | Under 1 min |
+| #140 | 14:26 | Cem approved at 14:30. | 3 min | 14:34 | 5 min |
+| #142 | 15:08 | Cem approved at 17:09. | 2 h 1 min | 17:14 | 5 min |
+| #143 | 17:22 | Cem approved at 17:26. | 4 min | 17:28 | 2 min |
+| #145 | 19:34 | Cem approved at 21:43. | 2 h 9 min | 29 Dec 02:14 | About 4 h 30 min |
+| #146 | 19:49 | I approved at 20:38. | 49 min | Open at the end of 28 Dec | – |
+| #147 | 20:11 | I requested changes at 20:41. | – | Open at the end of 28 Dec | – |
+
+
+## Tuesday, 29 December 2026
+
+### 02:15–19:31 – Review returned to its limit, then reached 3/2 again
+
+| Time | Card move | In Progress (limit 3) | Review (limit 2) |
+|------|-----------|----------------------:|-----------------:|
+| 02:15 | #56 moved to Done after I merged PR #145 at 02:14. | 2 | 2 |
+| 04:48 | #144 moved from Ready to In Progress. | 3 | 2 |
+| 18:42 | #34 moved to Done when PR #146 merged. | 3 | 1 |
+| 19:08 | #144 moved to Review with PR #148. | 2 | 2 |
+| 19:11 | #41 moved from Backlog through Ready to In Progress. | 3 | 2 |
+| 19:12 | #41 moved to Review with PR #149. | 2 | 3 |
+| 19:30 | #144 moved to Done when PR #148 merged. | 2 | 2 |
+| 19:31 | #150, created at 19:27, moved from Ready to In Progress. | 3 | 2 |
+
+The Review breach from 28 December ended at 02:15 when #56 reached Done. No cards moved between 04:48 and 18:42. PR #146 already had my approval, but a conflict in the AI log still needed to be resolved. PR #147 was waiting for the change I had requested.
+
+Review reached 3/2 again when #41 entered at 19:12. Rıdvan recorded the breach on #41. No one pulled a new card during the 18 minutes before #144 moved to Done at 19:30.
+
+The work on #41 was already complete when the card entered In Progress. It moved to Review just 37 seconds later, so its recorded cycle time leaves out the work done before 19:11. This is another example for proposed action A8.
+
+### 20:47–23:57 – Setup guide and fault injection completed
+
+| Time | Card move | In Progress (limit 3) | Review (limit 2) |
+|------|-----------|----------------------:|-----------------:|
+| 20:47 | #52 moved from Backlog to Ready. | 3 | 2 |
+| 23:53 | #54 moved to Done when PR #147 merged. | 3 | 1 |
+| 23:57 | #41 moved to Done when PR #149 merged. | 3 | 0 |
+
+Review was empty by 23:57. In Progress stayed at 3/3 from 19:31 through the end of the day, so #52 remained in Ready. One of those three cards was #64, which stayed in progress for the PI-02 measurement scheduled for 31 December.
+
+### Board snapshot
+
+| Time | Backlog | Ready | In Progress (limit 3) | Review (limit 2) | Done |
+|------|--------:|------:|----------------------:|-----------------:|-----:|
+| 02:15 | 10 | 1 | 2 | 2 | 61 |
+
+I took one snapshot on 29 December, at 02:15. The later card moves come from GitHub’s status history.
+
+Five cards reached Done on 29 December, bringing the total from 60 to 65. In order, they were #56, #34, #144, #54 and #41.
+
+### Review and merge times
+
+| PR | Review requested | Review outcome | Time to approval | Merged | Approval to merge |
+|----|------------------|----------------|-----------------:|--------|------------------:|
+| #146 | 28 Dec 19:49 | I approved on 28 Dec at 20:38. | 49 min | 29 Dec 18:42 | 22 h 4 min |
+| #147 | 28 Dec 20:11 | I requested changes on 28 Dec at 20:41 and approved on 29 Dec at 20:26. | 24 h 15 min | 29 Dec 23:53 | 3 h 27 min |
+| #148 | 29 Dec 19:08 | Rıdvan requested changes at 19:17 and approved at 19:28. | 20 min | 29 Dec 19:30 | 2 min |
+| #149 | 29 Dec 19:12 | I approved at 20:29. | 1 h 17 min | 29 Dec 23:57 | 3 h 28 min |
+
+
+## Wednesday, 30 December 2026
+
+### 00:05–17:45 – CHG-02, independent setup and specification updates
+
+| Time | Card move | In Progress (limit 3) | Review (limit 2) |
+|------|-----------|----------------------:|-----------------:|
+| 00:05 | #150 moved to Review with PR #151. | 2 | 1 |
+| 00:06 | #52 moved from Ready to In Progress. | 3 | 1 |
+| 11:23 | #47 moved to Review with PR #152. | 2 | 2 |
+| 13:47 | #112 moved from Backlog through Ready to In Progress. | 3 | 2 |
+| 13:52 | #150 moved to Done when PR #151 merged. | 3 | 1 |
+| 14:19 | #52 moved to Review with PR #153. | 2 | 2 |
+| 15:28 | #52 moved to Done when PR #153 merged. | 2 | 1 |
+| 17:45 | #112 moved to Review with PR #154. | 1 | 2 |
+
+The first release and issues #50, #53 and #43 depended on PR #152. The review request went out at 11:22. Rıdvan approved it at 19:19, 7 hours and 57 minutes later.
+
+### 18:48–22:35 – Release candidates, rollback and NFR checks
+
+| Time | Card move | In Progress (limit 3) | Review (limit 2) |
+|------|-----------|----------------------:|-----------------:|
+| 18:48 | #53 moved from Backlog to In Progress. #50 and #66 moved to Ready. | 2 | 2 |
+| 19:04 | #43 moved from Backlog to In Progress. | 3 | 2 |
+| 19:28 | #47 returned to In Progress after PR #152 merged at 19:27. | 4 | 1 |
+| 19:34 | #53 moved to Review with PR #155. | 3 | 2 |
+| 19:52 | #47 moved to Done. #59 moved to Ready. | 2 | 2 |
+| 19:55 | #58 moved from Backlog through Ready to In Progress. | 3 | 2 |
+| 19:58 | #43 moved to Review with PR #156. | 2 | 3 |
+| 20:01 | #53 returned to In Progress after PR #155 merged at 20:00. | 3 | 2 |
+| 20:14 | #112 moved to Done when PR #154 merged. | 3 | 1 |
+| 20:26 | #53 moved to Review with PR #157. | 2 | 2 |
+| 21:12:25 | #59 moved from Ready to In Progress. | 3 | 2 |
+| 21:12:51 | #59 moved to Review with PR #158. | 2 | 3 |
+| 21:16 | #43 returned to In Progress after PR #156 merged at 21:11. | 3 | 2 |
+| 21:56 | #53 moved to Done when PR #157 merged. | 3 | 1 |
+| 21:58 | #58 moved to Review for PR #159, which opened at 21:53. | 2 | 2 |
+| 22:00:14 | #43 moved to Review with PR #160. | 1 | 3 |
+| 22:00:37 | #59 returned to In Progress. PR #158 had merged at 21:50. | 2 | 2 |
+| 22:14 | #43 moved to Done when PR #160 merged. | 2 | 1 |
+| 22:21 | #50 moved from Ready to In Progress. | 3 | 1 |
+| 22:35 | #58 returned to In Progress after PR #159 merged at 22:33. | 4 | 0 |
+
+In Progress exceeded its limit twice. When #47 returned after its partial PR, the column reached 4/3. It was back at 3/3 six minutes later when #53 moved to Review. The second breach began at 22:35, when #58 returned. It ended on 31 December at 11:40, when #58 moved to Review again.
+
+Review reached 3/2 three times. The first breach ran from 19:58 to 20:01. The second began at 21:12:51 and ended at 21:16. The last lasted 23 seconds, from 22:00:14 to 22:00:37. In all three cases, a card entered Review shortly before another returned to In Progress.
+
+Only 26 seconds passed between #59 entering In Progress and moving to Review with its first PR. That short interval is another example for proposed action A8.
+
+### Board snapshots
+
+| Time | Backlog | Ready | In Progress (limit 3) | Review (limit 2) | Done |
+|------|--------:|------:|----------------------:|-----------------:|-----:|
+| 00:29 | 8 | 0 | 3 | 1 | 65 |
+| 13:44 | 8 | 0 | 2 | 2 | 65 |
+| 17:46 | 7 | 0 | 1 | 2 | 67 |
+| 22:33 | 1 | 1 | 3 | 1 | 71 |
+
+Six cards reached Done by the 22:33 snapshot, bringing the total from 65 to 71. In order, they were #150, #52, #47, #112, #53 and #43. PR #159 also merged at 22:33. The snapshot still showed #58 in Review.
+
+### Review and merge times
+
+The intervals below use the timestamps shown to the nearest minute.
+
+| PR | Review requested | Review outcome | Time to approval | Merged | Approval to merge |
+|----|-----------------:|----------------|-----------------:|-------:|------------------:|
+| #151 | 00:05 | I requested changes at 00:28 and approved at 13:42. | 13 h 37 min | 13:52 | 10 min |
+| #152 | 11:22 | Rıdvan approved at 19:19. | 7 h 57 min | 19:27 | 8 min |
+| #153 | 14:19 | I requested changes at 14:49 and approved at 15:27. | 1 h 8 min | 15:28 | 1 min |
+| #154 | 17:45 | Ahmet approved at 18:05. | 20 min | 20:14 | 2 h 9 min |
+| #155 | 19:34 | Rıdvan requested changes at 19:48 and approved at 19:54. | 20 min | 20:00 | 6 min |
+| #156 | 19:58 | Cem approved at 20:23. | 25 min | 21:11 | 48 min |
+| #157 | 20:26 | Rıdvan approved at 21:51. | 1 h 25 min | 21:56 | 5 min |
+| #158 | 21:12 | Cem approved at 21:43. | 31 min | 21:50 | 7 min |
+| #159 | 21:53 | I approved at 22:31. | 38 min | 22:33 | 2 min |
+| #160 | 22:00 | Cem approved at 22:08. | 8 min | 22:14 | 6 min |

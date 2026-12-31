@@ -114,10 +114,11 @@ Full operational list in [docs/operations/known-limitations.md](operations/known
 
 - **`PI-01` (Review bottleneck → Kanban policy v1.1, PR `#90`):**
   - *Before (Week 01–02):* Review exceeded WIP limit 2 in 7/8 snapshots (83% of time before v1.1), approval→merge waited up to 41 h (`#71`), and only 29% of completed items had measurable cycle time.
-  - *After (Week 03):* 100% of 39 merged PRs met the 24 h merge SLA (max 16.6 h), measurable cycle time rose to **86%** (32/37), and 0 items were pulled from Ready while Review was over its limit. Status-history tracking also exposed a 39 h 56 min batch breach that periodic snapshots missed — teaching the team to measure flow from status history rather than sparse snapshots.
+  - *After (Week 03):* 100% of 39 merged PRs met the 24 h merge SLA (max 16.6 h), measurable cycle time rose to **86%** (32/37), and 0 items were pulled from Ready while Review was over its limit. Status-history tracking also exposed a 39 h 56 min batch breach that periodic snapshots missed — teaching the team to measure flow from status history rather than sparse snapshots. Review was still over its limit for 25% of week 03 (41.8 of 168 h) and for 8% of week 04 until 31 Dec (6.5 of 84.7 h).
 - **`PI-02` (CI catching integration failures after PR open → pre-PR `./mvnw verify` rule):**
   - *Trigger:* `DEF-01` (PR `#107` CI failure after running only unit tests locally).
-  - *Action:* Step 1 (`PR #116`) required full `./mvnw verify` for Spring wiring changes (3/7 PRs documented it); Step 2 (`PR #143`) expanded the rule to every code PR with a PR template verification line (final evaluation closes 31 Dec in `#64`).
+  - *Action:* Step 1 (`PR #116`) required full `./mvnw verify` for Spring wiring changes (3/7 PRs documented it); Step 2 (`PR #143`) expanded the rule to every code PR with a PR template verification line (`#64`).
+  - *Result (28–31 Dec):* 4 of 4 code PRs documented a full verify at opening (before step 2: 8 of 16), 2 of them for the exact last commit; no unplanned CI failure. Four PRs are too few to prove an effect.
 
 ---
 
