@@ -4,7 +4,7 @@
 |---|---|
 | Work item | #17 (BL-17) |
 | Author | Rıdvan Şevki Karslı |
-| Status | Draft v0.1 – matches FS-01 (#8), the state diagram (#18) and the architecture draft (#15); names of operations are planned names |
+| Status | v1.0 – matches FS-01, the state diagram and the architecture description; compared with the code of release v1.0.1 on 2026-12-31 |
 
 ## SD-1 – Submit a ticket (normal flow)
 
@@ -14,22 +14,22 @@ Requester submits a valid ticket. The ticket is created in `Open` with priority 
 sequenceDiagram
     actor R as Requester
     participant W as Web (Thymeleaf)
-    participant S as TicketService
+    participant S as TicketCreationService
     participant C as java.time.Clock
     participant D as Ticket (domain)
     participant P as TicketRepository
 
     R->>W: submit form (title, category, type, location, description)
     W->>W: check input format
-    W->>S: createTicket(requester, data)
+    W->>S: createTicketFor(data, current user)
     S->>C: instant()
     C-->>S: time
-    S->>D: create(data, requester, time)
+    S->>D: create(data, time), submitFor(requester)
     Note over D: all mandatory fields present and not blank,<br/>status = OPEN, priority = UNSET
     D-->>S: ticket
     S->>P: save(ticket + audit entry)
-    P-->>S: saved ticket with id
-    S-->>W: ticket id
+    P-->>S: saved
+    S-->>W: ticket
     W-->>R: confirmation page with ticket id
 ```
 
@@ -37,7 +37,7 @@ Rules shown: mandatory fields are checked in the domain (ADR-001); one time valu
 
 ## SD-2 – Change status: failure paths
 
-A user tries to change the status of a ticket, for example a technician resolving it (FS-01, T-06). It shows five failure outcomes (ticket not found, E-01, E-02, E-03 and a stale version) and the success outcome.
+A user tries to change the status of a ticket, for example a technician resolving it (FS-01, T-06). It shows the failure outcomes (ticket not found, a stale version before and during saving, E-01, E-02, E-03) and the success outcome.
 
 ```mermaid
 sequenceDiagram
@@ -49,17 +49,21 @@ sequenceDiagram
     participant D as Ticket (domain)
 
     U->>W: resolve ticket 42 with note
-    W->>S: changeStatus(42, actor, RESOLVED, note)
-    S->>P: find(42)
+    W->>S: resolve(ticket 42 with the version on the page, note, actor)
+    S->>P: findById(42)
     alt ticket not found
         P-->>S: nothing
         S-->>W: error E-06
         W-->>U: "ticket not found"
-    else ticket found (version v)
+    else stored version is not the version on the page
+        P-->>S: ticket
+        S-->>W: error E-01, nothing saved
+        W-->>U: "ticket changed, reload and try again"
+    else ticket found, same version v
         P-->>S: ticket
         S->>C: instant()
         C-->>S: time
-        S->>D: changeStatus(actor, RESOLVED, note, time)
+        S->>D: resolve(note, actor, time)
         alt transition not allowed from current status
             D-->>S: rejected E-01
             S-->>W: error, nothing saved
