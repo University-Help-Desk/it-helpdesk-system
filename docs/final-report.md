@@ -95,7 +95,7 @@ Two genuine post-baseline requirement changes were processed, approved by the si
 - **Rollback, Release Packaging & Evidence Index:**
   - **Rollback procedure and rehearsal (`#53`, PR `#155` merged 2026-12-30, follow-up PR `#157`):** documented and rehearsed ([docs/operations/rollback.md](operations/rollback.md)).
   - **Evidence index & license inventory (`#59`, PR `#158`, merged 2026-12-30):** completed in [docs/evidence-index.md](evidence-index.md) and [docs/operations/licenses.md](operations/licenses.md).
-  - **Versioned releases (`#50`):** release workflow verified with `v1.0.0-rc.1` / `v1.0.0-rc.2` and **`v1.0.0`** tagged on 2026-12-30 (`7f84992`); final patch release `v1.0.1` will follow after `#64`, `contributions.md`, and final `#58` updates merge.
+  - **Versioned releases (`#50`):** release workflow verified with `v1.0.0-rc.1` / `v1.0.0-rc.2`, **`v1.0.0`** tagged on 2026-12-30 (`7f84992`), and final patch release **`v1.0.1`** published on 2026-12-31 (`ccb1e22`).
 
 ---
 
@@ -126,5 +126,5 @@ Full operational list in [docs/operations/known-limitations.md](operations/known
 
 - [x] Final report (`docs/final-report.md`) and 15-minute demo script (`docs/demo-script.md`) prepared (`#58`)
 - [x] Timed rehearsal held on 2026-12-31 (`14:00` Istanbul, `v1.0.0`, **`14 min 42 s`**, all 4 members) and recorded in `docs/demo-script.md` §4
-- [ ] Final CP6 evidence (`#66`, `v1.0.1` tag) merged and synced into `docs/evidence-index.md`
+- [x] Final CP6 evidence (`#64`, `contributions.md`, `v1.0.1` tag `ccb1e22`, `#59` PR `#167`) merged/synced into `docs/evidence-index.md` (`#66` instructor access tracked separately)
 - [ ] Progress report PDF (`#57`, `docs/progress-report.md`) included alongside final report in the 1 Jan 2027 Teams submission
