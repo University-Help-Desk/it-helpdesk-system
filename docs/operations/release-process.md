@@ -2,7 +2,8 @@
 
 Work item BL-49 (CC-29), issue #50. This document defines how a release is versioned, documented and
 recorded. The release workflow (#47, BL-48, [deployment.md](deployment.md)) builds, tests and publishes a
-release when its tag is pushed (section 6). No release has been cut so far.
+release when its tag is pushed (section 6). The final release is
+[v1.0.1](https://github.com/University-Help-Desk/it-helpdesk-system/releases/tag/v1.0.1).
 
 ## 1. What a release is
 
@@ -85,4 +86,4 @@ approval step.
 | Acceptance criterion | Status |
 |---|---|
 | Release notes list closed issues, PRs, CI run and known limitations | Process, template and generator delivered; applies to each real release |
-| Final release tag and exact SHA recorded in the evidence index | Open: the "Final release tag" and "Source revision (SHA)" rows of the evidence index are filled when the final release is cut (step 7) |
+| Final release tag and exact SHA recorded in the evidence index | Done for v1.0.1 (step 7) |

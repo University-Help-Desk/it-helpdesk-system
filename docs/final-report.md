@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Work item | #58 (BL-65) · course IDs CC-45, CC-47 |
-| Delivery date | 2027-01-01 (drafted 2026-12-30; final release tag and in-flight CP6 numbers marked below for final sync) |
+| Delivery date | 2027-01-01 |
 | Repository | https://github.com/University-Help-Desk/it-helpdesk-system |
 | Board | https://github.com/orgs/University-Help-Desk/projects/1 |
 | Team | Ahmet Murat Akarsu (Member A), Cem Ayyıldız (Member B), Rıdvan Şevki Karslı (Member C), Turhan Gündüzoğlu (Member D) |
@@ -126,5 +126,6 @@ Full operational list in [docs/operations/known-limitations.md](operations/known
 
 - [x] Final report (`docs/final-report.md`) and 15-minute demo script (`docs/demo-script.md`) prepared (`#58`)
 - [x] Timed rehearsal held on 2026-12-31 (`14:00` Istanbul, `v1.0.0`, **`14 min 42 s`**, all 4 members) and recorded in `docs/demo-script.md` §4
-- [x] Final CP6 evidence (`#64`, `contributions.md`, `v1.0.1` tag `ccb1e22`, `#59` PR `#167`) merged/synced into `docs/evidence-index.md` (`#66` instructor access tracked separately)
+- [x] Final CP6 evidence (`#64`, `contributions.md`, `v1.0.1` tag `ccb1e22`, `#59` PR `#167`) merged and synced into `docs/evidence-index.md`
+- [ ] Instructor access to the repository and the board (`#66`)
 - [ ] Progress report PDF (`#57`, `docs/progress-report.md`) included alongside final report in the 1 Jan 2027 Teams submission
