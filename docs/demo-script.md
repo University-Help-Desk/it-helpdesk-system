@@ -18,8 +18,8 @@
    docker compose up --build -d --wait
    scripts/reset-demo-data.sh
    ```
-4. Open browser tabs:
-   - Tab 1: `http://localhost:8080/` (signed out, ready to demo)
+4. Open separate browser windows/profiles pre-signed in for each demo role (`requester1`, `manager1`, `tech1`, `requester2`) to avoid losing time on `Sign out` / `Sign in` during the live walkthrough (learned from Rehearsal 1), plus reference tabs:
+   - App windows: `http://localhost:8080/` (one per role)
    - Tab 2: GitHub Actions latest green `main` CI run + `release.yml` run
    - Tab 3: `docs/requirements/traceability-matrix.md` and `docs/requirements/change-log.md`
    - Tab 4: `docs/process/process-improvements.md` and `docs/testing/tdd-evidence/README.md`
@@ -59,4 +59,4 @@
 
 | Rehearsal # | Date | Participants | Measured Duration | Issues Found & Adjustments |
 |---|---|---|---|---|
-| 1 | _TBD (timed rehearsal pending)_ | Ahmet Murat Akarsu, Cem Ayyıldız, Rıdvan Şevki Karslı, Turhan Gündüzoğlu | _TBD_ | _Record exact revision/tag, start time, measured duration, and adjustments after the timed team rehearsal_ |
+| 1 | 2026-12-31, started `14:00` (Europe/Istanbul) on `v1.0.0` (application code identical to `main` `5208869`, with demo data) | Ahmet Murat Akarsu, Cem Ayyıldız, Rıdvan Şevki Karslı, Turhan Gündüzoğlu | **`14 min 42 s`** (`14:41.55`, target: `≤ 15 min` — **met**) | Ahmet lost time switching accounts (`Sign out` / `Sign in`); Rıdvan, Turhan, and Cem had 0 blockers; no other issues. **Adjustment applied to §1:** keep each demo role (`requester1`, `manager1`, `tech1`, `requester2`) pre-signed in in a separate browser window/profile before the live defense. |

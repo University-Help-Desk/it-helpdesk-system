@@ -125,6 +125,6 @@ Full operational list in [docs/operations/known-limitations.md](operations/known
 ## 8. Final Delivery Checklist (1 Jan 2027)
 
 - [x] Final report (`docs/final-report.md`) and 15-minute demo script (`docs/demo-script.md`) prepared (`#58`)
-- [ ] Timed rehearsal held and recorded in `docs/demo-script.md` §4
-- [ ] Final CP6 evidence (`#64`, `contributions.md`, `#66`, `v1.0.1` tag) merged and synced into `docs/evidence-index.md`
+- [x] Timed rehearsal held on 2026-12-31 (`14:00` Istanbul, `v1.0.0`, **`14 min 42 s`**, all 4 members) and recorded in `docs/demo-script.md` §4
+- [ ] Final CP6 evidence (`#66`, `v1.0.1` tag) merged and synced into `docs/evidence-index.md`
 - [ ] Progress report PDF (`#57`, `docs/progress-report.md`) included alongside final report in the 1 Jan 2027 Teams submission
