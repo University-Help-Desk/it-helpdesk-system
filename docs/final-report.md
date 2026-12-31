@@ -43,11 +43,11 @@ The team designed, implemented, verified, and packaged a server-rendered web app
 | Decision | Summary | Impact |
 |---|---|---|
 | `DEC-001` | Compressed active window `8 Dec 2026 – 1 Jan 2027` (instructor accepted for Kanban teams, 9 Dec) | Kept MVP tightly scoped (`CP1`–`CP6`) and drove early deferral of `SR-17` |
-| `DEC-003` | Private repository on GitHub Free; branch protection replaced by explicit team review & CI policy (confirmed by all 4 members on `#62`) | 100% of PRs merged after peer approval and green CI |
+| `DEC-003` / `DEC-016` | Kept private during development on GitHub Free with branch protection replaced by explicit team review & CI policy (confirmed by all 4 members on `#62`); repository and board made public on 31 Dec 2026 for delivery (`DEC-016`, `#66`), with branch protection left unconfigured and the team review & CI policy still in force | 100% of PRs merged after peer approval and green CI; instructor access without invitation |
 | `DEC-004` | Merge commits only (squash/rebase disabled), head branches deleted after merge | Preserved `tdd/TDD-NN-red|green|refactor` commits intact on `main` |
 | `DEC-006` / `DEC-007` | Java 21, Spring Boot 4.2.0, Maven, JUnit 5, PostgreSQL 17, Thymeleaf, Docker Compose | Single build, single container image, real DB parity between CI and local Compose |
 | `DEC-008` / `#108` | Spring Security form login backed by BCrypt hashes in PostgreSQL `users` table | Enforced `SR-16` ownership by `users.id` without external SSO |
-| `DEC-012` | Compensating secret-hygiene controls (`.gitignore`, `.env.example`, `ConfigurationHygieneTests`, history scan) | Replaced unavailable GitHub Free secret scanning |
+| `DEC-012` | Compensating secret-hygiene controls (`.gitignore`, `.env.example`, `ConfigurationHygieneTests`, history scan) | Replaced GitHub secret scanning (unavailable while private on GitHub Free; still disabled after the public switch, compensating controls stay in force) |
 | `DEC-013` / `DEC-014` | Manual IT priority starting at `Unset`; concrete numeric SLA and reopen thresholds | Eliminated elicitation ambiguity and enabled exact boundary tests |
 
 ---
@@ -70,7 +70,7 @@ Two genuine post-baseline requirement changes were processed, approved by the si
 ## 4. Deviations from Plan
 
 - **Compressed calendar (`DEC-001`):** Executed in ~3.5 weeks (8 Dec – 1 Jan) instead of 6 weeks, accepted by the instructor for Kanban teams.
-- **GitHub Free plan constraints (`DEC-003`, `DEC-012`):** Automated branch protection and secret scanning were unavailable on a private free repo; compensated with documented team review/CI rules, `ConfigurationHygieneTests`, and weekly compliance audits (0 unapproved merges).
+- **GitHub Free plan constraints (`DEC-003`, `DEC-012`, `DEC-016`):** Automated branch protection and secret scanning were unavailable while the repository was private on GitHub Free, and were not enabled after the repository and board were made public on 31 Dec 2026 (`DEC-016`, `#66`); compensated throughout with documented team review/CI rules, `ConfigurationHygieneTests`, history scans, and weekly compliance audits (0 unapproved merges).
 - **Change-process order on `CHG-02`:** The conflict with `NFR-03` v1.0 was flagged during PR `#146` review; `#146` merged at `18:42` on 29 Dec, and Change Request `#150` + client approval (`CF-02`) were formally logged shortly afterwards at `19:27`. Recorded openly in `CF-02` and `change-log.md`.
 - **Kanban WIP and card-discipline deviations:** Week 03 experienced one major Review WIP breach (22–23 Dec, 39 h 56 min, peak 8/2) and several cards skipped `Ready` or `In Progress`. All deviations were captured from GitHub status history and addressed in [week-03.md](process/flow-metrics/week-03.md) and `PI-01`.
 
