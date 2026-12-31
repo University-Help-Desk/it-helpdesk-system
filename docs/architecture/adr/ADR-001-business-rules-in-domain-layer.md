@@ -1,5 +1,5 @@
 # ADR-001: Business rules live in a framework-free domain layer
-Date: 2026-12-12 · Status: Proposed
+Date: 2026-12-12 · Status: Accepted (reviewed in PR #82, merged 2026-12-16; compared with the code of v1.0.1 on 2026-12-31)
 
 ## Context
 The core of the product is a set of rules: permitted status transitions and who may do them, reopen limits,

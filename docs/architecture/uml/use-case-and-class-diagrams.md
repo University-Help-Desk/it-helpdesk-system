@@ -4,7 +4,7 @@
 |---|---|
 | Work item | #16 (BL-16) |
 | Author | Rıdvan Şevki Karslı |
-| Status | Draft v0.1 – based on ELI-01 candidates C-01 … C-14 and FS-01; no requirement is approved before baseline #7 |
+| Status | v1.0 – based on ELI-01 candidates C-01 … C-14, FS-01 and the change CHG-01; compared with the code of release v1.0.1 on 2026-12-31 |
 
 ## 1. Use case diagram
 
@@ -32,6 +32,7 @@ flowchart LR
         UC12((View manager dashboard))
         UC13((Auto-close tickets))
         UC14((Flag SLA warning and overdue))
+        UC15((Escalate overdue ticket))
     end
 
     REQ --- UC1
@@ -45,6 +46,7 @@ flowchart LR
     TEC --- UC9
     TEC --- UC10
     TEC --- UC11
+    MAN --- UC7
     MAN --- UC8
     MAN --- UC10
     MAN --- UC11
@@ -52,6 +54,7 @@ flowchart LR
     MAN --- UC12
     TMR --- UC13
     TMR --- UC14
+    TMR --- UC15
 ```
 
 | Use case | Actor | Source |
@@ -64,6 +67,10 @@ flowchart LR
 | Set / change priority | IT Technician, IT Manager | C-05 |
 | View dashboard | IT Manager | C-14 |
 | Auto-close, SLA warning, overdue | Timer | C-12, C-13 |
+| Escalate overdue ticket (one level, once per ticket) | Timer | SR-14 v1.1 (CHG-01) |
+
+UC14 is a rule of the domain layer. The pages show only the number of overdue tickets on the manager dashboard, not the
+state of a single ticket ([known limitations](../../operations/known-limitations.md)).
 
 The diagram shows who has which goal; the exact permission rules are in FS-01 and the authorization requirements (#25).
 
@@ -153,7 +160,8 @@ Decisions shown in the diagram:
 
 - **Status, Priority and Role are enumerations** because the interview fixed their values (ELI-01 F-04, F-09; FS-01).
 - **Time comes from `java.time.Clock`** (ADR-002), so deadline, 3-day, 7-day and reopen-window rules can be tested with `Clock.fixed()` (ELI-01 AS-04). The application layer reads the clock once per use case and passes the time to the rules, so `Ticket` itself does not depend on `Clock`.
-- **`version`** is the counter for optimistic locking (ADR-003).
+- **`version`** is the counter for optimistic locking (ADR-003). In the code it is stored in `TicketEntity` and passed with `TicketRef`, not in the domain class `Ticket`.
+- **`SlaPolicy`** is a concept: the code has the targets per priority in `SlaRules`.
 - **Core domain only:** application classes such as `TicketService` are not drawn; they are described in the architecture description (#15).
 - **AuditEntry belongs to Ticket** (composition): every assignment and status change is stored with actor and time (ELI-01 C-11 / FS-01).
 - **`reopenCount`** lives on the ticket, because the limit of 2 is a property of one ticket.
