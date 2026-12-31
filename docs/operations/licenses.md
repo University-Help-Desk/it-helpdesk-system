@@ -23,7 +23,7 @@ The licenses are the ones that each project declares in its own metadata. "or" m
 | BSD-2-Clause | 1 |
 | **Total** | **105** |
 
-The application uses the libraries unchanged. The repository has no license file of its own: it is a private course
+The application uses the libraries unchanged. The repository has no license file of its own: it is a course
 project, so no permission for other uses is given.
 
 ## Other components

@@ -7,10 +7,10 @@ and exact source revision.
 |---|---|
 | Final release tag | [v1.0.1](https://github.com/University-Help-Desk/it-helpdesk-system/releases/tag/v1.0.1), published on 31 Dec 2026 |
 | Source revision (SHA) | [`ccb1e222e0769bd3ec380edf37b4c58dcdf1c3b7`](https://github.com/University-Help-Desk/it-helpdesk-system/commit/ccb1e222e0769bd3ec380edf37b4c58dcdf1c3b7) |
-| Downloadable archive | "Source code (zip)" and "Source code (tar.gz)" under the assets of the [release v1.0.1](https://github.com/University-Help-Desk/it-helpdesk-system/releases/tag/v1.0.1); access to the private repository is needed |
+| Downloadable archive | "Source code (zip)" and "Source code (tar.gz)" under the assets of the [release v1.0.1](https://github.com/University-Help-Desk/it-helpdesk-system/releases/tag/v1.0.1); no GitHub account is needed |
 | Repository | https://github.com/University-Help-Desk/it-helpdesk-system |
 | Board | https://github.com/orgs/University-Help-Desk/projects/1 |
-| Instructor access verified | _TBD_ |
+| Instructor access | Repository, board, Actions results and releases are public since 31 Dec 2026, so no invitation is needed. The team opened them without signing in; the instructor has not confirmed the access yet ([#66](https://github.com/University-Help-Desk/it-helpdesk-system/issues/66)) |
 
 The tag and the SHA exist only after the release. They were added on `main` afterwards, so the copy of this page inside
 the v1.0.1 archive still shows them as open.
