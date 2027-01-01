@@ -7,7 +7,7 @@
 | Author | Turhan Gündüzoğlu |
 | Version / status | 1.0 – Approved with Baseline v1.0 on 2026-12-23 ([REV-01](../reviews/REV-01.md), [REV-02](../reviews/REV-02.md), #11); the effects of `Overdue` updated by `CHG-01` (#115 / #32) |
 | Sources | ELI-01 (interview, 9 Dec 2026): Q-04, Q-05, Q-10, F-06, F-07, F-08, F-13, UQ-06; FS-01 (transition IDs T-01 … T-09) |
-| Related IDs (from #8) | CC-14; SR-05, SR-08, SR-09, SR-11, SR-13 (candidates until baseline v1.0) |
+| Related IDs (from #8) | CC-14; SR-05, SR-08, SR-09, SR-11, SR-13 (part of Baseline v1.0) |
 
 FS-01 says which transitions pause, resume or stop the SLA clock. FS-02 says how the deadlines are calculated from that and what "overdue" means. Assumptions continue the numbering of FS-01 (A-07 onwards) so that every assumption ID is unique across both specifications.
 
@@ -125,7 +125,7 @@ this specification.
 
 ## 8. Traceability
 
-| Rule | Interview finding | Candidate (ELI-01) | Planned tests |
+| Rule | Interview finding | Candidate (ELI-01) | Tests |
 |---|---|---|---|
 | Section 2, R-01 … R-03 | F-06, F-07 | C-12 | TDD-04 (#31) |
 | R-04 | F-08 | C-12 | `SlaPauseTest`, `DashboardCountsTest`, `DashboardServiceIT04Tests` (#122) |

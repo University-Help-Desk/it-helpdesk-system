@@ -28,7 +28,7 @@ Any proposed change to an **approved** requirement after Baseline v1.0 follows t
 
 > **Course evidence rule (Assignment §3 & §7):** Only **genuine** requirement changes are logged.
 > The project must demonstrate at least **2 meaningful changes**, including at least **1 change affecting an
-> already-implemented rule** (planned: priority-based escalation, `#32` / `DEC-009`). Never fabricate a change
+> already-implemented rule** (met by `CHG-01`: priority-based escalation, `#32` / `DEC-009`). Never fabricate a change
 > solely to populate this log.
 
 ## 2. Baseline History

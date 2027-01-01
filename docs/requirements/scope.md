@@ -4,7 +4,7 @@
 |---|---|
 | Work item | #6 (BL-06) · course ID CC-06 |
 | Status | Validated together with Baseline v1.0 in #11 ([REV-01](reviews/REV-01.md), 2026-12-23) |
-| Date | 2026-12-22, updated 2026-12-30 (#112) |
+| Date | 2026-12-22, updated 2026-12-30 (#112) and 2027-01-01 (O-2, O-5) |
 | Linked from | [SRS chapter 2](srs.md#2-scope-system-boundary-out-of-scope-items-and-feasibility) |
 | Sources | [proposal](proposal.md), [ELI-01](elicitation/ELI-01-interview.md), [ELI-02](elicitation/ELI-02-document-analysis.md), [requirements catalog](requirements-catalog.md), [stakeholder register](stakeholder-register.md), [decision log](../process/decision-log.md), [risk register](../process/risk-register.md), [architecture](../architecture/architecture.md), [README](../../README.md) |
 
@@ -57,7 +57,7 @@ last column shows the wording that now applies. Detailed statements are in the
 | 6 | Dashboard: open, assigned, overdue, resolved counts | Counts of open, **unassigned**, overdue and resolved (daily/weekly); the second group of analytics is `Deferred (v2)` (section 5, `SR-17`) | `UR-07`, `SR-15` |
 
 Capability 6 changes "assigned" to "unassigned" because `ELI-01 Q-12` names unassigned tickets and the
-catalog (`SR-15`) follows the interview; the README table still shows the older wording (open point O-5).
+catalog (`SR-15`) follows the interview. The README table uses this wording since 1 Jan 2027 (O-5).
 
 ## 4. Out of scope
 
@@ -106,9 +106,9 @@ the holidays (`RISK-06`), not technology.
 | ID | Open point | Where it is resolved |
 |---|---|---|
 | O-1 | Closed: the instructor accepted the compressed schedule (`DEC-001`, accepted; #1 closed). The checkpoint dates stay the team's working schedule | - |
-| O-2 | Authentication: `DEC-008` (form login, seeded synthetic accounts, PR #100) is proposed and matches `SR-16` and `ELI-01 AS-01`; this point closes when the team accepts `DEC-008` | Team (PR #100) |
+| O-2 | Closed: `DEC-008` (form login, seeded synthetic accounts, PR #100) is accepted and matches `SR-16` and `ELI-01 AS-01` | - |
 | O-3 | D-1 is settled: deferred to v2 (`UQ-05`, `REV-01-11`). D-3 stays deferred as a team proposal, because `UQ-03` was not decided in the client validation | A later version, through the [change process](change-log.md) |
 | O-4 | The sources are silent on file attachments and SLA reports; if the client wants either, it enters through the [change process](change-log.md) | Change log |
-| O-5 | The README capability table still shows the pre-interview wording ("assigned" count, "priority per an agreed rule") | README update by the owner of the README |
+| O-5 | Closed on 1 Jan 2027: the README capability table uses the wording after the interview | - |
 | O-6 | The catalog and proposal speak of a "6-week MVP": six weeks is the course maximum, and `DEC-001` (accepted) lets the team finish inside it in about 3.5 weeks (`RISK-01`). The wording can stay; no requirement changes | - |
 | O-7 | Closed: the client confirmed that the core counts (open, unassigned, overdue, resolved per day and week) are sufficient for the MVP. "Team workload" was removed from `UR-07`, and `SR-17` is `Deferred (v2)` | `REV-01-11` (#11) |
