@@ -44,7 +44,7 @@ The team designed, implemented, verified, and packaged a server-rendered web app
 |---|---|---|
 | `DEC-001` | Compressed active window `8 Dec 2026 – 1 Jan 2027` (instructor accepted for Kanban teams, 9 Dec) | Kept MVP tightly scoped (`CP1`–`CP6`) and drove early deferral of `SR-17` |
 | `DEC-003` / `DEC-016` | Kept private during development on GitHub Free with branch protection replaced by explicit team review & CI policy (confirmed by all 4 members on `#62`); repository and board made public on 31 Dec 2026 for delivery (`DEC-016`, `#66`), with branch protection left unconfigured and the team review & CI policy still in force | 100% of PRs merged after peer approval and green CI; instructor access without invitation |
-| `DEC-004` | Merge commits only (squash/rebase disabled), head branches deleted after merge | Preserved `tdd/TDD-NN-red|green|refactor` commits intact on `main` |
+| `DEC-004` | Merge commits only (squash/rebase disabled), head branches deleted after merge | Preserved `tdd/TDD-NN-red/green/refactor` commits intact on `main` |
 | `DEC-006` / `DEC-007` | Java 21, Spring Boot 4.2.0, Maven, JUnit 5, PostgreSQL 17, Thymeleaf, Docker Compose | Single build, single container image, real DB parity between CI and local Compose |
 | `DEC-008` / `#108` | Spring Security form login backed by BCrypt hashes in PostgreSQL `users` table | Enforced `SR-16` ownership by `users.id` without external SSO |
 | `DEC-012` | Compensating secret-hygiene controls (`.gitignore`, `.env.example`, `ConfigurationHygieneTests`, history scan) | Replaced GitHub secret scanning (unavailable while private on GitHub Free; still disabled after the public switch, compensating controls stay in force) |
@@ -95,7 +95,7 @@ Two genuine post-baseline requirement changes were processed, approved by the si
 - **Rollback, Release Packaging & Evidence Index:**
   - **Rollback procedure and rehearsal (`#53`, PR `#155` merged 2026-12-30, follow-up PR `#157`):** documented and rehearsed ([docs/operations/rollback.md](operations/rollback.md)).
   - **Evidence index & license inventory (`#59`, PR `#158`, merged 2026-12-30):** completed in [docs/evidence-index.md](evidence-index.md) and [docs/operations/licenses.md](operations/licenses.md).
-  - **Versioned releases (`#50`):** release workflow verified with `v1.0.0-rc.1` / `v1.0.0-rc.2`, **`v1.0.0`** tagged on 2026-12-30 (`7f84992`), and final patch release **`v1.0.1`** published on 2026-12-31 (`ccb1e22`).
+  - **Versioned releases (`#50`):** release workflow verified with `v1.0.0-rc.1` / `v1.0.0-rc.2`, **`v1.0.0`** tagged on 2026-12-30 (`7f84992`), **`v1.0.1`** published on 2026-12-31 (`ccb1e22`), and final release **`v1.0.2`** published on 2027-01-01 (`f30afa4`).
 
 ---
 
@@ -126,6 +126,6 @@ Full operational list in [docs/operations/known-limitations.md](operations/known
 
 - [x] Final report (`docs/final-report.md`) and 15-minute demo script (`docs/demo-script.md`) prepared (`#58`)
 - [x] Timed rehearsal held on 2026-12-31 (`14:00` Istanbul, `v1.0.0`, **`14 min 42 s`**, all 4 members) and recorded in `docs/demo-script.md` §4
-- [x] Final CP6 evidence (`#64`, `contributions.md`, `v1.0.1` tag `ccb1e22`, `#59` PR `#167`) merged and synced into `docs/evidence-index.md`
+- [x] Final CP6 evidence (`#64`, `contributions.md`, `week-04.md`, `risk-register.md`, final release `v1.0.2` tag `f30afa4`) merged on `main` (evidence index updated for `v1.0.2` under `#59`)
 - [ ] Instructor access to the repository and the board (`#66`)
 - [ ] Progress report PDF (`#57`, `docs/progress-report.md`) included alongside final report in the 1 Jan 2027 Teams submission
