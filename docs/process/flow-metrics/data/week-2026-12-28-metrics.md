@@ -1,6 +1,6 @@
 # Flow metrics – week 2026-12-28 to 2027-01-03
 
-Generated 31 Dec 2026 12:44 (Europe/Istanbul) by flow_report.py. Issue cards only; pull requests are not counted.
+Generated 01 Jan 2027 14:21 (Europe/Istanbul) by flow_report.py. Issue cards only; pull requests are not counted.
 Cycle time = first entry into In Progress -> last entry into Done (GitHub status history), in days.
 
 ## WIP per snapshot
@@ -14,6 +14,7 @@ Cycle time = first entry into In Progress -> last entry into Done (GitHub status
 | 2026-12-30T1746 | 0 | 1 | 2 | 3 | 67 | – |
 | 2026-12-30T2233 | 1 | 3 | 1 | 4 | 71 | – |
 | 2026-12-31T1244 | 2 | 3 | 1 | 4 | 71 | – |
+| 2027-01-01T1421 | 0 | 3 | 1 | 4 | 73 | – |
 
 ## Time over the WIP limits (status history)
 
@@ -31,7 +32,7 @@ Review over its limit: 6.5 of 168 h.
 
 ## Throughput
 
-Items that entered Done between 2026-12-28 and 2027-01-03: **15**
+Items that entered Done between 2026-12-28 and 2027-01-03: **17**
 
 ## Completed items and cycle time
 
@@ -43,17 +44,19 @@ Items that entered Done between 2026-12-28 and 2027-01-03: **15**
 | BL-40 | #41 | 29 Dec 19:11 | 29 Dec 23:57 | 0.2 | 2026-12-29 | 2026-12-29 |
 | BL-43 | #43 | 30 Dec 19:04 | 30 Dec 22:14 | 0.1 | 2026-12-30 | 2026-12-30 |
 | BL-48 | #47 | 27 Dec 23:16 | 30 Dec 19:52 | 2.9 | 2026-12-27 | 2026-12-30 |
+| BL-49 | #50 | 23 Dec 16:38 | 31 Dec 17:18 | 8.0 | 2026-12-22 | 2026-12-31 |
 | BL-52 | #52 | 30 Dec 00:06 | 30 Dec 15:28 | 0.6 | 2026-12-30 | 2026-12-30 |
 | BL-53 | #53 | 30 Dec 18:48 | 30 Dec 21:56 | 0.1 | 2026-12-30 | 2026-12-30 |
 | BL-54 | #54 | 28 Dec 19:54 | 29 Dec 23:53 | 1.2 | 2026-12-28 | 2026-12-29 |
 | BL-63 | #56 | 28 Dec 16:15 | 29 Dec 02:15 | 0.4 | 2026-12-28 | 2026-12-29 |
+| BL-60 | #64 | 28 Dec 15:16 | 31 Dec 13:03 | 2.9 | 2026-12-28 | 2026-12-31 |
 | BL-56 | #62 | 27 Dec 14:01 | 28 Dec 14:16 | 1.0 | 2026-12-27 | 2026-12-28 |
 | Follow-up #11 | #112 | 30 Dec 13:47 | 30 Dec 20:14 | 0.3 | 2026-12-30 | 2026-12-30 |
 | Flow report – week 0 | #141 | 28 Dec 14:36 | 28 Dec 17:14 | 0.1 | 2026-12-28 | 2026-12-28 |
 | Scheduled ticket aut | #144 | 29 Dec 04:48 | 29 Dec 19:30 | 0.6 | 2026-12-29 | 2026-12-29 |
 | CHG-02: Allow HTTP 4 | #150 | 29 Dec 19:31 | 30 Dec 13:52 | 0.8 | 2026-12-29 | 2026-12-30 |
 
-Measured cycle times: 15 item(s), median **0.6 d**, min 2 h 37 min 48 s, max 2.9 d, 85th percentile 1.2 d (nearest rank).
+Measured cycle times: 17 item(s), median **0.8 d**, min 2 h 37 min 48 s, max 8.0 d, 85th percentile 2.9 d (nearest rank).
 
 ## Merged pull requests: approval -> merge
 
@@ -83,15 +86,27 @@ and the green CI run of the merged commit. A commit pushed after the approval re
 | #160 | ridvanKarsli | 30 Dec 22:00 | 30 Dec 22:08 | 30 Dec 22:08 | CemAyyildiz | 30 Dec 22:03 | 30 Dec 22:14 | 0.1 | 0.1 |
 | #159 | AhmetMAkarsu | 30 Dec 21:53 | 30 Dec 22:31 | 30 Dec 22:31 | GunduzogluTurhan | 30 Dec 22:24 | 30 Dec 22:33 | 0.0 | 0.0 |
 | #162 | CemAyyildiz | 31 Dec 11:39 | 31 Dec 11:54 | 31 Dec 11:54 | ridvanKarsli | 31 Dec 11:42 | 31 Dec 11:55 | 0.0 | 0.0 |
+| #163 | ridvanKarsli | 31 Dec 12:15 | 31 Dec 12:18 | 31 Dec 12:18 | CemAyyildiz | 31 Dec 12:18 | 31 Dec 12:54 | 0.6 | 0.6 |
+| #164 | GunduzogluTurhan | 31 Dec 12:56 | 31 Dec 13:00 | 31 Dec 13:00 | AhmetMAkarsu | 31 Dec 13:00 | 31 Dec 13:03 | 0.0 | 0.0 |
+| #161 | AhmetMAkarsu | 30 Dec 22:55 | 30 Dec 23:12 | 31 Dec 13:05 | GunduzogluTurhan | 31 Dec 13:04 | 31 Dec 13:07 | 0.0 | 0.0 |
+| #166 | AhmetMAkarsu | 31 Dec 14:18 | 31 Dec 14:44 | 31 Dec 14:57 | GunduzogluTurhan | 31 Dec 14:55 | 31 Dec 14:59 | 0.0 | 0.0 |
+| #165 | CemAyyildiz | 31 Dec 13:05 | 31 Dec 15:43 | 31 Dec 15:43 | ridvanKarsli | 31 Dec 13:08 | 31 Dec 16:23 | 0.7 | 0.7 |
+| #167 | ridvanKarsli | 31 Dec 17:05 | 31 Dec 17:11 | 31 Dec 17:11 | CemAyyildiz | 31 Dec 17:08 | 31 Dec 17:16 | 0.1 | 0.1 |
+| #168 | AhmetMAkarsu | 31 Dec 17:15 | 31 Dec 17:26 | 31 Dec 17:53 | GunduzogluTurhan | 31 Dec 17:39 | 31 Dec 17:54 | 0.0 | 0.0 |
+| #169 | CemAyyildiz | 31 Dec 17:18 | 31 Dec 17:56 | 31 Dec 17:56 | ridvanKarsli | 31 Dec 17:21 | 31 Dec 18:26 | 0.5 | 0.5 |
+| #170 | ridvanKarsli | 31 Dec 17:57 | 31 Dec 18:33 | 31 Dec 18:33 | CemAyyildiz | 31 Dec 18:01 | 31 Dec 18:54 | 0.4 | 0.4 |
+| #171 | CemAyyildiz | 31 Dec 18:49 | 31 Dec 18:55 | 31 Dec 18:55 | ridvanKarsli | 31 Dec 21:15 | 31 Dec 21:15 | 2.3 | 0.0 |
+| #173 | AhmetMAkarsu | 31 Dec 19:26 | 31 Dec 21:06 | 31 Dec 21:06 | GunduzogluTurhan | 31 Dec 19:29 | 31 Dec 22:24 | 1.3 | 1.3 |
+| #172 | ridvanKarsli | 31 Dec 18:55 | 31 Dec 21:13 | 31 Dec 21:13 | CemAyyildiz | 31 Dec 22:29 | 31 Dec 22:30 | 1.3 | 0.0 |
 
-n = 21. A: median **0.1 h**, max 22.1 h. B: median **0.0 h**, max 0.8 h.
+n = 33. A: median **0.1 h**, max 22.1 h. B: median **0.0 h**, max 1.3 h.
 Merged without another member's approval: none.
 
 ## First review
 
 PR opened -> first submitted review, for PRs opened and merged in this week.
 
-n = 19, median **0.5 h**, max 7.9 h. More than 24 h: none.
+n = 31, median **0.4 h**, max 7.9 h. More than 24 h: none.
 Merged this week but opened earlier: #138 (27 Dec 21:23), #139 (27 Dec 22:26).
 Most PRs of AhmetMAkarsu waiting for a first review at the same time: 1.
 Most PRs of CemAyyildiz waiting for a first review at the same time: 1.
@@ -102,10 +117,10 @@ Most PRs of ridvanKarsli waiting for a first review at the same time: 2.
 
 | Item | Issue | Column | Start | Age (d) |
 |---|---|---|---|---|
-| BL-49 | #50 | In Progress | 23 Dec 16:38 | 7.8 |
-| BL-60 | #64 | In Progress | 28 Dec 15:16 | 2.9 |
-| BL-65 | #58 | Review | 30 Dec 19:55 | 0.7 |
-| BL-66 | #59 | In Progress | 30 Dec 21:12 | 0.6 |
+| BL-65 | #58 | In Progress | 30 Dec 19:55 | 1.8 |
+| BL-66 | #59 | In Progress | 30 Dec 21:12 | 1.7 |
+| BL-67 | #60 | In Progress | 31 Dec 13:05 | 1.1 |
+| BL-68 | #66 | Review | 31 Dec 18:49 | 0.8 (skipped In Progress, age from Review) |
 
 ## Data quality
 

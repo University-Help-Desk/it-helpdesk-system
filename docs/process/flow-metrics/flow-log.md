@@ -1070,3 +1070,75 @@ The intervals below use the timestamps shown to the nearest minute.
 | #158 | 21:12 | Cem approved at 21:43. | 31 min | 21:50 | 7 min |
 | #159 | 21:53 | I approved at 22:31. | 38 min | 22:33 | 2 min |
 | #160 | 22:00 | Cem approved at 22:08. | 8 min | 22:14 | 6 min |
+
+## Thursday, 31 December 2026
+
+### 11:40–16:23 – PI-02 finished, rehearsal recorded and last documents
+
+| Time | Card move | In Progress (limit 3) | Review (limit 2) |
+|------|-----------|----------------------:|-----------------:|
+| 11:40:50 | #58 moved to Review. PR #161 had been open since 30 December, 22:55. | 3 | 1 |
+| 11:40:51 | #60 moved to Review with PR #162. It skipped In Progress. | 3 | 2 |
+| 11:55 | #60 moved to Ready after PR #162 merged. | 3 | 1 |
+| 12:56 | #64 moved to Review with PR #164. | 2 | 2 |
+| 13:03 | #64 moved to Done when PR #164 merged. | 2 | 1 |
+| 13:05:33 | #60 moved to In Progress. | 3 | 1 |
+| 13:05:40 | #60 moved to Review with PR #165. | 2 | 2 |
+| 13:08 | #58 returned to In Progress after PR #161 merged at 13:07. | 3 | 1 |
+| 14:20 | #58 moved to Review for PR #166, which opened at 14:18. | 2 | 2 |
+| 15:00 | #58 returned to In Progress after PR #166 merged at 14:59. | 3 | 1 |
+| 16:23 | #60 moved to Ready after PR #165 merged. | 3 | 0 |
+
+The day started with In Progress at 4/3. This breach had begun on 30 December at 22:35 and ended at 11:40, when #58 moved to Review.
+
+### 17:16–22:26 – Release v1.0.1 and the public repository
+
+| Time | Card move | In Progress (limit 3) | Review (limit 2) |
+|------|-----------|----------------------:|-----------------:|
+| 17:16 | #58 moved to Review with PR #168. | 2 | 1 |
+| 17:18:14 | #50 moved to Done after the release of v1.0.1. | 1 | 1 |
+| 17:18:40 | #60 moved to In Progress. | 2 | 1 |
+| 17:18:46 | #60 moved to Review with PR #169. | 1 | 2 |
+| 17:55 | #58 returned to In Progress after PR #168 merged at 17:54. | 2 | 1 |
+| 18:49 | #66 moved from Ready to Review with PR #171. It skipped In Progress. | 2 | 2 |
+| 21:16 | #60 returned to In Progress. PR #169 had merged at 18:26. | 3 | 1 |
+| 22:23 | #58 moved to Review for PR #173, which had opened at 19:26. | 2 | 2 |
+| 22:26 | #58 returned to In Progress after PR #173 merged at 22:24. | 3 | 1 |
+
+No column was over its limit after 11:40. The board was not always up to date in the evening, however. PR #172 for #59 and PR #173 for #58 waited for a review while their cards were still in In Progress, and #60 stayed in Review for almost three hours after its PR had merged. Between 19:26 and 21:15, three pull requests were open (#171, #172 and #173).
+
+### Board snapshot
+
+| Time | Backlog | Ready | In Progress (limit 3) | Review (limit 2) | Done |
+|------|--------:|------:|----------------------:|-----------------:|-----:|
+| 12:44 | 1 | 2 | 3 | 1 | 71 |
+
+I did not take a snapshot in the evening. The card moves above come from the status history of GitHub.
+
+### Review and merge times
+
+| PR | Review requested | Review outcome | Time to approval | Merged | Approval to merge |
+|----|-----------------:|----------------|-----------------:|-------:|------------------:|
+| #161 | 30 Dec 22:55 | I requested changes at 30 Dec 23:12 and approved at 13:05. | 14 h 10 min | 13:07 | 2 min |
+| #162 | 11:39 | Rıdvan approved at 11:54. | 15 min | 11:55 | 1 min |
+| #163 | 12:15 | Cem approved at 12:18. | 3 min | 12:54 | 36 min |
+| #164 | 12:56 | Ahmet approved at 13:00. | 4 min | 13:03 | 3 min |
+| #165 | 13:05 | Rıdvan approved at 15:43. | 2 h 38 min | 16:23 | 40 min |
+| #166 | 14:18 | I requested changes at 14:44 and approved at 14:57. | 39 min | 14:59 | 2 min |
+| #167 | 17:05 | Cem approved at 17:11. | 6 min | 17:16 | 5 min |
+| #168 | 17:15 | I requested changes at 17:26 and approved at 17:53. | 38 min | 17:54 | 1 min |
+| #169 | 17:18 | Rıdvan approved at 17:56. | 38 min | 18:26 | 30 min |
+| #170 | 17:57 | Cem approved at 18:33. | 36 min | 18:54 | 21 min |
+| #171 | 18:49 | Rıdvan approved at 18:55. | 6 min | 21:15 | 2 h 20 min |
+| #172 | 18:55 | Cem approved at 21:13. | 2 h 18 min | 22:30 | 1 h 17 min |
+| #173 | 19:26 | I approved at 21:06. | 1 h 40 min | 22:24 | 1 h 18 min |
+
+## Friday, 1 January 2027
+
+No card moved between 31 December, 22:26, and the last snapshot.
+
+| Time | Backlog | Ready | In Progress (limit 3) | Review (limit 2) | Done |
+|------|--------:|------:|----------------------:|-----------------:|-----:|
+| 14:21 | 0 | 0 | 3 | 1 | 73 |
+
+Still open at 14:21 were #58 (final report), #59 (evidence index) and #60 (AI assistance log) in In Progress, and #66 (instructor access) in Review. This log ends here. The final release and the submission follow later on this day.
