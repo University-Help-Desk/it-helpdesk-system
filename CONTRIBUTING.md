@@ -78,8 +78,8 @@ TDD-03 REFACTOR SR-05 (#27): extract transition table
 - Emergency exception (e.g. `main` broken): merge may happen with a recorded reason in the PR;
   a retro-review must follow within 24 hours.
 
-> Branch protection is not available for private repositories on the GitHub Free plan.
-> These review and CI rules are therefore an explicit team policy (decision DEC-003) rather than
+> Branch protection was not available while the repository was private on the GitHub Free plan. The repository
+> is public since 31 December 2026 (DEC-016), and branch protection is not switched on. These review and CI rules are therefore an explicit team policy (decision DEC-003) rather than
 > a technical setting. Every member is responsible for following them.
 
 ## 7. Data, secrets and configuration

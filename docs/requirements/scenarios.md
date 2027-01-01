@@ -6,7 +6,7 @@
 | Author | Ahmet Murat Akarsu |
 | Date | 2026-12-16 |
 | Sources | [ELI-01](elicitation/ELI-01-interview.md) (#4), [Requirements Catalog](requirements-catalog.md) (#7), [FS-01](specifications/FS-01-ticket-transition.md) (#8), [FS-02](specifications/FS-02-deadline-overdue.md) (#8) |
-| Status | Draft – becomes baseline scenarios alongside #7 and #11 |
+| Status | Baseline scenarios – validated in [REV-01](reviews/REV-01.md) and [REV-02](reviews/REV-02.md) |
 
 Each scenario defines concrete initial conditions, numbered normal flow, exceptions, concurrent activities
 (where relevant), final state, covered requirement IDs, and the linked acceptance test (`AT-01`..`AT-03`, #39).

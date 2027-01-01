@@ -8,7 +8,7 @@ IT staff classify and assign it, move it through a controlled lifecycle and moni
 workload on a basic dashboard. The aim is one reliable end-to-end workflow built with a
 disciplined, evidence-based process (Kanban, TDD, CI, peer review), not a full ITSM platform.
 
-**Planned MVP capabilities**
+**MVP capabilities**
 
 | Capability | Summary |
 |---|---|
@@ -25,7 +25,8 @@ identity providers, multi-tenancy, asset management, paid cloud infrastructure.
 ## Status
 
 The main workflow works in the browser: submit a ticket, assign it, work on it, resolve, confirm, reopen or cancel it,
-with a history of every action and a dashboard for the manager. Known gaps are in the open issues.
+with a history of every action and a dashboard for the manager. Known gaps are in the
+[known limitations](docs/operations/known-limitations.md).
 Track progress on the [project board](https://github.com/orgs/University-Help-Desk/projects/1).
 
 ## Technology stack

@@ -6,7 +6,7 @@
 | Course / Project | Software Engineering Semester Project · Topic 4 |
 | Active Window | 8 Dec 2026 – 1 Jan 2027 (compressed schedule, CP1–CP6; `DEC-001`) |
 | Date | 2026-12-12 |
-| Status | Draft – ready for team review and instructor submission |
+| Status | Final – reviewed in PR #78; part of the submission on 1 Jan 2027 |
 
 ## 1. Team Members and Method
 
