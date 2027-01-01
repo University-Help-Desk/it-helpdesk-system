@@ -44,7 +44,7 @@ The team designed, implemented, verified, and packaged a server-rendered web app
 |---|---|---|
 | `DEC-001` | Compressed active window `8 Dec 2026 – 1 Jan 2027` (instructor accepted for Kanban teams, 9 Dec) | Kept MVP tightly scoped (`CP1`–`CP6`) and drove early deferral of `SR-17` |
 | `DEC-003` / `DEC-016` | Kept private during development on GitHub Free with branch protection replaced by explicit team review & CI policy (confirmed by all 4 members on `#62`); repository and board made public on 31 Dec 2026 for delivery (`DEC-016`, `#66`), with branch protection left unconfigured and the team review & CI policy still in force | 100% of PRs merged after peer approval and green CI; instructor access without invitation |
-| `DEC-004` | Merge commits only (squash/rebase disabled), head branches deleted after merge | Preserved `tdd/TDD-NN-red|green|refactor` commits intact on `main` |
+| `DEC-004` | Merge commits only (squash/rebase disabled), head branches deleted after merge | Preserved `tdd/TDD-NN-red/green/refactor` commits intact on `main` |
 | `DEC-006` / `DEC-007` | Java 21, Spring Boot 4.2.0, Maven, JUnit 5, PostgreSQL 17, Thymeleaf, Docker Compose | Single build, single container image, real DB parity between CI and local Compose |
 | `DEC-008` / `#108` | Spring Security form login backed by BCrypt hashes in PostgreSQL `users` table | Enforced `SR-16` ownership by `users.id` without external SSO |
 | `DEC-012` | Compensating secret-hygiene controls (`.gitignore`, `.env.example`, `ConfigurationHygieneTests`, history scan) | Replaced GitHub secret scanning (unavailable while private on GitHub Free; still disabled after the public switch, compensating controls stay in force) |
