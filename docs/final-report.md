@@ -36,7 +36,7 @@ The team designed, implemented, verified, and packaged a server-rendered web app
 
 ### Architecture Decisions (`docs/architecture/adr/`)
 - **[ADR-001](architecture/adr/ADR-001-business-rules-in-domain-layer.md) (Framework-free domain layer):** All ticket lifecycle, assignment, priority, reopen, SLA, and escalation rules live in plain Java classes under `edu.university.helpdesk.domain` with zero Spring/JPA annotations, keeping unit tests fast (< 1 s) and decoupled from persistence/web glue.
-- **[ADR-002](architecture/adr/ADR-002-injectable-clock.md) (Injectable `java.time.Clock`):** All time-dependent rules receive `Instant`/`Clock` instead of calling `Instant.now()`, enabling deterministic millisecond-accurate boundary tests (`11:00:00` vs. `11:00:01`, day 7 `23:59` vs. day 8 `00:00`, holiday rollovers).
+- **[ADR-002](architecture/adr/ADR-002-injectable-clock.md) (Injectable `java.time.Clock`):** All time-dependent rules receive `Instant`/`Clock` instead of calling `Instant.now()`, enabling deterministic boundary tests to the second (`11:00:00` vs. `11:00:01`, day 7 `23:59` vs. day 8 `00:00`, holiday rollovers).
 - **[ADR-003](architecture/adr/ADR-003-optimistic-locking.md) (Optimistic locking with `@Version`):** Concurrent transitions on the same ticket are rejected with `E-01` instead of silently overwriting state; verified under real two-thread PostgreSQL contention in `AT-03`.
 
 ### Key Project & Process Decisions ([decision-log.md](process/decision-log.md))
@@ -84,7 +84,7 @@ Two genuine post-baseline requirement changes were processed, approved by the si
   - **Failsafe (PostgreSQL 17 Testcontainers integration & acceptance tests, `#38`):** repository/audit/Flyway persistence, security (`AuthorizationIT03Tests`), dashboard (`DashboardServiceIT04Tests`), web controllers (`TicketCreationIntegrationTests`, `RequesterPagesIntegrationTests`, `StaffQueueAndDashboardIntegrationTests`, `TicketDetailIntegrationTests`), scheduled automation (`TicketAutomationIntegrationTests`), and end-to-end acceptance scenarios (`AcceptanceScenariosIntegrationTests` `AT-01`..`AT-03`, `#39`).
   - **Coverage:** JaCoCo enforces `≥ 80%` line coverage on `edu.university.helpdesk.domain` and `application` in every CI run; CI pipeline v2 (`#45`) uploads JUnit XML and JaCoCo HTML reports even when tests fail.
 - **Controlled Fault Injection ([fault-injection.md](testing/fault-injection.md), `#41`):** Mutating `at.isAfter(deadline)` to `!at.isBefore(deadline)` in `SlaRules.state` on an isolated clone caused **17 of 366** domain tests to fail immediately, confirming boundary test effectiveness.
-- **Defect Learning ([defect-log.md](process/defect-log.md), `#63`):** Four genuine major defects (`DEF-01` Spring wiring bean scope, `DEF-02` `requesterId` parameter spoofing, `DEF-03` duplicate `users` row race, `DEF-04` inactive manager assignment) were all caught **before merge** by CI or code review, fixed with regression tests, and drove `PI-02`.
+- **Defect Learning ([defect-log.md](process/defect-log.md), `#63`):** Four genuine major defects (`DEF-01` Spring wiring bean scope, `DEF-02` `requesterId` parameter spoofing, `DEF-03` duplicate `users` row race, `DEF-04` inactive manager assignment) were all caught **before merge** by CI or code review, and fixed with regression tests; `DEF-01` led to `PI-02`.
 - **Independent Clean-Clone Setup ([independent-setup-log.md](operations/independent-setup-log.md), `#52`):** Executed by Ahmet (non-author of `setup-guide.md`) on Microsoft Windows 11 Pro (`10.0.26300`) with Docker Desktop `4.103.0` + Git Bash: clone → `.env` → `docker compose up --build -d --wait` → `scripts/smoke-test.sh` → `scripts/reset-demo-data.sh` completed in **2 min 11 s (`130.7 s`)**; three real Windows Docker/WSL setup issues and Compose automation override steps were added back into `setup-guide.md` and `user-guide.md`.
 - **Non-Functional Requirement Checks (`#43`, PR `#156`, `docs/testing/nfr-checks.md`, 2026-12-30 on `main` `16e40f4`, Apple M4, Docker Compose):**
   - **`NFR-01` (Performance):** **Met** — 95% of requests within **196 ms** (threshold: 500 ms) with 20 concurrent virtual users, 1,000 synthetic tickets, 0 errors.
@@ -103,7 +103,7 @@ Two genuine post-baseline requirement changes were processed, approved by the si
 
 Full operational list in [docs/operations/known-limitations.md](operations/known-limitations.md):
 1. `campusWideOutage` flag exists in domain/service layers (`SR-13`) but is not yet exposed on a web form.
-2. Individual ticket pages do not yet display live deadline/warning/overdue badges (overdue count is shown on `/manager/dashboard`).
+2. Individual ticket pages do not yet display live deadline/warning/overdue badges (overdue count is shown on `/manager/dashboard`); `UR-06` is therefore met only in part.
 3. Synthetic demo accounts share a published local-only password; no self-registration or password reset; Docker Compose serves plain HTTP (demo/local use only).
 4. Static holiday list covers 2027 whole days only (`helpdesk.public-holidays`).
 5. Rolling back the application container image does not automatically roll back Flyway database schema migrations.
@@ -113,8 +113,8 @@ Full operational list in [docs/operations/known-limitations.md](operations/known
 ## 7. Process Learning and Continuous Improvement ([process-improvements.md](process/process-improvements.md))
 
 - **`PI-01` (Review bottleneck → Kanban policy v1.1, PR `#90`):**
-  - *Before (Week 01–02):* Review exceeded WIP limit 2 in 7/8 snapshots (83% of time before v1.1), approval→merge waited up to 41 h (`#71`), and only 29% of completed items had measurable cycle time.
-  - *After (Week 03):* 100% of 39 merged PRs met the 24 h merge SLA (max 16.6 h), measurable cycle time rose to **86%** (32/37), and 0 items were pulled from Ready while Review was over its limit. Status-history tracking also exposed a 39 h 56 min batch breach that periodic snapshots missed — teaching the team to measure flow from status history rather than sparse snapshots. Review was still over its limit for 25% of week 03 (41.8 of 168 h) and for 8% of week 04 until 31 Dec (6.5 of 84.7 h).
+  - *Before:* Review exceeded WIP limit 2 in 7/8 snapshots of week 01 and for 83% of week 02 before v1.1; in week 01, approval→merge waited up to 41 h (`#71`), and only 29% of completed items had measurable cycle time.
+  - *After (Week 03):* 100% of 39 merged PRs met the 24 h merge SLA (max 16.6 h), measurable cycle time rose to **86%** (32/37), and 0 items were pulled from Ready while Review was over its limit. Status-history tracking also exposed a 39 h 56 min batch breach that periodic snapshots missed — teaching the team to measure flow from status history rather than sparse snapshots. Review was still over its limit for 25% of week 03 (41.8 of 168 h) and for 6% of week 04 (6.5 of 110.4 h, until 1 Jan, 14:21; [week-04.md](process/flow-metrics/week-04.md)).
 - **`PI-02` (CI catching integration failures after PR open → pre-PR `./mvnw verify` rule):**
   - *Trigger:* `DEF-01` (PR `#107` CI failure after running only unit tests locally).
   - *Action:* Step 1 (`PR #116`) required full `./mvnw verify` for Spring wiring changes (3/7 PRs documented it); Step 2 (`PR #143`) expanded the rule to every code PR with a PR template verification line (`#64`).
@@ -127,5 +127,5 @@ Full operational list in [docs/operations/known-limitations.md](operations/known
 - [x] Final report (`docs/final-report.md`) and 15-minute demo script (`docs/demo-script.md`) prepared (`#58`)
 - [x] Timed rehearsal held on 2026-12-31 (`14:00` Istanbul, `v1.0.0`, **`14 min 42 s`**, all 4 members) and recorded in `docs/demo-script.md` §4
 - [x] Final CP6 evidence (`#64`, `contributions.md`, `week-04.md`, `risk-register.md`, final release `v1.0.2` tag `f30afa4`) merged on `main` (evidence index updated for `v1.0.2` under `#59`)
-- [ ] Instructor access to the repository and the board (`#66`)
+- [x] Public read access to the repository and the board (`#66`, `DEC-016`); the instructor has not confirmed it yet
 - [ ] Progress report PDF (`#57`, `docs/progress-report.md`) included alongside final report in the 1 Jan 2027 Teams submission

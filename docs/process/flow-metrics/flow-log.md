@@ -222,7 +222,7 @@ We had agreed to merge #74 first because section 8 of #70 refers to ELI-01 IDs i
 
 | Time | Backlog | Ready | In Progress (limit 3) | Review (limit 2) | Done |
 |------|--------:|------:|----------------------:|-----------------:|-----:|
-| 13:34 | 43 | 13 | 1 | 3 | 7 |
+| 13:34 | 42 | 13 | 1 | 3 | 7 |
 
 The snapshot counts issue cards only. Rıdvan opened PRs #76 and #77 at 12:40 and 12:43, respectively. Ahmet opened #78 at 13:30. At 13:34, Review was one card over its limit. Source: `board-2026-12-12T1334.json`.
 
@@ -1111,7 +1111,7 @@ No column was over its limit after 11:40. The board was not always up to date in
 
 | Time | Backlog | Ready | In Progress (limit 3) | Review (limit 2) | Done |
 |------|--------:|------:|----------------------:|-----------------:|-----:|
-| 12:44 | 1 | 2 | 3 | 1 | 71 |
+| 12:44 | 0 | 2 | 3 | 1 | 71 |
 
 I did not take a snapshot in the evening. The card moves above come from the status history of GitHub.
 

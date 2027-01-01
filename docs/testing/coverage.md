@@ -10,7 +10,7 @@ JaCoCo measures line coverage of the business-logic scope only:
 | In scope | Reason |
 |---|---|
 | `edu.university.helpdesk.domain` | Ticket model, lifecycle and transition rules: the core logic the requirements describe. |
-| `edu.university.helpdesk.application` | Use-case services (added with the first service; the package is empty today). |
+| `edu.university.helpdesk.application` | Use-case services: create and change tickets, queues, dashboard, scheduled automation. |
 
 Excluded on purpose (the exclusion is the `includes` list in `pom.xml`; everything outside the two packages above is left out):
 
@@ -31,7 +31,9 @@ same PR.
 `./mvnw verify` runs `jacoco:prepare-agent`, writes the HTML and XML report, and `jacoco:check` fails the build when
 line coverage on the scope drops below 80 %.
 
-Measured on `main` (including the PostgreSQL/JPA/Flyway work of #96) plus this change (9 classes in scope):
+**Final figure (30 Dec 2026, `main` at `16e40f4`):** 752 of 756 lines, 99.5 % ([NFR-05](nfr-checks.md)).
+
+First measurement, when the rule was added on 22 Dec 2026 (#98; 9 classes in scope):
 
 | Counter | Covered / total | Ratio |
 |---|---|---|

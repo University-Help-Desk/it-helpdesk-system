@@ -1,7 +1,6 @@
 # Evidence Index
 
-Single entry point for course assessment. Filled in progressively; final version states the release tag
-and exact source revision.
+Single entry point for course assessment, with the final release tag and the exact source revision.
 
 | Item | Value |
 |---|---|
@@ -13,7 +12,8 @@ and exact source revision.
 | Instructor access | Repository, board, Actions results and releases are public since 31 Dec 2026, so no invitation is needed. The team opened them without signing in; the instructor has not confirmed the access yet ([#66](https://github.com/University-Help-Desk/it-helpdesk-system/issues/66)) |
 
 The tag and the SHA exist only after the release. They were added on `main` afterwards, so the copy of this page inside
-the v1.0.2 archive still names the previous release v1.0.1.
+the v1.0.2 archive still names the previous release v1.0.1. Some documents were corrected on `main` after v1.0.2; the
+application code did not change.
 
 | Evidence | Location |
 |---|---|

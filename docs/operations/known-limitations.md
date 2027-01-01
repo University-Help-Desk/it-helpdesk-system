@@ -1,9 +1,9 @@
-State of 30 Dec 2026. These gaps apply to the current release.
+State of 1 Jan 2027. These gaps apply to the final release v1.0.2.
 
 **Functions**
 
 - No page sets or shows the campus-wide outage flag of a ticket. The rule exists in the domain and service layers only, so the 24/7 deadline of a Critical campus-wide outage (SR-13) cannot be used in the application.
-- No page shows the deadline, warning or overdue state of a single ticket. Staff see only the number of overdue tickets on the manager dashboard.
+- No page shows the deadline, warning or overdue state of a single ticket. Managers see only the number of overdue tickets on the dashboard. UR-06 (in-app warning for technicians and managers) is therefore met only in part.
 - The dashboard has no workload per technician, average resolution time or top categories (SR-17, deferred to v2).
 - A technician can claim any unassigned ticket; specialization is not checked.
 - There are no e-mail or other notifications.

@@ -80,8 +80,8 @@ over 3 minutes and did not do the last step, and there are only two evaluators.
 - **Ahmet** first signed in as `tech1` at 20:32:34 and created a ticket there by mistake, then started again as
   `requester1`. From that first sign-in to the closed ticket it took 3 min 20 s.
 - **Turhan** needed the longest time, 1 min 52 s, between the submission and the first action as `manager1`. He also set
-  the priority, which was not part of the task. His comment in #43 says 0 wrong inputs; he later corrected it to 1 in the
-  team chat.
+  the priority, which was not part of the task. His first comment in #43 says 0 wrong inputs; a later comment there
+  corrects it to 1.
 
 **Limits:** both are team members who know the application, not external persons. Nobody moderated the walkthrough, and
 the two times were not measured in the same way.

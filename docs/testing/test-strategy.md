@@ -25,7 +25,7 @@ existed earlier.
 |---|---|---|---|---|
 | **Unit** | One rule of the `domain` package, or the logic of one service in `application` | JUnit 5 without Spring; services get mocked repositories (Mockito) | TDD-xx for a documented cycle, otherwise none | `SlaStateTest`, `TransitionTableTest`, `TicketServiceTest` |
 | **Integration** | The parts together: Spring, Flyway, PostgreSQL 17, security and web pages | `@SpringBootTest` with Testcontainers, `MockMvc` for web requests | IT-01 to IT-04 for the four named scenarios, otherwise none | see section 3 |
-| **Acceptance** | A complete workflow from [SC-01 to SC-03](../requirements/scenarios.md) | Work in progress in #39 | AT-01 to AT-03 | – |
+| **Acceptance** | A complete workflow from [SC-01 to SC-03](../requirements/scenarios.md) | `@SpringBootTest` with Testcontainers and a controlled clock (#39) | AT-01 to AT-03 | `AcceptanceScenariosIntegrationTests` |
 
 Most tests are unit tests, because the business rules are plain Java without a framework (ADR-001). We use real
 PostgreSQL instead of an in-memory database, because constraints and migrations are part of what is tested.
