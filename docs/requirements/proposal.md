@@ -107,6 +107,6 @@ Confirmed in [docs/process/decision-log.md](../process/decision-log.md) (`DEC-00
 
 ## 14. Feedback and Independent Review Plan
 
-- **Simulated client (`STK-03`, Efe):** Initial 36-minute interview completed on 9 Dec 2026 ([ELI-01](elicitation/ELI-01-interview.md)); requirements validation review (`REV-01`, #11) planned by 13 Dec to resolve `UQ-01`–`UQ-07`; short checkpoint demo feedback at CP3, CP5, and CP6.
-- **Independent reviewer (`STK-06`, Ömer – external peer, not the client):** Independent review of the requirements catalog, `FS-01`/`FS-02`, and `DT-01` (`REV-02`, #11, target 13 Dec) checking validity, consistency, completeness, realism, verifiability, comprehensibility, and traceability.
-- **Instructor governance (`STK-05`):** This proposal is submitted to the course instructor via Microsoft Teams / repository link upon merge; submission date and instructor feedback/approval will be recorded as a `DEC` entry in [docs/process/decision-log.md](../process/decision-log.md).
+- **Simulated client (`STK-03`, Efe):** Initial 36-minute interview completed on 9 Dec 2026 ([ELI-01](elicitation/ELI-01-interview.md)); requirements validation review (`REV-01`, #11) planned by 13 Dec and held on 23 Dec 2026 to resolve `UQ-01`–`UQ-07`; short checkpoint demo feedback at CP3, CP5, and CP6.
+- **Independent reviewer (`STK-06`, Ömer – external peer, not the client):** Independent review of the requirements catalog, `FS-01`/`FS-02`, and `DT-01` (`REV-02`, #11, target 13 Dec, held on 23 Dec 2026) checking validity, consistency, completeness, realism, verifiability, comprehensibility, and traceability.
+- **Instructor governance (`STK-05`):** This proposal is part of the submission via Microsoft Teams on 1 Jan 2027. The [decision log](../process/decision-log.md) has no earlier feedback of the instructor on this proposal; it records only the accepted schedule (`DEC-001`).

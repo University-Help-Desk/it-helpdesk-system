@@ -1,6 +1,7 @@
 # Flow Metrics
 
-One file per week: `week-NN.md`, generated from the board's Started/Completed fields.
+One file per week: `week-NN.md`. Weeks 01 and 02 use the board's Started/Completed fields; since week 03 the finished
+items and the cycle times come from the status history of GitHub.
 Only issues are board cards; pull requests are not added, so throughput counts each item once.
 
 Template:

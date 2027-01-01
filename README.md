@@ -12,12 +12,12 @@ disciplined, evidence-based process (Kanban, TDD, CI, peer review), not a full I
 
 | Capability | Summary |
 |---|---|
-| Ticket creation | Submit title, description and category; priority per an agreed rule |
-| Classification | Category and priority rules |
+| Ticket creation | Submit title, description, category, request type and location |
+| Classification | Priority is set by IT staff and starts as `Unset` |
 | Assignment | Assign only to eligible IT technicians |
 | Status lifecycle | Permitted transitions, resolution criteria, reopening limit |
-| Deadlines | Response deadline and overdue detection (escalation via approved change) |
-| Dashboard | Counts of open, assigned, overdue and resolved tickets |
+| Deadlines | Response and resolution deadlines, overdue detection, automatic escalation (approved change CHG-01) |
+| Dashboard | Counts of open, unassigned, overdue and resolved tickets |
 
 Out of scope: automatic diagnosis, real e-mail/notifications, AI classification, enterprise
 identity providers, multi-tenancy, asset management, paid cloud infrastructure.

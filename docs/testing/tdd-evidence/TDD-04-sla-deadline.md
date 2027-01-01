@@ -65,4 +65,5 @@ Times in the output are UTC (Istanbul time minus 3 hours).
   behaviour that was correct before.
 - TDD-04d also corrected a defect found while writing the tests: after a reopen, `Ticket.escalateIfOverdue` still used the
   time of the previous resolution, so a reopened ticket never counted as late (`reopenedTicketIsEscalatedAfterItsNewDeadline`).
-- Not implemented: the automatic closing after 3 business days without a reply (SR-08, FS-01 T-05).
+- Not part of these cycles: the automatic closing after 3 business days without a reply (SR-08, FS-01 T-05). It was
+  implemented later in #144 (PR #148).

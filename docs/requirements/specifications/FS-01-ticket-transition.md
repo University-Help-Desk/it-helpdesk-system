@@ -68,7 +68,7 @@ Every other combination of (current status, target status) is **invalid**.
 | Technician B resolves a ticket assigned to A | Rejected, E-02 |
 | Requester cancels a `Resolved` ticket | Rejected, E-01 |
 | Auto-close exactly at 3 business days without reply | Closed *(A-01)* |
-| Same transition requested twice concurrently | First succeeds; second rejected (stale version), E-01 – a version column on the ticket table is planned in #20 |
+| Same transition requested twice concurrently | First succeeds; second rejected (stale version), E-01 – version column on the ticket table ([ADR-003](../../architecture/adr/ADR-003-optimistic-locking.md), #20) |
 | Reopen a ticket that T-05 closed automatically, within 7 days | Allowed *(A-06, confirmed in `REV-01-03`)* |
 
 All time-based cases use an injectable clock; no test waits in real time.
@@ -86,12 +86,12 @@ All time-based cases use an injectable clock; no test waits in real time.
 
 ## 6. Traceability
 
-| Rule | Interview finding | Candidate (ELI-01) | Planned tests |
+| Rule | Interview finding | Candidate (ELI-01) | Tests |
 |---|---|---|---|
-| T-01, T-02 | F-12 | C-06 | TDD-02 (ticket assignment) |
-| T-03, T-04, T-05 | F-08 | C-07, C-12 | to be planned |
-| T-06 | F-14 | C-08 | to be planned |
-| T-07 | F-09 | C-09 | to be planned |
-| T-08 | F-10 | C-10 | TDD-05 |
-| T-09 | F-11 | C-11 | to be planned |
-| Invalid transitions | F-09, F-10, F-11 | C-07 | TDD-03 |
+| T-01, T-02 | F-12 | C-06 | TDD-02, `TicketAssignmentTest` (T-01); `TransitionTableTest` (T-02) |
+| T-03, T-04, T-05 | F-08 | C-07, C-12 | `TransitionTableTest`; `SlaPauseTest` (pause); `TicketAutoCloseTest` (T-05) |
+| T-06 | F-14 | C-08 | `TicketResolutionTest` |
+| T-07 | F-09 | C-09 | `TicketResolutionTest`, `TicketAutomationIntegrationTests` |
+| T-08 | F-10 | C-10 | TDD-05, `TicketReopenTest` |
+| T-09 | F-11 | C-11 | `TicketResolutionTest` |
+| Invalid transitions | F-09, F-10, F-11 | C-07 | TDD-03, `TicketLifecycleTest`, `TransitionTableTest` |

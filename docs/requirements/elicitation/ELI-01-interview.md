@@ -8,7 +8,7 @@
 | Date | 2026-12-09 |
 | Duration | 36 minutes |
 | Participants | Efe (Simulated – role-played University IT Manager, external to team); Ahmet Murat Akarsu (interviewer); Rıdvan Şevki Karslı (note-taker) |
-| Status | Draft – findings are inputs, not approved requirements |
+| Status | Completed – the findings are inputs; the approved requirements are in the [catalog](../requirements-catalog.md) |
 
 ## 1. Purpose and Preparation
 

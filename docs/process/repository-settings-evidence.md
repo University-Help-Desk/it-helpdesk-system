@@ -4,7 +4,8 @@ Evidence for BL-62 (#65, CC-25, CC-26): repository access, merge settings and th
 limitation. All values below were read from the GitHub API with read-only `gh api` GET calls
 (no setting was changed while collecting them).
 
-- Captured: **2026-12-22 12:01 UTC**
+- Captured: **2026-12-22 12:01 UTC**, before the repository became public on 31 Dec 2026 (DEC-016). `private: true` and the
+  HTTP 403 answers below show the state of that day.
 - Repository: `University-Help-Desk/it-helpdesk-system`
 - Captured by: Cem Ayyıldız (repository admin), authenticated `gh` session with `admin:org`/`repo` scope
 

@@ -131,7 +131,7 @@ The list covers the other 36 open issues; #57 is this report.
 
 If time runs out, we propose to defer the load check of `NFR-01` first, because it is rated `Should`. Any other cut needs a team decision and, for approved requirements, the [change process](requirements/change-log.md).
 
-**Process improvement.** PI-01 (policy v1.1, in effect since 19 Dec 12:20) stops new work while Review is over its limit. There is no final result yet ([week 02, section 6](process/flow-metrics/week-02.md)). One observation for week 03: Review was over its limit for 39 h 57 min, from 22 Dec 00:41 to 23 Dec 16:38. The week 03 report will evaluate it. PI-02 is not defined (#64).
+**Process improvement.** PI-01 (policy v1.1, in effect since 19 Dec 12:20) stops new work while Review is over its limit. There is no final result yet ([week 02, section 6](process/flow-metrics/week-02.md)). One observation for week 03: Review was over its limit for 39 h 56 min, from 22 Dec 00:41 to 23 Dec 16:38. The week 03 report will evaluate it. PI-02 is not defined (#64).
 
 ## 8. Open points of this checkpoint
 

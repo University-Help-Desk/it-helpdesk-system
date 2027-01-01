@@ -7,11 +7,11 @@
 | Technique | Document analysis (second technique; ELI-01 is the client interview, #4) |
 | Analyst | Rıdvan Şevki Karslı |
 | Date | 2026-12-09 |
-| Status | Draft – findings are inputs, not approved requirements |
+| Status | Completed – the findings are inputs; the approved requirements are in the [catalog](../requirements-catalog.md) |
 
 ## 1. Purpose and focus
 
-Before the client interview (11 Dec) we studied how real university IT service desks define their request
+Before the client interview (planned for 11 Dec, held on 9 Dec 2026) we studied how real university IT service desks define their request
 process, so that our questions are concrete and our requirement candidates have a traceable source.
 
 Focus questions:
